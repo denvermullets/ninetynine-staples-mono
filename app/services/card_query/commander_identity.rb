@@ -28,7 +28,7 @@ module CardQuery
 
     def resolve
       MagicCard.where(can_be_commander: true)
-               .where('magic_cards.name ILIKE ?', "#{ActiveRecord::Base.sanitize_sql_like(@name.to_s)}%")
+               .where(MagicCard::NAME_MATCH, name: "#{ActiveRecord::Base.sanitize_sql_like(@name.to_s)}%")
                .order(:name)
                .first
     end

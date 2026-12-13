@@ -18,6 +18,7 @@ class Api::V1::CardSummarySerializer
       card_uuid: @card.card_uuid,
       oracle_id: @card.scryfall_oracle_id,
       name: @card.name,
+      flavor_name: @card.flavor_name,
       set_code: @card.boxset&.code,
       type_line: @card.card_type,
       mana_cost: @card.mana_cost,

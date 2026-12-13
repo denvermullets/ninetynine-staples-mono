@@ -14,11 +14,11 @@ module CollectionQuery
       return @cards unless @search_term.present?
 
       if @boxset_id.nil? && @collection_id.nil?
-        MagicCard.where('magic_cards.name ILIKE ?', "%#{@search_term}%")
+        MagicCard.where(*MagicCard.name_containing(@search_term))
       elsif @boxset_id.present?
-        @cards.where('magic_cards.name ILIKE ? AND magic_cards.boxset_id = ?', "%#{@search_term}%", @boxset_id)
+        @cards.where(*MagicCard.name_containing(@search_term)).where(magic_cards: { boxset_id: @boxset_id })
       else
-        @cards.where('magic_cards.name ILIKE ?', "%#{@search_term}%")
+        @cards.where(*MagicCard.name_containing(@search_term))
       end
     end
   end

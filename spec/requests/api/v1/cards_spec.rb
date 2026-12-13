@@ -123,7 +123,8 @@ RSpec.describe 'API v1 cards', type: :request do
       expect(data.pluck('card_uuid')).to eq([newest.card_uuid])
       expect(data.first).to eq(
         'card_uuid' => newest.card_uuid, 'oracle_id' => oracle_id, 'name' => 'Lightning Bolt',
-        'set_code' => newest.boxset.code, 'type_line' => 'Instant', 'mana_cost' => '{R}', 'is_token' => false,
+        'flavor_name' => nil, 'set_code' => newest.boxset.code, 'type_line' => 'Instant', 'mana_cost' => '{R}',
+        'is_token' => false,
         'image_art_crop' => nil, 'image_normal' => newest.image_medium
       )
 
@@ -132,6 +133,20 @@ RSpec.describe 'API v1 cards', type: :request do
       expect(json_body['data'].pluck('name')).to eq(['Lightning Bolt', 'Lightning Helix', 'Chain Lightning'])
       expect(json_body['data'].pluck('card_uuid')).to include(helix.card_uuid, chain.card_uuid)
       expect(json_body['meta']).to eq('page' => 1, 'per_page' => 25, 'total' => 3)
+    end
+
+    it 'finds a printing by its flavor_name, as that printing, ranked as an exact match' do
+      oracle_id = SecureRandom.uuid
+      card('Purphoros, God of the Forge', oracle_id: oracle_id)
+      kefka = card('Purphoros, God of the Forge', oracle_id: oracle_id, flavor_name: 'Kefka Palazzo',
+                                                  boxset: set(release_date: '2020-01-01'))
+      card('Kefka Palazzo Fanboy')
+
+      get '/api/v1/cards/search', params: { q: 'kefka palazzo' }, headers: api_headers
+
+      expect(data.first).to include('card_uuid' => kefka.card_uuid, 'name' => 'Purphoros, God of the Forge',
+                                    'flavor_name' => 'Kefka Palazzo')
+      expect(data.pluck('name')).to eq(['Purphoros, God of the Forge', 'Kefka Palazzo Fanboy'])
     end
 
     it 'leaves tokens out unless token=true' do

@@ -64,10 +64,16 @@ class Api::V1::CardsController < Api::V1::BaseController
     MagicCard.where(card_uuid: ids.map(&:downcase)).index_by { |card| card.card_uuid.downcase }
   end
 
-  # exact name, then names starting with the query, then the rest, alphabetically within each
+  # exact name, then names starting with the query, then the rest, alphabetically within each. A printing's
+  # flavor_name counts as its name here, as it does for the match
   def name_relevance(query)
-    exact = MagicCard.sanitize_sql_array(['LOWER(magic_cards.name) = LOWER(?) DESC', query])
-    prefix = MagicCard.sanitize_sql_array(['magic_cards.name ILIKE ? DESC', "#{MagicCard.sanitize_sql_like(query)}%"])
+    exact = MagicCard.sanitize_sql_array(
+      ['COALESCE(LOWER(magic_cards.name) = LOWER(:q) OR LOWER(magic_cards.flavor_name) = LOWER(:q), FALSE) DESC',
+       { q: query }]
+    )
+    prefix = MagicCard.sanitize_sql_array(
+      ["COALESCE(#{MagicCard::NAME_MATCH}, FALSE) DESC", { name: "#{MagicCard.sanitize_sql_like(query)}%" }]
+    )
     [Arel.sql(exact), Arel.sql(prefix), :name, :id]
   end
 end

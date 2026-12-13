@@ -447,6 +447,14 @@ RSpec.describe CardQuery::Builder, type: :service do
       expect(build('commander:"Selvala, Heart"')).to include(on_colour)
     end
 
+    it 'resolves a flavor name' do
+      kefka = with_identity('Purphoros, God of the Forge', [red], can_be_commander: true)
+      kefka.update!(flavor_name: 'Kefka Palazzo')
+      on_colour = with_identity('Lightning Bolt', [red])
+
+      expect(build('commander:kefka')).to include(on_colour)
+    end
+
     it 'only resolves against cards that can actually be a commander' do
       with_identity('Selvala Impersonator', [green, red])
       off_colour = with_identity('Lightning Bolt', [red])

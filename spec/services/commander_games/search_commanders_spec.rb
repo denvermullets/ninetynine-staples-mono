@@ -30,6 +30,22 @@ RSpec.describe CommanderGames::SearchCommanders, type: :service do
     end
   end
 
+  context 'with a flavor name' do
+    let!(:purphoros) { create(:magic_card, name: 'Purphoros, God of the Forge', can_be_commander: true) }
+    let!(:kefka) do
+      create(:magic_card, name: 'Purphoros, God of the Forge', flavor_name: 'Kefka Palazzo', can_be_commander: true)
+    end
+    let!(:newer_purphoros) { create(:magic_card, name: 'Purphoros, God of the Forge', can_be_commander: true) }
+
+    it 'finds the printing carrying that name' do
+      expect(described_class.call(query: 'kefka').map(&:id)).to eq([kefka.id])
+    end
+
+    it 'still gives one newest entry for the card name' do
+      expect(described_class.call(query: 'purphoros').map(&:id)).to eq([newer_purphoros.id])
+    end
+  end
+
   context 'deduplicates by name' do
     let!(:commander_reprint) do
       create(:magic_card, name: 'Atraxa, Praetors Voice', can_be_commander: true)

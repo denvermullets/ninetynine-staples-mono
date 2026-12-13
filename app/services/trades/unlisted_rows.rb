@@ -31,7 +31,7 @@ module Trades
 
     def scope
       @user.offerable_cards.unlisted.joins(:magic_card)
-           .where('magic_cards.name ILIKE ?', "%#{ActiveRecord::Base.sanitize_sql_like(@query)}%")
+           .where(*MagicCard.name_containing(@query))
            .limit(LIMIT)
     end
   end

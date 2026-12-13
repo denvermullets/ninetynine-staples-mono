@@ -4,12 +4,16 @@
   "description": "A card search result: enough to pick a card from a list. Fetch the full card with POST /cards/batch.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["card_uuid", "oracle_id", "name", "set_code", "type_line", "mana_cost", "is_token", "image_art_crop",
+  "required": ["card_uuid", "oracle_id", "name", "flavor_name", "set_code", "type_line", "mana_cost", "is_token", "image_art_crop",
                "image_normal"],
   "properties": {
     "card_uuid": { "type": "string" },
     "oracle_id": { "type": ["string", "null"] },
     "name": { "type": "string" },
+    "flavor_name": {
+      "type": ["string", "null"],
+      "description": "The alternate name this printing carries on the card (Kefka Palazzo on an FCA Purphoros, God of the Forge), or null. Search matches it as well as name."
+    },
     "set_code": { "type": ["string", "null"] },
     "type_line": { "type": ["string", "null"] },
     "mana_cost": { "type": ["string", "null"], "description": "Brace notation, as on the card object." },
