@@ -26,6 +26,13 @@ RSpec.describe Trades::UnlistedRows, type: :service do
     expect(search('PATH').map { |found| found.magic_card.name }).to contain_exactly('Path to Exile', 'Pathbreaker Ibex')
   end
 
+  it 'finds a printing by its flavor name' do
+    row(create(:magic_card, name: 'Purphoros, God of the Forge', flavor_name: 'Kefka Palazzo'))
+    row(bolt)
+
+    expect(search('kefka').map { |found| found.magic_card.name }).to contain_exactly('Purphoros, God of the Forge')
+  end
+
   it 'hands back every copy owned, with none of them listed' do
     row(path)
 

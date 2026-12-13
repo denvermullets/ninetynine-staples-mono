@@ -16,6 +16,17 @@ RSpec.describe CollectionQuery::Search, type: :service do
     end
   end
 
+  context 'with a flavor name' do
+    it 'finds the printing by the alternate name it carries, in or out of a boxset' do
+      card_c.update!(flavor_name: 'Kefka Palazzo')
+
+      expect(described_class.call(cards: cards, search_term: 'kefka')).to contain_exactly(card_c)
+      expect(described_class.call(cards: cards, search_term: 'kefka', boxset_id: card_c.boxset_id))
+        .to contain_exactly(card_c)
+      expect(described_class.call(cards: cards, search_term: 'kefka', boxset_id: boxset.id)).to be_empty
+    end
+  end
+
   context 'with a search term and boxset_id' do
     it 'filters by name and boxset' do
       result = described_class.call(cards: cards, search_term: 'Lightning', boxset_id: boxset.id)

@@ -65,6 +65,45 @@ RSpec.describe 'API v1 cards', type: :request do
       expect(json_body['missing']).to eq(['nope'])
     end
 
+    it 'returns printings by set code and collector number, without regard to case' do
+      oracle_id = SecureRandom.uuid
+      list = set
+      listed = card("Alhammarret's Archive", oracle_id: oracle_id, boxset: list, card_number: 'ORI-221')
+      card("Alhammarret's Archive", oracle_id: oracle_id, card_number: '221')
+      starred = card('Sheoldred, Whispering One', card_number: '73★')
+
+      post_batch(printings: ["#{list.code.downcase}/ori-221", "#{starred.boxset.code}/73★",
+                             "#{list.code}/999", 'no-slash', "#{list.code}/"])
+
+      expect(response).to have_http_status(:ok)
+      expect(json_body['cards'].pluck('card_uuid')).to eq([listed.card_uuid, starred.card_uuid])
+      expect(json_body['cards'].first['set']).to include('code' => list.code, 'card_number' => 'ORI-221')
+      expect(json_body['missing']).to eq(["#{list.code}/999", 'no-slash', "#{list.code}/"])
+    end
+
+    it 'returns a two-faced printing by its number as one card, the front face first' do
+      modal = set
+      front_uuid = SecureRandom.uuid
+      back = card('Leech Collector // Bloodletting', boxset: modal, card_number: '88', card_side: 'b',
+                                                     face_name: 'Bloodletting', other_face_uuid: front_uuid)
+      front = card('Leech Collector // Bloodletting', oracle_id: back.scryfall_oracle_id, boxset: modal,
+                                                      card_number: '88', card_side: 'a', face_name: 'Leech Collector',
+                                                      other_face_uuid: back.card_uuid)
+      front.update!(card_uuid: front_uuid)
+
+      post_batch(printings: ["#{modal.code}/88"])
+
+      expect(json_body['cards'].size).to eq(1)
+      expect(json_body['cards'].first['card_uuid']).to eq(front_uuid)
+      expect(json_body['cards'].first['faces'].pluck('name')).to eq(['Leech Collector', 'Bloodletting'])
+    end
+
+    it 'refuses printings with another key' do
+      post_batch(printings: ['ABC/1'], card_uuids: [SecureRandom.uuid])
+
+      expect_api_error(:unprocessable_content, 'invalid_parameter')
+    end
+
     it 'returns one card for a repeated id' do
       bolt = card
 
@@ -123,7 +162,8 @@ RSpec.describe 'API v1 cards', type: :request do
       expect(data.pluck('card_uuid')).to eq([newest.card_uuid])
       expect(data.first).to eq(
         'card_uuid' => newest.card_uuid, 'oracle_id' => oracle_id, 'name' => 'Lightning Bolt',
-        'set_code' => newest.boxset.code, 'type_line' => 'Instant', 'mana_cost' => '{R}', 'is_token' => false,
+        'flavor_name' => nil, 'set_code' => newest.boxset.code, 'type_line' => 'Instant', 'mana_cost' => '{R}',
+        'is_token' => false,
         'image_art_crop' => nil, 'image_normal' => newest.image_medium
       )
 
@@ -132,6 +172,20 @@ RSpec.describe 'API v1 cards', type: :request do
       expect(json_body['data'].pluck('name')).to eq(['Lightning Bolt', 'Lightning Helix', 'Chain Lightning'])
       expect(json_body['data'].pluck('card_uuid')).to include(helix.card_uuid, chain.card_uuid)
       expect(json_body['meta']).to eq('page' => 1, 'per_page' => 25, 'total' => 3)
+    end
+
+    it 'finds a printing by its flavor_name, as that printing, ranked as an exact match' do
+      oracle_id = SecureRandom.uuid
+      card('Purphoros, God of the Forge', oracle_id: oracle_id)
+      kefka = card('Purphoros, God of the Forge', oracle_id: oracle_id, flavor_name: 'Kefka Palazzo',
+                                                  boxset: set(release_date: '2020-01-01'))
+      card('Kefka Palazzo Fanboy')
+
+      get '/api/v1/cards/search', params: { q: 'kefka palazzo' }, headers: api_headers
+
+      expect(data.first).to include('card_uuid' => kefka.card_uuid, 'name' => 'Purphoros, God of the Forge',
+                                    'flavor_name' => 'Kefka Palazzo')
+      expect(data.pluck('name')).to eq(['Purphoros, God of the Forge', 'Kefka Palazzo Fanboy'])
     end
 
     it 'leaves tokens out unless token=true' do

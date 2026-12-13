@@ -102,7 +102,7 @@ class PreconDecksController < ApplicationController
 
   def search_by_card(decks)
     decks.joins(precon_deck_cards: :magic_card)
-         .where('magic_cards.name ILIKE ?', "%#{@card_search}%")
+         .where(*MagicCard.name_containing(@card_search))
          .distinct
   end
 

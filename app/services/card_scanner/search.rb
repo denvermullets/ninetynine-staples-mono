@@ -70,14 +70,15 @@ module CardScanner
 
     def find_exact_by_name(words)
       candidate = words.join(' ')
-      base_card_scope.where('magic_cards.name = ?', candidate)
+      base_card_scope.where('magic_cards.name = :name OR magic_cards.flavor_name = :name', name: candidate)
                      .order('boxsets.release_date DESC')
                      .first
     end
 
     def find_fuzzy_by_name(words)
-      conditions = words.map { 'magic_cards.name ILIKE ?' }
-      values = words.map { |w| "%#{w}%" }
+      # the printed name may be a flavor_name (Kefka Palazzo on a Purphoros), so each word can match either
+      conditions = words.map { '(magic_cards.name ILIKE ? OR magic_cards.flavor_name ILIKE ?)' }
+      values = words.flat_map { |w| ["%#{w}%"] * 2 }
 
       # Try AND first — all words must match — for more precise results
       cards = base_card_scope.where(conditions.join(' AND '), *values)
@@ -95,7 +96,11 @@ module CardScanner
     end
 
     def score_and_select_best(cards, words)
-      cards.max_by { |card| words.count { |w| card.name.downcase.include?(w.downcase) } }
+      cards.max_by do |card|
+        [card.name, card.flavor_name].compact.map do |name|
+          words.count { |w| name.downcase.include?(w.downcase) }
+        end.max
+      end
     end
 
     def clean_ocr_text(text)

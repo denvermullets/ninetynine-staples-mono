@@ -35,6 +35,18 @@ RSpec.describe CardScanner::Search, type: :service do
     end
   end
 
+  context 'searching by a flavor name' do
+    let!(:kefka) do
+      create(:magic_card, name: 'Purphoros, God of the Forge', flavor_name: 'Kefka Palazzo', boxset: boxset,
+                          card_side: nil, is_token: false)
+    end
+
+    it 'finds the card by the name printed on it, exactly or fuzzily' do
+      expect(described_class.call(query: 'Kefka Palazzo', user: user).map { |r| r[:card] }).to include(kefka)
+      expect(described_class.call(query: 'Kefka Palazz0 1/1', user: user).map { |r| r[:card] }).to include(kefka)
+    end
+  end
+
   context 'with no search criteria' do
     it 'returns empty array' do
       result = described_class.call(user: user)
