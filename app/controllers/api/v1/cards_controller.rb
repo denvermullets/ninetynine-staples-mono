@@ -1,17 +1,19 @@
 # Cards on their own rather than as part of a deck: the client looks them up to conjure a card in the
 # sandbox, load a scenario file, or refresh a cached definition
 class Api::V1::CardsController < Api::V1::BaseController
-  BATCH_KEYS = %i[oracle_ids card_uuids].freeze
+  BATCH_KEYS = %i[oracle_ids card_uuids printings].freeze
   MAX_BATCH = 200
   UUID_FORMAT = /\A\h{8}-\h{4}-\h{4}-\h{4}-\h{12}\z/
 
-  # full card objects for up to MAX_BATCH oracle ids or card uuids, in the order they were asked for.
-  # An oracle id gets its canonical printing (MagicCard::CANONICAL_PRINTING_ORDER). Ids that match
-  # nothing come back in `missing` instead of failing the request
+  # full card objects for up to MAX_BATCH oracle ids, card uuids or printings, in the order they were asked
+  # for. An oracle id gets its canonical printing (MagicCard::CANONICAL_PRINTING_ORDER). A printing is
+  # "SET/NUMBER", the set code and collector number a decklist export names it by ("PLST/ORI-221"). Ids that
+  # match nothing come back in `missing` instead of failing the request
   def batch
     given = BATCH_KEYS.select { |key| params.key?(key) }
     if given.many?
-      return render_error(:unprocessable_content, 'invalid_parameter', 'Send oracle_ids or card_uuids, not both')
+      return render_error(:unprocessable_content, 'invalid_parameter',
+                          'Send one of oracle_ids, card_uuids or printings')
     end
 
     key = given.first || BATCH_KEYS.first
@@ -20,7 +22,7 @@ class Api::V1::CardsController < Api::V1::BaseController
       return render_error(:unprocessable_content, 'too_many_ids', "At most #{MAX_BATCH} #{key} per request")
     end
 
-    render json: batch_json(ids, key == :oracle_ids ? cards_by_oracle_id(ids) : cards_by_uuid(ids))
+    render json: batch_json(ids, cards_for(key, ids))
   end
 
   # name search, one result per card (its canonical printing), exact name first. Tokens only with
@@ -39,6 +41,14 @@ class Api::V1::CardsController < Api::V1::BaseController
 
   def batch_ids(key)
     Array.wrap(params.require(key)).map(&:to_s).compact_blank.uniq
+  end
+
+  def cards_for(key, ids)
+    case key
+    when :oracle_ids then cards_by_oracle_id(ids)
+    when :card_uuids then cards_by_uuid(ids)
+    else cards_by_printing(ids)
+    end
   end
 
   # found is { downcased id => card }
@@ -62,6 +72,25 @@ class Api::V1::CardsController < Api::V1::BaseController
   # { downcased card uuid => printing }
   def cards_by_uuid(ids)
     MagicCard.where(card_uuid: ids.map(&:downcase)).index_by { |card| card.card_uuid.downcase }
+  end
+
+  # { downcased "SET/NUMBER" => printing }, set code and collector number matched without regard to case.
+  # Each face of a two-faced printing is its own row with the same number; the front face's row stands for
+  # it, as the serializer assembles the whole card from any one of them
+  def cards_by_printing(ids)
+    pairs = ids.filter_map { |id| printing_pair(id) }
+    return {} if pairs.empty?
+
+    match = Array.new(pairs.size, '(LOWER(boxsets.code) = ? AND LOWER(magic_cards.card_number) = ?)').join(' OR ')
+    MagicCard.joins(:boxset).preload(:boxset).where(match, *pairs.flatten)
+             .group_by { |card| "#{card.boxset.code}/#{card.card_number}".downcase }
+             .transform_values { |faces| faces.min_by { |face| face.card_side.to_s } }
+  end
+
+  # "SET/NUMBER" -> [set, number] downcased, or nil when it isn't one
+  def printing_pair(id)
+    set_code, number = id.downcase.split('/', -1)
+    [set_code, number] if id.count('/') == 1 && set_code.present? && number.present?
   end
 
   # exact name, then names starting with the query, then the rest, alphabetically within each. A printing's

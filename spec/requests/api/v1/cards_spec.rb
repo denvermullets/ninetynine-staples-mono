@@ -65,6 +65,45 @@ RSpec.describe 'API v1 cards', type: :request do
       expect(json_body['missing']).to eq(['nope'])
     end
 
+    it 'returns printings by set code and collector number, without regard to case' do
+      oracle_id = SecureRandom.uuid
+      list = set
+      listed = card("Alhammarret's Archive", oracle_id: oracle_id, boxset: list, card_number: 'ORI-221')
+      card("Alhammarret's Archive", oracle_id: oracle_id, card_number: '221')
+      starred = card('Sheoldred, Whispering One', card_number: '73★')
+
+      post_batch(printings: ["#{list.code.downcase}/ori-221", "#{starred.boxset.code}/73★",
+                             "#{list.code}/999", 'no-slash', "#{list.code}/"])
+
+      expect(response).to have_http_status(:ok)
+      expect(json_body['cards'].pluck('card_uuid')).to eq([listed.card_uuid, starred.card_uuid])
+      expect(json_body['cards'].first['set']).to include('code' => list.code, 'card_number' => 'ORI-221')
+      expect(json_body['missing']).to eq(["#{list.code}/999", 'no-slash', "#{list.code}/"])
+    end
+
+    it 'returns a two-faced printing by its number as one card, the front face first' do
+      modal = set
+      front_uuid = SecureRandom.uuid
+      back = card('Leech Collector // Bloodletting', boxset: modal, card_number: '88', card_side: 'b',
+                                                     face_name: 'Bloodletting', other_face_uuid: front_uuid)
+      front = card('Leech Collector // Bloodletting', oracle_id: back.scryfall_oracle_id, boxset: modal,
+                                                      card_number: '88', card_side: 'a', face_name: 'Leech Collector',
+                                                      other_face_uuid: back.card_uuid)
+      front.update!(card_uuid: front_uuid)
+
+      post_batch(printings: ["#{modal.code}/88"])
+
+      expect(json_body['cards'].size).to eq(1)
+      expect(json_body['cards'].first['card_uuid']).to eq(front_uuid)
+      expect(json_body['cards'].first['faces'].pluck('name')).to eq(['Leech Collector', 'Bloodletting'])
+    end
+
+    it 'refuses printings with another key' do
+      post_batch(printings: ['ABC/1'], card_uuids: [SecureRandom.uuid])
+
+      expect_api_error(:unprocessable_content, 'invalid_parameter')
+    end
+
     it 'returns one card for a repeated id' do
       bolt = card
 
