@@ -139,7 +139,8 @@ class DeckBuilderController < ApplicationController
   end
 
   def load_deck_cards
-    result = DeckBuilder::LoadCards.call(deck: @deck, grouping: @grouping, sort_by: @sort_by)
+    result = DeckBuilder::LoadCards.call(deck: @deck, grouping: @grouping, sort_by: @sort_by,
+                                         viewer: current_user)
     @staged_cards, @needed_cards, @owned_cards = result.values_at(:staged_cards, :needed_cards, :owned_cards)
     @grouped_cards, @stats = result.values_at(:grouped_cards, :stats)
     @bracket_result = result[:bracket_result]

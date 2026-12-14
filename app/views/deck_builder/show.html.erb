@@ -59,8 +59,18 @@
               cursor-pointer
             "
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 6h16M4 12h16M4 18h16"
+              />
             </svg>
             List
           </button>
@@ -76,9 +86,18 @@
               cursor-pointer
             "
           >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zM14 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z"
+              />
             </svg>
             Cards
           </button>
@@ -86,6 +105,7 @@
 
         <div class="flex items-center gap-1.5">
           <span class="hidden sm:inline text-sm text-grey-text">Group:</span>
+
           <select
             data-deck-builder-target="groupingSelect"
             data-action="change->deck-builder#changeGrouping"
@@ -95,19 +115,105 @@
               focus:outline-none cursor-pointer
             "
           >
-            <option value="type" <% if @grouping == 'type' %> selected<% end %>>Type</option>
-            <option value="mana_value" <% if @grouping == 'mana_value' %> selected<% end %>>Mana Value</option>
-            <option value="color" <% if @grouping == 'color' %> selected<% end %>>Color</option>
-            <option value="color_identity" <% if @grouping == 'color_identity' %> selected<% end %>>Color Identity</option>
-            <option value="rarity" <% if @grouping == 'rarity' %> selected<% end %>>Rarity</option>
-            <option value="set" <% if @grouping == 'set' %> selected<% end %>>Set</option>
-            <option value="real_vs_proxy" <% if @grouping == 'real_vs_proxy' %> selected<% end %>>Real vs Proxy</option>
-            <option value="none" <% if @grouping == 'none' %> selected<% end %>>None</option>
+            <option
+              value="type"
+              <% if @grouping == 'type' %>
+                selected
+              <% end %>
+            >
+              Type
+            </option>
+
+            <option
+              value="mana_value"
+              <% if @grouping == 'mana_value' %>
+                selected
+              <% end %>
+            >
+              Mana Value
+            </option>
+
+            <option
+              value="color"
+              <% if @grouping == 'color' %>
+                selected
+              <% end %>
+            >
+              Color
+            </option>
+
+            <option
+              value="color_identity"
+              <% if @grouping == 'color_identity' %>
+                selected
+              <% end %>
+            >
+              Color Identity
+            </option>
+
+            <option
+              value="rarity"
+              <% if @grouping == 'rarity' %>
+                selected
+              <% end %>
+            >
+              Rarity
+            </option>
+
+            <option value="set" <% if @grouping == 'set' %> selected <% end %>>Set</option>
+
+            <option
+              value="real_vs_proxy"
+              <% if @grouping == 'real_vs_proxy' %>
+                selected
+              <% end %>
+            >
+              Real vs Proxy
+            </option>
+
+            <option
+              value="tags_broad"
+              <% if @grouping == 'tags_broad' %>
+                selected
+              <% end %>
+            >
+              Scryfall Tags (Broad)
+            </option>
+
+            <option
+              value="tags_specific"
+              <% if @grouping == 'tags_specific' %>
+                selected
+              <% end %>
+            >
+              Scryfall Tags (Specific)
+            </option>
+
+            <% if logged_in? %>
+              <option
+                value="my_tags"
+                <% if @grouping == 'my_tags' %>
+                  selected
+                <% end %>
+              >
+                My Tags
+              </option>
+            <% end %>
+
+            <option
+              value="none"
+              <% if @grouping == 'none' %>
+                selected
+              <% end %>
+            >
+              None
+            </option>
           </select>
         </div>
 
         <div class="flex items-center gap-1.5">
           <span class="hidden sm:inline text-sm text-grey-text">Sort:</span>
+
           <select
             data-deck-builder-target="sortBySelect"
             data-action="change->deck-builder#changeSortBy"
@@ -117,12 +223,45 @@
               focus:outline-none cursor-pointer
             "
           >
-            <option value="name" <% if @sort_by == 'name' %> selected<% end %>>Name</option>
-            <option value="mana_value" <% if @sort_by == 'mana_value' %> selected<% end %>>Mana Value</option>
-            <option value="price" <% if @sort_by == 'price' %> selected<% end %>>Price</option>
-            <option value="rarity" <% if @sort_by == 'rarity' %> selected<% end %>>Rarity</option>
-            <option value="edhrec" <% if @sort_by == 'edhrec' %> selected<% end %>>EDHREC</option>
-            <option value="salt" <% if @sort_by == 'salt' %> selected<% end %>>Salt</option>
+            <option value="name" <% if @sort_by == 'name' %> selected <% end %>>Name</option>
+
+            <option
+              value="mana_value"
+              <% if @sort_by == 'mana_value' %>
+                selected
+              <% end %>
+            >
+              Mana Value
+            </option>
+
+            <option
+              value="price"
+              <% if @sort_by == 'price' %>
+                selected
+              <% end %>
+            >
+              Price
+            </option>
+
+            <option
+              value="rarity"
+              <% if @sort_by == 'rarity' %>
+                selected
+              <% end %>
+            >
+              Rarity
+            </option>
+
+            <option
+              value="edhrec"
+              <% if @sort_by == 'edhrec' %>
+                selected
+              <% end %>
+            >
+              EDHREC
+            </option>
+
+            <option value="salt" <% if @sort_by == 'salt' %> selected <% end %>>Salt</option>
           </select>
         </div>
 
