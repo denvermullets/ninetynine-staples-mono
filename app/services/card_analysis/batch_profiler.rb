@@ -38,7 +38,7 @@ module CardAnalysis
     end
 
     # Scryfall's tags only, expanded through the hierarchy: a card tagged removal-destroy also carries every
-    # ancestor of that tag. User tags (STA-284) are deliberately left out - they are unmoderated, and
+    # ancestor of that tag. User tags are deliberately left out - they are unmoderated, and
     # TaggerDetector writes at confidence 1.0.
     # -> { oracle_id => [slug, ...] }
     def tag_slugs_by_oracle(oid_batch)

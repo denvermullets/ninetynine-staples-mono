@@ -52,6 +52,9 @@
             "
             data-controller="context-menu"
             data-context-menu-view-card-url-value="<%= view_card_deck_builder_path(deck, card_id: card.id) %>"
+            <% if logged_in? %>
+              data-context-menu-tags-url-value="<%= tags_modal_deck_builder_path(deck, card_id: card.id) %>"
+            <% end %>
             <% if combo_card_oracle_ids&.key?(card.magic_card.scryfall_oracle_id) %>
               data-context-menu-view-combos-url-value="<%= combos_deck_builder_path(deck, card: card.magic_card.scryfall_oracle_id) %>"
             <% end %>
@@ -289,6 +292,20 @@
               >
                 View Card
               </button>
+
+              <% if logged_in? %>
+                <button
+                  type="button"
+                  data-action="click->context-menu#editTags"
+                  class="
+                    block w-full px-4 py-2 text-left text-sm text-grey-text
+                    hover:bg-background hover:text-white transition
+                    cursor-pointer whitespace-nowrap
+                  "
+                >
+                  Tags
+                </button>
+              <% end %>
 
               <% if combo_card_oracle_ids&.key?(card.magic_card.scryfall_oracle_id) %>
                 <button

@@ -10,8 +10,9 @@ class DeckBuilderController < ApplicationController
   before_action :set_deck
   before_action :set_deck_view_defaults
   before_action :authenticate_user!, except: %i[show view_card combos violations export_modal]
-  before_action :ensure_owner, except: %i[show view_card combos violations export_modal]
-  before_action :ensure_visible, only: %i[view_card combos violations export_modal]
+  # tags belong to the card, not the deck, so anyone signed in who can see the deck may tag its cards
+  before_action :ensure_owner, except: %i[show view_card combos violations export_modal tags_modal]
+  before_action :ensure_visible, only: %i[view_card combos violations export_modal tags_modal]
 
   helper_method :deck_view_state
 

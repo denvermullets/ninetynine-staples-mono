@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -66,7 +66,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_190000) do
     t.bigint "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["oracle_tag_id", "scryfall_oracle_id", "source"], name: "idx_card_oracle_tags_unique", unique: true
+    t.index ["oracle_tag_id", "scryfall_oracle_id", "user_id"], name: "idx_card_oracle_tags_user_unique", unique: true, where: "((source)::text = 'user'::text)"
+    t.index ["oracle_tag_id", "scryfall_oracle_id"], name: "idx_card_oracle_tags_scryfall_unique", unique: true, where: "((source)::text = 'scryfall'::text)"
     t.index ["scryfall_oracle_id"], name: "index_card_oracle_tags_on_scryfall_oracle_id"
     t.index ["user_id"], name: "index_card_oracle_tags_on_user_id"
   end

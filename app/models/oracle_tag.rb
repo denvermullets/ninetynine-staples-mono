@@ -1,7 +1,7 @@
 # A functional ("oracle") tag, mostly from Scryfall's community Tagger project via the daily bulk file.
 #
 # Keyed on scryfall_id, not slug: Scryfall says slugs may be renamed and the uuid is the stable reference.
-# User-created tags (STA-284) have no scryfall_id.
+# User-created tags have no scryfall_id.
 class OracleTag < ApplicationRecord
   SOURCES = %w[scryfall user].freeze
 
@@ -20,6 +20,31 @@ class OracleTag < ApplicationRecord
 
   scope :enabled, -> { where(disabled: false) }
   scope :alphabetical, -> { order(:label) }
+  # When the ingest hands a user tag's slug to Scryfall the user tag keeps its label, so two tags can share
+  # one. Scryfall's wins wherever a single tag is picked.
+  # The tag rows themselves are shared names - a slug one user coined is reused when another types it - but
+  # a user tag is only offered to people who have put it on a card.
+  scope :visible_to, lambda { |user|
+    where(source: 'scryfall').or(
+      where(id: CardOracleTag.from_users.where(user_id: user&.id).select(:oracle_tag_id))
+    )
+  }
+  scope :scryfall_first, -> { order(Arel.sql("CASE oracle_tags.source WHEN 'scryfall' THEN 0 ELSE 1 END")) }
+
+  # Autocomplete: slug, label or alias containing the term, prefix matches and Scryfall's tags first.
+  def self.search(term, limit: 20)
+    term = term.to_s.strip.downcase
+    return none if term.empty?
+
+    like = "%#{sanitize_sql_like(term)}%"
+    prefix = "#{sanitize_sql_like(term)}%"
+    where('oracle_tags.slug LIKE :like OR LOWER(oracle_tags.label) LIKE :like OR ' \
+          'EXISTS (SELECT 1 FROM unnest(oracle_tags.aliases) AS alias WHERE LOWER(alias) LIKE :like)', like:)
+      .order(Arel.sql(sanitize_sql_array(['CASE WHEN oracle_tags.slug LIKE ? OR LOWER(oracle_tags.label) LIKE ? ' \
+                                          'THEN 0 ELSE 1 END', prefix, prefix])))
+      .scryfall_first.order(:label)
+      .limit(limit)
+  end
 
   TAGGER_URL = 'https://tagger.scryfall.com/tags/card/'.freeze
 
@@ -37,8 +62,8 @@ class OracleTag < ApplicationRecord
     return nil if term.empty?
 
     find_by(slug: [term, term.tr(' ', '-')].uniq) ||
-      find_by('LOWER(label) = ?', term) ||
-      find_by('? = ANY(aliases)', term)
+      scryfall_first.find_by('LOWER(label) = ?', term) ||
+      scryfall_first.find_by('? = ANY(aliases)', term)
   end
 
   private

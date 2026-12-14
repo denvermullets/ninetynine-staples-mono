@@ -2,7 +2,7 @@
 #
 # Everything runs in one transaction: a half-imported file would leave the closure table pointing at tags
 # that no longer carry their cards. Only source 'scryfall' rows are written or removed, so user tags
-# (STA-284) survive every run.
+# survive every run.
 #
 # changed_oracle_ids is what the caller should re-profile: cards that gained or lost a direct tagging, plus
 # cards tagged with anything whose place in the hierarchy moved. On a first run that is every tagged card.
@@ -102,7 +102,7 @@ module Scryfall
     def upsert_taggings(rows)
       result = CardOracleTag.upsert_all(
         rows,
-        unique_by: 'idx_card_oracle_tags_unique',
+        unique_by: 'idx_card_oracle_tags_scryfall_unique',
         update_only: %i[weight annotation],
         returning: Arel.sql('CASE WHEN xmax = 0 THEN scryfall_oracle_id END AS inserted_oracle_id')
       )
