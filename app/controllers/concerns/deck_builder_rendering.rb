@@ -99,6 +99,7 @@ module DeckBuilderRendering
   def deck_update_streams(message)
     [
       turbo_stream.update('deck_cards', partial: 'deck_cards', locals: deck_cards_locals),
+      turbo_stream.update('deck_tokens', partial: 'deck_tokens', locals: { tokens: @deck_tokens }),
       turbo_stream.update('deck_stats', partial: 'deck_stats', locals: { stats: @stats }),
       turbo_stream.update('deck_bracket', partial: 'deck_bracket', locals: bracket_locals),
       turbo_stream.update('deck_violations', partial: 'violations', locals: violations_locals),

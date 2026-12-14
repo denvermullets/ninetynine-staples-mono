@@ -215,6 +215,11 @@
       <%= turbo_frame_tag 'deck_cards' do %>
         <%= render partial: 'deck_cards', locals: { grouped_cards: @grouped_cards, view_mode: @view_mode, is_owner: @is_owner, deck: @deck, combo_card_oracle_ids: @combo_card_oracle_ids, sort_by: @sort_by } %>
       <% end %>
+
+      <!-- Tokens the deck makes -->
+      <%= turbo_frame_tag 'deck_tokens' do %>
+        <%= render partial: 'deck_tokens', locals: { tokens: @deck_tokens } %>
+      <% end %>
     </div>
   </div>
 </div>

@@ -143,6 +143,7 @@ class DeckBuilderController < ApplicationController
     @grouped_cards, @stats = result.values_at(:grouped_cards, :stats)
     @bracket_result = result[:bracket_result]
     @violations_result = result[:violations_result]
+    @deck_tokens = DeckBuilder::LoadTokens.call(deck: @deck)
   end
 
   def load_combo_data
