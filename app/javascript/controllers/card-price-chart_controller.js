@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import { Chart, registerables } from "chart.js";
+import { chartInk, crosshairPlugin, observeTheme } from "controllers/chart_theme";
 Chart.register(...registerables);
 
 export default class extends Controller {
@@ -8,14 +9,18 @@ export default class extends Controller {
 
   connect() {
     this.renderChart();
-    window.addEventListener("resize", this.handleResize.bind(this));
+    this.themeObserver = observeTheme(() => this.renderChart());
+    // keep the bound reference - removeEventListener with a fresh .bind() is a no-op
+    this.boundResize = this.handleResize.bind(this);
+    window.addEventListener("resize", this.boundResize);
   }
 
   disconnect() {
     if (this.chart) {
       this.chart.destroy();
     }
-    window.removeEventListener("resize", this.handleResize.bind(this));
+    this.themeObserver?.disconnect();
+    window.removeEventListener("resize", this.boundResize);
   }
 
   handleResize() {
@@ -119,28 +124,7 @@ export default class extends Controller {
     const fixedHeight = 275;
     canvas.style.height = `${fixedHeight}px`;
 
-    // Custom plugin to draw a vertical crosshair line on hover
-    const verticalLinePlugin = {
-      id: "verticalLine",
-      afterDraw: (chart) => {
-        if (chart.tooltip?._active?.length) {
-          const activePoint = chart.tooltip._active[0];
-          const ctx = chart.ctx;
-          const x = activePoint.element.x;
-          const topY = chart.scales.y.top;
-          const bottomY = chart.scales.y.bottom;
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(x, topY);
-          ctx.lineTo(x, bottomY);
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
-          ctx.stroke();
-          ctx.restore();
-        }
-      },
-    };
+    const ink = chartInk();
 
     // Create a new chart instance
     this.chart = new Chart(canvas.getContext("2d"), {
@@ -151,8 +135,8 @@ export default class extends Controller {
           {
             label: "Foil Price",
             data: foilPrices,
-            backgroundColor: "#39DB7D",
-            borderColor: "#39DB7D",
+            backgroundColor: ink.accent,
+            borderColor: ink.accent,
             borderWidth: 2,
             tension: 0.3,
             fill: false,
@@ -161,8 +145,8 @@ export default class extends Controller {
           {
             label: "Regular Price",
             data: normalPrices,
-            backgroundColor: "#C6EE52",
-            borderColor: "#C6EE52",
+            backgroundColor: ink.secondary,
+            borderColor: ink.secondary,
             borderWidth: 2,
             tension: 0.3,
             fill: false,
@@ -193,10 +177,11 @@ export default class extends Controller {
               display: true,
             },
             grid: {
-              color: "#2E3F49",
+              color: ink.grid,
               display: true,
             },
             ticks: {
+              color: ink.text,
               precision: 2,
               display: true,
               callback: function (value) {
@@ -209,10 +194,11 @@ export default class extends Controller {
               display: true,
             },
             grid: {
-              color: "#2E3F49",
+              color: ink.grid,
               display: false,
             },
             ticks: {
+              color: ink.text,
               display: true,
               minRotation: 45,
               maxRotation: 90,
@@ -225,6 +211,7 @@ export default class extends Controller {
             position: "top",
             align: "end",
             labels: {
+              color: ink.text,
               usePointStyle: true,
               pointStyle: "circle",
               boxWidth: 6,
@@ -253,7 +240,7 @@ export default class extends Controller {
           },
         },
       },
-      plugins: [verticalLinePlugin],
+      plugins: [crosshairPlugin(ink.text)],
     });
   }
 }

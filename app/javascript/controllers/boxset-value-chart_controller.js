@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
 import { Chart, registerables } from "chart.js";
+import { chartInk, crosshairPlugin, observeTheme } from "controllers/chart_theme";
 Chart.register(...registerables);
 
 export default class extends Controller {
@@ -9,7 +10,10 @@ export default class extends Controller {
 
   connect() {
     this.renderCharts();
-    window.addEventListener("resize", this.handleResize.bind(this));
+    this.themeObserver = observeTheme(() => this.renderCharts());
+    // keep the bound reference - removeEventListener with a fresh .bind() is a no-op
+    this.boundResize = this.handleResize.bind(this);
+    window.addEventListener("resize", this.boundResize);
   }
 
   disconnect() {
@@ -19,7 +23,8 @@ export default class extends Controller {
     if (this.foilChart) {
       this.foilChart.destroy();
     }
-    window.removeEventListener("resize", this.handleResize.bind(this));
+    this.themeObserver?.disconnect();
+    window.removeEventListener("resize", this.boundResize);
   }
 
   handleResize() {
@@ -49,32 +54,8 @@ export default class extends Controller {
     return `${month}/${day}`;
   }
 
-  // Custom plugin to draw a vertical crosshair line on hover
-  verticalLinePlugin() {
-    return {
-      id: "verticalLine",
-      afterDraw: (chart) => {
-        if (chart.tooltip?._active?.length) {
-          const activePoint = chart.tooltip._active[0];
-          const ctx = chart.ctx;
-          const x = activePoint.element.x;
-          const topY = chart.scales.y.top;
-          const bottomY = chart.scales.y.bottom;
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.moveTo(x, topY);
-          ctx.lineTo(x, bottomY);
-          ctx.lineWidth = 1;
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.3)";
-          ctx.stroke();
-          ctx.restore();
-        }
-      },
-    };
-  }
-
   renderCharts() {
+    this.ink = chartInk();
     this.renderNormalChart();
     this.renderFoilChart();
   }
@@ -127,15 +108,15 @@ export default class extends Controller {
           {
             label: "Normal Total",
             data: values,
-            backgroundColor: "#C6EE52",
-            borderColor: "#C6EE52",
+            backgroundColor: this.ink.secondary,
+            borderColor: this.ink.secondary,
             borderWidth: 2,
             tension: 0.3,
             fill: false,
           },
         ],
       },
-      plugins: [this.verticalLinePlugin()],
+      plugins: [crosshairPlugin(this.ink.text)],
       options: this.getChartOptions(minValue, maxValue),
     });
   }
@@ -188,15 +169,15 @@ export default class extends Controller {
           {
             label: "Foil Total",
             data: values,
-            backgroundColor: "#39DB7D",
-            borderColor: "#39DB7D",
+            backgroundColor: this.ink.accent,
+            borderColor: this.ink.accent,
             borderWidth: 2,
             tension: 0.3,
             fill: false,
           },
         ],
       },
-      plugins: [this.verticalLinePlugin()],
+      plugins: [crosshairPlugin(this.ink.text)],
       options: this.getChartOptions(minValue, maxValue),
     });
   }
@@ -217,10 +198,11 @@ export default class extends Controller {
             display: true,
           },
           grid: {
-            color: "#2E3F49",
+            color: this.ink.grid,
             display: false,
           },
           ticks: {
+            color: this.ink.text,
             precision: 2,
             display: true,
             callback: function (value) {
@@ -233,7 +215,7 @@ export default class extends Controller {
             display: false,
           },
           grid: {
-            color: "#2E3F49",
+            color: this.ink.grid,
             display: false,
           },
           ticks: {
