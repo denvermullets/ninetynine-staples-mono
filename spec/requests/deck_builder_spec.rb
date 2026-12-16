@@ -98,6 +98,35 @@ RSpec.describe 'DeckBuilder', type: :request do
     end
   end
 
+  describe 'GET /deck-builder/:id/confirm_finalize_modal' do
+    let(:binder) { create(:collection, user: user, name: 'Binder') }
+
+    def finalize_message
+      get confirm_finalize_modal_deck_builder_path(deck), headers: { 'Turbo-Frame' => 'deck_modal' }
+      CGI.unescapeHTML(response.body)
+    end
+
+    it 'counts only staged copies with a source, leaving planned cards out' do
+      cmc_alpha.update!(source_collection_id: binder.id, staged_quantity: 2)
+      cmc_zeta.update!(source_collection_id: binder.id, staged_quantity: 0, staged_foil_quantity: 1)
+
+      expect(finalize_message).to include(
+        'This moves 3 staged cards out of their source collections and into this deck.',
+        "Planned cards aren't affected — they stay planned until you own them."
+      )
+    end
+
+    it 'uses the singular for one staged card' do
+      cmc_alpha.update!(source_collection_id: binder.id)
+
+      expect(finalize_message).to include('This moves 1 staged card out of its source collection')
+    end
+
+    it 'says nothing will move when every staged card is planned' do
+      expect(finalize_message).to include('There are no staged cards to move.')
+    end
+  end
+
   describe 'GET /deck-builder/:id/quantity_locked_modal' do
     let(:finalized) do
       create(:collection_magic_card, collection: deck, magic_card: create(:magic_card, name: 'Locked Card'),

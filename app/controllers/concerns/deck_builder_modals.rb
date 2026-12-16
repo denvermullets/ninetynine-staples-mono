@@ -15,9 +15,11 @@ module DeckBuilderModals
   end
 
   def confirm_finalize_modal
+    # same count as the Staged figure in the deck stats: staged copies that have a source to move from
+    staged = @deck.collection_magic_cards.staged.from_collection.sum(CollectionMagicCard::STAGED_QUANTITY_SQL)
     render partial: 'deck_builder/confirm_modal', locals: {
       title: 'Finalize Deck',
-      message: 'This will move cards from source collections. Planned cards will remain staged. Continue?',
+      message: helpers.finalize_confirm_message(staged),
       confirm_text: 'Finalize', confirm_url: finalize_deck_builder_path(@deck),
       confirm_method: :post, danger: false
     }
