@@ -95,6 +95,16 @@ RSpec.describe Api::V1::CardSerializer do
       )
     end
 
+    it 'leaves the artist null when ingestion recorded none' do
+      expect(serialize(card)[:faces].first[:artist]).to be_nil
+    end
+
+    it 'credits the face to its artists, joined in the order they were linked' do
+      ['Zoltan Boros', 'Chris Rahn'].each { |name| card.artists << Artist.create!(name: name) }
+
+      expect(serialize(card.reload)[:faces].first[:artist]).to eq('Zoltan Boros & Chris Rahn')
+    end
+
     it 'exposes image_medium as normal and nulls the not-yet-released placeholder' do
       expect(serialize(card)[:faces].first[:images]).to eq(
         small: 'https://cards.scryfall.io/small/front/s.jpg', normal: 'https://cards.scryfall.io/normal/front/s.jpg',
@@ -274,9 +284,9 @@ RSpec.describe Api::V1::CardSerializer do
       expect(json.count { |c| c[:faces].size == 2 }).to eq(10)
     end
 
-    it 'serializes a 100-card deck in about 16 queries, rulings included' do
-      expect(query_count { described_class.many(MagicCard.where(id: deck_ids)).to_json }).to be <= 16
-      expect(query_count { described_class.many(MagicCard.where(id: deck_ids), rulings: true).to_json }).to be <= 18
+    it 'serializes a 100-card deck in about 18 queries, rulings included' do
+      expect(query_count { described_class.many(MagicCard.where(id: deck_ids)).to_json }).to be <= 18
+      expect(query_count { described_class.many(MagicCard.where(id: deck_ids), rulings: true).to_json }).to be <= 20
     end
 
     # one single-faced and one double-faced card already touch every association, so a hundred cost the same
@@ -434,9 +444,12 @@ RSpec.describe Api::V1::CardSerializer do
   describe 'MagicCard.api_preload' do
     it 'loads every association the serializer reads' do
       card = card_row(name: 'Preloaded', types: ['Creature'])
+      card.artists << Artist.create!(name: 'Zoltan Boros')
       loaded = MagicCard.api_preload.find(card.id)
+      names = MagicCard::API_PRELOADS.flat_map { |preload| preload.is_a?(Hash) ? preload.keys : preload }
 
-      expect(MagicCard::API_PRELOADS.map { |name| loaded.association(name).loaded? }).to all(be(true))
+      expect(names.map { |name| loaded.association(name).loaded? }).to all(be(true))
+      expect(loaded.magic_card_artists.first.association(:artist).loaded?).to be(true)
     end
   end
 end

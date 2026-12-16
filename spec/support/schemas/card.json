@@ -65,7 +65,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["side", "name", "mana_cost", "mana_value", "type_line", "supertypes", "types", "subtypes",
-                   "oracle_text", "power", "toughness", "loyalty", "defense", "colors", "keywords", "images"],
+                   "oracle_text", "power", "toughness", "loyalty", "defense", "colors", "keywords", "artist", "images"],
       "properties": {
         "side": { "type": "string", "pattern": "^[a-z]$" },
         "name": { "type": "string" },
@@ -82,6 +82,7 @@
         "defense": { "type": ["string", "null"], "description": "Starting defense of a battle." },
         "colors": { "$ref": "#/$defs/colors" },
         "keywords": { "type": "array", "items": { "type": "string" }, "description": "Sorted by name." },
+        "artist": { "type": ["string", "null"], "description": "Who illustrated this face; several are joined as \"A & B\". null when unknown." },
         "images": {
           "type": "object",
           "additionalProperties": false,

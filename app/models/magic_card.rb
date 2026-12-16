@@ -64,8 +64,8 @@ class MagicCard < ApplicationRecord
   has_many :game_opponents_as_partner, class_name: 'GameOpponent', foreign_key: :partner_commander_id
 
   # Everything Api::V1::CardSerializer reads off a row. Rulings are left out - they are opt-in per request
-  API_PRELOADS = %i[boxset keywords card_types sub_types super_types colors color_identities
-                    commander_legality].freeze
+  API_PRELOADS = [:boxset, :keywords, :card_types, :sub_types, :super_types, :colors, :color_identities,
+                  :commander_legality, { magic_card_artists: :artist }].freeze
 
   scope :api_preload, -> { preload(*API_PRELOADS) }
 
