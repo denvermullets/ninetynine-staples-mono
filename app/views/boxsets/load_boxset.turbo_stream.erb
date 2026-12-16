@@ -35,7 +35,7 @@
 
 <%= turbo_stream.update 'table-container' do %>
   <% if @view_mode == 'visual' %>
-    <%= render partial: 'visual', locals: { grouping: @grouping, grouped_cards: @grouped_cards, magic_cards: @magic_cards, pagy: @pagy } %>
+    <%= render partial: 'visual', locals: { grouping: @grouping, group_counts: @group_counts, magic_cards: @magic_cards, pagy: @pagy } %>
   <% else %>
     <%= render partial: 'table', locals: { pagy: @pagy, magic_cards: @magic_cards } %>
   <% end %>

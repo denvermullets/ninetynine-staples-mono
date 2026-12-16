@@ -80,6 +80,7 @@ Rails.application.routes.draw do
   resources :collection_exports, only: %i[index show], path: 'export-collection'
 
   get 'load_boxset', to: 'boxsets#load_boxset', as: :load_boxset
+  get 'load_boxset_group', to: 'boxsets#group', as: :load_boxset_group
   get 'bulk-edit', to: 'bulk_edits#index', as: :bulk_edit
   get 'bulk-edit/table', to: 'bulk_edits#load_table', as: :bulk_edit_load_table
   post 'bulk-edit/save', to: 'bulk_edits#save', as: :bulk_edit_save

@@ -7,7 +7,10 @@ class BoxsetsController < ApplicationController
     code search rarity mana view_mode grouping valuable_only exact_color_match price_change_range
   ].freeze
 
-  helper_method :sort_config, :sort_link_params
+  # one chunk of a group's tiles per frame request, so a group of thousands never ships in one response
+  GROUP_PAGE_SIZE = 100
+
+  helper_method :sort_config, :sort_link_params, :group_frame_id, :group_frame_params
 
   def index
     setup_index_defaults
@@ -26,7 +29,38 @@ class BoxsetsController < ApplicationController
     end
   end
 
+  # the tiles for one group of the grouped visual view, loaded by a lazy turbo frame
+  def group
+    @boxset = determine_boxset
+    @grouping = params[:grouping].to_s
+    return head :bad_request unless @boxset.present? && Collections::GroupCounts.groupable?(@grouping)
+
+    load_group_page
+    render layout: false
+  end
+
   private
+
+  def load_group_page
+    @group = params[:group].to_s
+    @page = [params[:page].to_i, 1].max
+    cards = Collections::GroupCounts.within(cards: search_magic_cards, grouping: @grouping, group: @group)
+    # one extra row says whether another chunk exists, without a count query
+    rows = cards.offset((@page - 1) * GROUP_PAGE_SIZE).limit(GROUP_PAGE_SIZE + 1).to_a
+    @more = rows.size > GROUP_PAGE_SIZE
+    @magic_cards = rows.first(GROUP_PAGE_SIZE)
+  end
+
+  def group_frame_id(group, page)
+    "group-#{@grouping}-#{group.parameterize}-#{page}"
+  end
+
+  # everything the filters need to rebuild the same relation in the frame's request
+  def group_frame_params(group, page)
+    params.permit(*(PRESERVE_PARAMS - %i[rarity mana]), rarity: [], mana: []).to_h.merge(
+      code: @boxset.code, grouping: @grouping, group: group, page: page
+    )
+  end
 
   def setup_index_defaults
     @options = build_boxset_options
@@ -127,8 +161,9 @@ class BoxsetsController < ApplicationController
     cards = search_magic_cards
 
     if skip_pagination?
-      @magic_cards = preload_grouped(cards).to_a
-      @grouped_cards = Collections::GroupCards.call(cards: @magic_cards, grouping: @grouping)
+      # headers and counts only - each group's tiles load in their own lazy frame (see #group)
+      @group_counts = Collections::GroupCounts.call(cards: cards, grouping: @grouping)
+      @magic_cards = []
       @pagy = nil
     else
       @pagy, page = pagy(:offset, cards, items: 50)
@@ -138,15 +173,6 @@ class BoxsetsController < ApplicationController
 
   def skip_pagination?
     @view_mode == 'visual' && @grouping != 'none' && @grouping_allowed
-  end
-
-  # the visual card reads no associations, so this branch only pays for what GroupCards itself
-  # touches - grouping by color calls card.colors per card, and on an unloaded association each
-  # empty?/size/first is its own query. Grouping by rarity just reads a column
-  def preload_grouped(cards)
-    return cards unless @grouping == 'color'
-
-    cards.preload(:colors)
   end
 
   # preloaded on the page, never on the filtered relation - preloading before pagy would
