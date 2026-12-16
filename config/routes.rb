@@ -139,6 +139,8 @@ Rails.application.routes.draw do
   get 'collections/:username/sell', to: 'collection_sell#show', as: :collection_sell
   # commanders ranked by how much of the deck this collection could already fill
   get 'collections/:username/brew', to: 'brew#index', as: :collection_brew
+  # "Brew this": a new commander deck for the signed-in user, whoever's collection was being browsed
+  post 'brew/decks', to: 'brew#create_deck', as: :brew_deck
   # every copy marked for trade across this user's public collections - above the catch-all below,
   # or 'trades' is swallowed as a collection_id
   get 'collections/:username/trades', to: 'collection_trades#show', as: :collection_trades

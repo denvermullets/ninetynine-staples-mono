@@ -24,6 +24,33 @@
   margin-inline-start: unset;
 }
 
+/*
+  The one horizontal gutter every page, the navbar and the footer share. The gutter is 1rem,
+  3rem from md up; past that the padding grows so content never runs wider than --page-max,
+  centered. Padding rather than a max-width wrapper, so the element's own background and
+  borders still run edge to edge.
+
+  page-shell-table caps a page whose content is a data table, which reads badly stretched -
+  wide enough to keep the boxsets filter toolbar on one row. page-shell-full drops the cap for
+  workspaces (the deck builder), which use every pixel they are given.
+*/
+@utility page-shell {
+  --page-gutter: 1rem;
+  padding-inline: max(var(--page-gutter), calc((100% - var(--page-max, 96rem)) / 2));
+
+  @variant md {
+    --page-gutter: 3rem;
+  }
+}
+
+@utility page-shell-table {
+  --page-max: 88rem;
+}
+
+@utility page-shell-full {
+  --page-max: 100%;
+}
+
 input,
 select,
 textarea {

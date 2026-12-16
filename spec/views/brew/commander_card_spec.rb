@@ -9,12 +9,26 @@ RSpec.describe 'brew/_commander_card' do
       bottleneck: 'ramp', matched: [] }
   end
 
-  # The card sits inside the brew_commanders turbo frame. A link that leaves the frame to its default
-  # makes Turbo look for that frame on the card page, find none, and show "Content missing".
-  it 'sends Brew this to the whole page rather than the commanders frame' do
-    html = ApplicationController.render(partial: 'brew/commander_card', locals: { row: row, card: card })
-    link = Nokogiri::HTML(html).at_css("a[href='#{Rails.application.routes.url_helpers.magic_card_path(card)}']")
+  def brew_form(can_brew:)
+    html = ApplicationController.render(partial: 'brew/commander_card',
+                                        locals: { row: row, card: card, can_brew: can_brew })
+    Nokogiri::HTML(html).at_css("form[action='#{Rails.application.routes.url_helpers.brew_deck_path}']")
+  end
 
-    expect(link['data-turbo-frame']).to eq('_top')
+  it 'posts Brew this with the card, to start a deck from it' do
+    form = brew_form(can_brew: true)
+
+    expect(form['method']).to eq('post')
+    expect(form.at_css("input[name='magic_card_id']")['value']).to eq(card.id.to_s)
+  end
+
+  # A Turbo submission asks for a turbo stream through the redirect, and the deck builder answers
+  # that with a stream of its own card list: the deck gets made and the page never leaves.
+  it 'submits Brew this as a plain form so the redirect loads the deck builder' do
+    expect(brew_form(can_brew: true)['data-turbo']).to eq('false')
+  end
+
+  it 'offers no Brew this to a visitor who is not signed in' do
+    expect(brew_form(can_brew: false)).to be_nil
   end
 end

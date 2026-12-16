@@ -1,5 +1,5 @@
 <div
-  class="flex items-start gap-4 md:gap-8 px-4 md:px-24 py-4 md:py-8"
+  class="flex items-start gap-4 md:gap-8 page-shell py-4 md:py-8"
   data-controller="collection-sidebar collection-view"
   data-collection-view-view-mode-value="<%= @view_mode || 'table' %>"
   data-collection-view-grouping-value="<%= @grouping || 'none' %>"
@@ -232,13 +232,11 @@
             <% end %>
           <% end %>
         </div>
-
         <% if @collection.description.present? %>
           <p class="text-sm text-grey-text"><%= @collection.description %></p>
         <% end %>
       <% else %>
         <h1 class="text-2xl font-semibold text-grey-text">Viewing All Cards</h1>
-
         <p class="text-sm text-grey-text">
           Select one of your specific collections to view in isolation
         </p>

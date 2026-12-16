@@ -15,6 +15,8 @@ class BrewController < ApplicationController
   # "at least this buildable" - nobody wants the commanders they can only half build.
   FLOORS = { 'all' => 0.0, 'half' => 0.5, 'most' => 0.75 }.freeze
 
+  before_action :authenticate_user!, only: :create_deck
+
   def index
     @scope = CollectionStats::Scope.call(username: params[:username], viewer: current_user,
                                          collection_id: params[:collection_id])
@@ -22,6 +24,19 @@ class BrewController < ApplicationController
 
     read_view_options
     load_commanders unless @scope[:collection_ids].empty?
+  end
+
+  # The deck is always the signed-in user's own, even when the page being browsed is someone else's
+  # collection: brewing from a friend's binder still starts a deck of yours.
+  def create_deck
+    card = MagicCard.find(params[:magic_card_id])
+    result = Decks::StartFromCommander.call(user: current_user, magic_card: card)
+
+    if result[:success]
+      redirect_to deck_builder_path(result[:deck])
+    else
+      redirect_back fallback_location: root_path, alert: result[:error]
+    end
   end
 
   private

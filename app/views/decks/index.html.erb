@@ -1,9 +1,4 @@
-<div
-  class="
-    flex flex-col flex-auto h-auto px-4 space-y-8 md:px-12 2xl:px-48
-    bg-dark-100
-  "
->
+<div class="flex flex-col flex-auto h-auto space-y-8 page-shell bg-dark-100">
   <%= render partial: 'shared/page_header',
     locals: { header: "#{@user.username}'s Decks",
               subtext: @is_owner ? 'Manage your decks. Click on a deck to enter build mode.' : "Browse #{@user.username}'s deck collection." } %>

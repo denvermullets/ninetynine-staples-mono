@@ -5,7 +5,7 @@
       <span class="text-grey-text">(<%= tokens.size %>)</span>
     </div>
 
-    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+    <div class="grid gap-3 grid-cols-[repeat(auto-fill,minmax(9rem,1fr))]">
       <% tokens.each do |entry| %>
         <% token = entry[:token]
           sources = entry[:sources].join(', ') %>

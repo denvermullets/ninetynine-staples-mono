@@ -4,12 +4,7 @@
   numbers, everything below it inside so the filters and pagination are ordinary links.
 %>
 
-<div
-  class="
-    flex flex-col flex-auto h-auto px-4 pb-12 space-y-8 md:px-12 2xl:px-48
-    bg-dark-100
-  "
->
+<div class="flex flex-col flex-auto h-auto pb-12 space-y-8 page-shell bg-dark-100">
   <%= render partial: 'shared/page_header', locals: {
     header: 'Brew',
     subtext: @scope[:collection] ? "What #{@scope[:collection].name} could already build." : "What #{@scope[:user].username}'s collection could already build." } %>
@@ -25,7 +20,6 @@
       <%= link_to "Collection Stats", collections_stats_path(@scope[:user].username, collection_id: @scope[:collection]&.id),
         class: "px-4 py-2 border rounded-lg border-highlight text-grey-text hover:bg-foreground hover:border-accent-50 hover:text-accent-50 cursor-pointer" %>
     </div>
-
     <%#
       turbo_action advance so the filters and the pagination move the URL: a list you cannot link to
       or reload back into is not a view of anything. Every link inside the frame drives the frame by
@@ -48,18 +42,22 @@
             <p class="text-xl font-semibold">Nothing to brew here</p>
 
             <p class="mt-2 text-sm text-grey-text/70">
-              No commander clears these filters. Lowering the completeness floor is usually the one
-              to loosen first.
+              No commander clears these filters. Lowering the completeness floor
+              is usually the one to loosen first.
             </p>
           </div>
         <% else %>
-          <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+          <div
+            class="
+              grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4
+              xl:grid-cols-6
+            "
+          >
             <% @rows.each do |row| %>
               <%= render partial: 'brew/commander_card', locals: {
-                row: row, card: @cards[row[:magic_card_id]] } %>
+                row: row, card: @cards[row[:magic_card_id]], can_brew: logged_in? } %>
             <% end %>
           </div>
-
           <div
             class="
               flex flex-col items-center justify-between w-full p-6 space-y-4

@@ -74,14 +74,18 @@
     </div>
 
     <%#
-      Until a real brew page lands the useful destination is the card itself, which is where the deck
-      builder is reachable from. turbo_frame _top because this card renders inside the brew_commanders
-      frame: left to the default, Turbo looks for that frame on the card page, finds none, and shows
-      "Content missing" in place of the grid.
+      Starts a commander deck with this card in the command zone and lands in the deck builder.
+      Signed in only, since the deck is the viewer's own - the page itself is readable logged out.
+      Turbo off, so the redirect is a real page load: a Turbo submission asks for a turbo stream and
+      keeps asking through the redirect, and the deck builder's show answers that with a stream of
+      its own card list, aimed at a page that is not there - the click makes a deck and goes nowhere.
     %>
 
-    <%= link_to "Brew this", magic_card_path(card),
-      data: { turbo_frame: '_top' },
-      class: "px-3 py-1.5 text-sm text-center rounded-md transition cursor-pointer bg-highlight text-nine-white hover:bg-accent-50" %>
+    <% if local_assigns[:can_brew] %>
+      <%= button_to "Brew this", brew_deck_path,
+        params: { magic_card_id: card.id },
+        form: { data: { turbo: false } },
+        class: "w-full px-3 py-1.5 text-sm text-center rounded-md transition cursor-pointer bg-highlight text-nine-white hover:bg-accent-50" %>
+    <% end %>
   </div>
 </div>

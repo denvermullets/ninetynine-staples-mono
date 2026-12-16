@@ -5,12 +5,7 @@
   links.
 %>
 
-<div
-  class="
-    flex flex-col flex-auto h-auto px-4 pb-12 space-y-8 md:px-12 2xl:px-48
-    bg-dark-100
-  "
->
+<div class="flex flex-col flex-auto h-auto pb-12 space-y-8 page-shell bg-dark-100">
   <%= render partial: 'shared/page_header', locals: {
     header: 'Proxies',
     subtext: @scope[:collection] ? "The proxies in #{@scope[:collection].name}, and where the real cards are." : "The proxies in #{@scope[:user].username}'s collections, and where the real cards are." } %>

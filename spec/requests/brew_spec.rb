@@ -63,4 +63,39 @@ RSpec.describe 'Brew', type: :request do
       expect(BrewController::FLOORS.values).to all(be_between(0.0, 1.0))
     end
   end
+
+  # Redirects only, never the deck builder page itself, for the same reason as above
+  describe 'Brew this' do
+    let(:commander) { create(:magic_card, name: 'Atraxa', can_be_commander: true) }
+
+    def log_in(as)
+      post login_path, params: { email: as.email, password: 'password123' }
+    end
+
+    it 'sends a visitor who is not signed in to log in, with no deck made' do
+      expect { post brew_deck_path, params: { magic_card_id: commander.id } }.not_to change(Collection, :count)
+
+      expect(response).to redirect_to(login_path)
+    end
+
+    it 'starts a deck for the signed-in user and opens it in the deck builder' do
+      log_in(user)
+
+      post brew_deck_path, params: { magic_card_id: commander.id }
+
+      deck = user.collections.order(:id).last
+      expect(response).to redirect_to(deck_builder_path(deck))
+    end
+
+    it 'sends a card that cannot lead a deck back with the reason' do
+      log_in(user)
+      not_a_commander = create(:magic_card, can_be_commander: false)
+
+      post brew_deck_path, params: { magic_card_id: not_a_commander.id },
+                           headers: { 'HTTP_REFERER' => collection_brew_path(user.username) }
+
+      expect(response).to redirect_to(collection_brew_path(user.username))
+      expect(flash[:alert]).to include('cannot be a commander')
+    end
+  end
 end

@@ -4,12 +4,7 @@
   have to move with the list when they do.
 %>
 
-<div
-  class="
-    flex flex-col flex-auto h-auto px-4 pb-12 space-y-8 md:px-12 2xl:px-48
-    bg-dark-100
-  "
->
+<div class="flex flex-col flex-auto h-auto pb-12 space-y-8 page-shell bg-dark-100">
   <%= render partial: 'shared/page_header', locals: {
     header: 'Want List',
     subtext: @owner ? 'The cards you are looking for.' : "The cards #{@user.username} is looking for." } %>

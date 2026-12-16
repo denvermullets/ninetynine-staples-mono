@@ -1,9 +1,4 @@
-<div
-  class="
-    flex flex-col flex-auto h-auto px-4 space-y-8 md:px-12 2xl:px-48
-    bg-dark-100
-  "
->
+<div class="flex flex-col flex-auto h-auto space-y-8 page-shell bg-dark-100">
   <%= render partial: 'shared/page_header',
     locals: { header: @is_owner ? 'Tracked Decks' : "#{tracker_owner.username}'s Decks",
               subtext: @is_owner ? 'Track your Commander decks and record games to see your performance statistics.' : 'Commander decks and performance statistics.' } %>
