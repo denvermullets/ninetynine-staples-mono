@@ -10,7 +10,9 @@ RSpec.describe Collections::AggregateQuantities, type: :service do
            collection: collection,
            magic_card: magic_card,
            quantity: 3,
-           foil_quantity: 1)
+           foil_quantity: 1,
+           proxy_quantity: 2,
+           proxy_foil_quantity: 1)
   end
 
   context 'with owned cards' do
@@ -18,6 +20,11 @@ RSpec.describe Collections::AggregateQuantities, type: :service do
       result = described_class.call(magic_card_ids: [magic_card.id], user: user)
       expect(result[magic_card.id][:total_quantity]).to eq(3)
       expect(result[magic_card.id][:total_foil_quantity]).to eq(1)
+    end
+
+    it 'returns proxy quantities alongside the real ones' do
+      result = described_class.call(magic_card_ids: [magic_card.id], user: user)
+      expect(result[magic_card.id]).to include(total_proxy_quantity: 2, total_proxy_foil_quantity: 1)
     end
   end
 

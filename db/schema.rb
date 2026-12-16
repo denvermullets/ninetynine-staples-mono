@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -45,6 +45,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
     t.boolean "valid_cards", default: false, null: false
     t.string "keyrune_code"
     t.jsonb "value_history", default: {"foil" => [], "normal" => []}
+    t.string "source_digest"
   end
 
   create_table "brackets", force: :cascade do |t|

@@ -1,6 +1,17 @@
 module CardIngestion
   class CardCreator < Service
     ERROR_IMAGE_URL = 'https://errors.scryfall.com/soon.jpg'.freeze
+    IMAGE_STALE_AFTER = 90.days
+    IMAGE_COLUMNS = %i[image_large image_medium image_small art_crop].freeze
+
+    # The cards in scope that a run of this service would fetch images for - the SQL form of
+    # needs_image_update?, so a skipped set can still refresh just those cards.
+    def self.needing_images(scope)
+      missing = IMAGE_COLUMNS.map { |column| scope.where(column => nil) }.reduce(:or)
+      errored = IMAGE_COLUMNS.excluding(:art_crop).map { |column| scope.where(column => ERROR_IMAGE_URL) }.reduce(:or)
+
+      missing.or(errored).or(scope.where(image_updated_at: ...IMAGE_STALE_AFTER.ago))
+    end
 
     def initialize(boxset:, card_data:, is_token: false)
       @boxset = boxset
@@ -59,11 +70,11 @@ module CardIngestion
     end
 
     def missing_images?(card)
-      [card.image_large, card.image_medium, card.image_small, card.art_crop].any?(&:nil?)
+      IMAGE_COLUMNS.any? { |column| card[column].nil? }
     end
 
     def images_stale?(card)
-      card.image_updated_at.present? && card.image_updated_at < 90.days.ago
+      card.image_updated_at.present? && card.image_updated_at < IMAGE_STALE_AFTER.ago
     end
 
     def error_image?(card)

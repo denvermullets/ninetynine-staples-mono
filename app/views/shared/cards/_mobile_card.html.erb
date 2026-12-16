@@ -2,15 +2,14 @@
   # The viewer's copies and their actions load into the mobile_locations frame when the card expands
   current_collection = local_assigns.fetch(:collection, nil)
 
-  # Get aggregated quantities across all user's collections for this card
-  # This ensures accurate totals when a card is in multiple collections
+  # the viewer's totals across all their collections, looked up once per page by the caller
+  # (Collections::AggregateQuantities) so the card never queries on its own
   if current_user.present?
-    user_collection_ids = current_user.collections.pluck(:id)
-    card_locations = CollectionMagicCard.where(magic_card_id: card.id, collection_id: user_collection_ids)
-    normal_qty = card_locations.sum(:quantity)
-    foil_qty = card_locations.sum(:foil_quantity)
-    proxy_qty = card_locations.sum(:proxy_quantity)
-    proxy_foil_qty = card_locations.sum(:proxy_foil_quantity)
+    owned = local_assigns.fetch(:quantities, {})[card.id] || {}
+    normal_qty = owned[:total_quantity].to_i
+    foil_qty = owned[:total_foil_quantity].to_i
+    proxy_qty = owned[:total_proxy_quantity].to_i
+    proxy_foil_qty = owned[:total_proxy_foil_quantity].to_i
   else
     # Fallback to card attributes (for boxset views without user context)
     foil_qty = card.respond_to?(:foil_quantity) ? card.foil_quantity.to_i : 0
