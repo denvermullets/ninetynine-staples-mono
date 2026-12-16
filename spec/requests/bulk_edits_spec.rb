@@ -25,7 +25,7 @@ RSpec.describe 'BulkEdits', type: :request do
   # query cache collapses into one. No finish factory exists - MagicCardFinish is joined by hand,
   # same as spec/requests/boxsets_spec.rb
   def card_with_finishes(boxset, number, *finish_names)
-    create(:magic_card, boxset: boxset, card_number: number).tap do |card|
+    create(:magic_card, boxset: boxset, card_number: number, name: "Bulk Card #{number}").tap do |card|
       finish_names.each do |name|
         MagicCardFinish.create!(magic_card: card, finish: Finish.find_or_create_by!(name: name))
       end
@@ -58,18 +58,44 @@ RSpec.describe 'BulkEdits', type: :request do
       card_with_finishes(beta_set, '4', 'foil', 'etched')
     end
 
+    # a search across every set, so the rows span both boxsets
+    let(:cross_set) { { code: 'all', search: 'Bulk Card' } }
+
     it 'loads finishes once for the whole table' do
-      expect(queries_for(code: 'all').grep(/FROM "finishes"/).size).to eq(1)
+      expect(queries_for(cross_set).grep(/FROM "finishes"/).size).to eq(1)
     end
 
     it 'does not look up boxsets one row at a time' do
-      expect(queries_for(code: 'all').grep(/"boxsets"\."id" = /)).to be_empty
+      expect(queries_for(cross_set).grep(/"boxsets"\."id" = /)).to be_empty
     end
 
-    it 'renders' do
-      queries_for(code: 'all')
+    it 'renders every matching card across sets' do
+      queries_for(cross_set)
 
       expect(response).to have_http_status(:success)
+      expect(response.body).to include('Bulk Card 1', 'Bulk Card 4')
+    end
+
+    it 'renders a whole set' do
+      queries_for(code: 'ALP')
+
+      expect(response.body).to include('Bulk Card 1', 'Bulk Card 2')
+      expect(response.body).not_to include('Bulk Card 3')
+    end
+
+    # FROM and TO copy their options from one template client-side, so the page doesn't grow by
+    # rows x collections
+    it 'renders each collection option once, not once per row' do
+      deck_box
+      queries_for(code: 'all', search: 'Bulk Card')
+
+      expect(response.body.scan(%(<option value="#{deck_box.id}">)).size).to eq(1)
+    end
+
+    it 'refuses all cards without a search term' do
+      queries_for(code: 'all')
+
+      expect(response).to have_http_status(:no_content)
     end
   end
 

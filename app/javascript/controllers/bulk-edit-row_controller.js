@@ -20,6 +20,19 @@ export default class extends Controller {
     this.refresh();
   }
 
+  // the collection options live once in a page-level <template> rather than in every row, so a
+  // select gets them the first time it's focused or pressed - before the browser opens its list
+  fillOptions(event) {
+    const select = event.currentTarget;
+    if (select.dataset.optionsFilled) return;
+
+    const template = document.getElementById("bulk-edit-collection-options");
+    if (!template) return;
+
+    select.append(template.content.cloneNode(true));
+    select.dataset.optionsFilled = "true";
+  }
+
   refresh() {
     const fromSelect = this.fromSelect;
     const toSelect = this.toSelect;

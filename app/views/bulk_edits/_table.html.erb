@@ -14,6 +14,17 @@
   </button>
 </div>
 
+<%#
+  every row's FROM and TO pick from these. Rendered once and copied into a row's select when it's
+  first opened - inlined per row, a set of 1k cards shipped 100k+ identical options
+%>
+
+<template id="bulk-edit-collection-options">
+  <% collections.each do |c| %>
+    <option value="<%= c.id %>"><%= c.name %></option>
+  <% end %>
+</template>
+
 <div class="mb-3 overflow-x-auto border rounded-3xl border-highlight">
   <table class="min-w-full divide-y table-auto divide-background">
     <thead class="bg-background">
@@ -147,7 +158,10 @@
           <td class="px-4 py-2 text-sm whitespace-nowrap">
             <select
               data-collection-role="from"
-              data-action="change->bulk-edit-row#refresh"
+              data-action="
+                focus->bulk-edit-row#fillOptions pointerdown->bulk-edit-row#fillOptions
+                change->bulk-edit-row#refresh
+              "
               class="
                 w-36 px-2 py-1 text-xs border rounded border-highlight
                 bg-background text-grey-text focus:border-accent-50
@@ -160,17 +174,16 @@
               >
                 Brand new
               </option>
-
-              <% collections.each do |c| %>
-                <option value="<%= c.id %>"><%= c.name %></option>
-              <% end %>
             </select>
           </td>
 
           <td class="px-4 py-2 text-sm whitespace-nowrap">
             <select
               data-collection-role="to"
-              data-action="change->bulk-edit-row#refresh"
+              data-action="
+                focus->bulk-edit-row#fillOptions pointerdown->bulk-edit-row#fillOptions
+                change->bulk-edit-row#refresh
+              "
               class="
                 w-36 px-2 py-1 text-xs border rounded border-highlight
                 bg-background text-grey-text focus:border-accent-50
@@ -178,10 +191,6 @@
               "
             >
               <option value="">—</option>
-
-              <% collections.each do |c| %>
-                <option value="<%= c.id %>"><%= c.name %></option>
-              <% end %>
             </select>
           </td>
 

@@ -10,7 +10,7 @@ class BulkEditsController < ApplicationController
   end
 
   def load_table
-    return handle_empty_params if params[:code].blank? && params[:search].blank?
+    return handle_empty_params if unscoped_request?
 
     @collections = current_user.ordered_collections
     @boxset = determine_boxset
@@ -43,15 +43,21 @@ class BulkEditsController < ApplicationController
   end
 
   def load_boxset_for_index
-    return unless params[:code].present? || params[:search].present?
+    return if unscoped_request?
 
     @boxset = determine_boxset
     load_cards
   end
 
+  # the table is a whole set on one page on purpose, so it can be ctrl-F'd and edited in one save.
+  # A set is a bounded list; every card in the database is not, so a request needs a set or a
+  # search term - "all" on its own (107k rows) is refused rather than rendered
+  def unscoped_request?
+    params[:search].blank? && (params[:code].blank? || params[:code] == 'all')
+  end
+
   # every row reads card.boxset.keyrune_code and the finish predicates, so without this the table
-  # paid a finishes query per row. This table has no pagination to preload after, so the preload
-  # goes on the relation itself - bounding that set is its own problem, see STA-262
+  # paid a finishes query per row. The page is never paginated, so the preload goes on the relation
   def load_cards
     cards = search_magic_cards
     @magic_cards = cards.preload(:boxset, :finishes).to_a
@@ -73,10 +79,9 @@ class BulkEditsController < ApplicationController
     @cards.where('normal_price > ? OR foil_price > ?', minimum_price, minimum_price)
   end
 
+  # no "All Cards" entry, unlike the boxsets page - see unscoped_request?
   def build_boxset_options
-    [
-      { id: 'all', name: 'All Cards', code: 'all', keyrune_code: 'pmtg1' }
-    ] + Boxset.all_sets.map do |boxset|
+    Boxset.all_sets.map do |boxset|
       { id: boxset.id, name: boxset.name, code: boxset.code, keyrune_code: boxset.keyrune_code.downcase }
     end
   end
