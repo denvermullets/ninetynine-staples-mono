@@ -218,4 +218,46 @@ RSpec.describe DeckBuilder::GroupCards, type: :service do
       expect(group_names('color_identity')).to eq('GR' => [red_card], 'G' => [green_land])
     end
   end
+
+  context 'when grouping by tags' do
+    def oracle_id(cmc) = cmc.magic_card.scryfall_oracle_id
+
+    before { [creature_card, instant_card, land_card].each { |c| c.update!(scryfall_oracle_id: SecureRandom.uuid) } }
+
+    let(:card_tags) do
+      { oracle_id(cmc_creature) => %w[removal ramp], oracle_id(cmc_instant) => %w[removal] }
+    end
+
+    subject { described_class.call(cards: cards, grouping: 'tags_broad', sort_by: 'name', card_tags: card_tags) }
+
+    it 'puts a card under every tag it has' do
+      expect(subject['removal']).to contain_exactly(cmc_creature, cmc_instant)
+      expect(subject['ramp']).to eq([cmc_creature])
+    end
+
+    it 'puts cards outside every broad category in Other, last' do
+      expect(subject.keys).to eq(%w[removal ramp Other])
+      expect(subject['Other']).to eq([cmc_land])
+    end
+
+    it 'calls the catch-all Untagged for the other tag groupings' do
+      result = described_class.call(cards: cards, grouping: 'tags_specific', sort_by: 'name', card_tags: card_tags)
+
+      expect(result.keys.last).to eq('Untagged')
+    end
+
+    it 'orders tag groups biggest first' do
+      expect(subject.keys.first).to eq('removal')
+    end
+
+    it 'keeps a tag named Commander from overwriting the commander section' do
+      commander = create(:collection_magic_card, collection: deck, magic_card: creature_card, board_type: 'commander',
+                                                 staged: false, needed: false, quantity: 1, foil_quantity: 0)
+      result = described_class.call(cards: [commander, cmc_instant], grouping: 'my_tags', sort_by: 'name',
+                                    card_tags: { oracle_id(cmc_instant) => ['Commander'] })
+
+      expect(result['Commander']).to eq([commander])
+      expect(result['Commander (tag)']).to eq([cmc_instant])
+    end
+  end
 end

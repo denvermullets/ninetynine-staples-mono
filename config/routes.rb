@@ -47,7 +47,11 @@ Rails.application.routes.draw do
     resources :brackets, except: [:show]
     resources :deck_rules, except: [:show]
     resources :orphaned_cards, only: %i[index destroy], path: 'orphaned-cards'
+    resources :oracle_tags, only: %i[index update], path: 'oracle-tags'
   end
+
+  resources :card_oracle_tags, only: %i[create destroy], path: 'card-oracle-tags'
+  get 'oracle_tags/search', to: 'oracle_tags#search', as: :search_oracle_tags
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
@@ -179,6 +183,7 @@ Rails.application.routes.draw do
       get :edit_staged_modal
       patch :update_staged
       get :find_replacements_modal
+      get :tags_modal
       get :view_card
       get :export_modal
       get :bulk_import

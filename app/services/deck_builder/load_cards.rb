@@ -1,9 +1,11 @@
 module DeckBuilder
   class LoadCards < Service
-    def initialize(deck:, grouping:, sort_by:)
+    # viewer: whoever is looking, whose private tags the my_tags grouping uses
+    def initialize(deck:, grouping:, sort_by:, viewer: nil)
       @deck = deck
       @grouping = grouping
       @sort_by = sort_by
+      @viewer = viewer
     end
 
     def call
@@ -21,7 +23,8 @@ module DeckBuilder
         staged_cards: staged,
         needed_cards: needed,
         owned_cards: owned,
-        grouped_cards: GroupCards.call(cards: cards_to_group, grouping: @grouping, sort_by: @sort_by),
+        grouped_cards: GroupCards.call(cards: cards_to_group, grouping: @grouping, sort_by: @sort_by,
+                                       card_tags: card_tags(cards_to_group)),
         stats: build_stats(cards_to_group, staged, needed, owned),
         bracket_result: DeckRules::DetectBracket.call(deck: @deck),
         violations_result: DeckRules::Evaluate.call(deck: @deck)
@@ -29,6 +32,14 @@ module DeckBuilder
     end
 
     private
+
+    def card_tags(cards)
+      mode = GroupCards::TAG_GROUPINGS[@grouping]
+      return {} unless mode
+
+      CardTagGroups.call(oracle_ids: cards.map { |card| card.magic_card.scryfall_oracle_id }, mode: mode,
+                         user: @viewer)
+    end
 
     def mark_source_issues(staged)
       issues = SourceShortfall.call(deck: @deck)

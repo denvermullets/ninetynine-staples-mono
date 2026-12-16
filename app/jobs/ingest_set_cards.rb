@@ -14,7 +14,8 @@ class IngestSetCards < ApplicationJob
 
     update_boxset(boxset, set)
     process_cards(boxset, all_info['cards'])
-    process_tokens(boxset, all_info['tokens']) if all_info['tokens'].present?
+    process_tokens(boxset, all_info['tokens'])
+    link_tokens(all_info)
   end
 
   private
@@ -48,7 +49,7 @@ class IngestSetCards < ApplicationJob
   end
 
   def process_tokens(boxset, tokens)
-    tokens.each do |token|
+    Array(tokens).each do |token|
       next unless token['availability'].include?('paper')
 
       puts "working on token #{token['name']}"
@@ -56,5 +57,11 @@ class IngestSetCards < ApplicationJob
 
       CardIngestion::AttributeCreator.call(magic_card: magic_card, card_data: token)
     end
+  end
+
+  # after the tokens exist, so a link can find its token row
+  def link_tokens(all_info)
+    linked = CardIngestion::TokenLinker.from_set(all_info)
+    puts "linked #{linked} card tokens"
   end
 end

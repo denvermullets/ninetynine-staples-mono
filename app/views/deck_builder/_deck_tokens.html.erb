@@ -1,0 +1,57 @@
+<% if tokens.any? %>
+  <div class="mt-4 border rounded-xl bg-foreground border-highlight p-3 sm:p-4">
+    <div class="flex items-center gap-2 pb-2 mb-3 border-b border-highlight">
+      <span class="font-semibold text-grey-text">Tokens</span>
+      <span class="text-grey-text">(<%= tokens.size %>)</span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+      <% tokens.each do |entry| %>
+        <% token = entry[:token]
+          sources = entry[:sources].join(', ') %>
+
+        <div
+          class="flex flex-col min-w-0"
+          data-action="mouseenter->deck-builder#previewCard"
+          data-card-image="<%= token.image_large || token.image_medium %>"
+          data-card-name="<%= token.name %>"
+        >
+          <% if token.image_medium.present? %>
+            <%= image_tag token.image_medium,
+              alt: token.name,
+              class: "w-full rounded-xl shadow",
+              loading: "lazy" %>
+          <% else %>
+            <div
+              class="
+                flex items-center justify-center w-full aspect-[5/7]
+                rounded-xl bg-background
+              "
+            >
+              <span class="px-2 text-sm text-center text-grey-text">
+                <%= token.name %>
+              </span>
+            </div>
+          <% end %>
+
+          <span class="mt-1.5 text-sm font-medium truncate text-nine-white">
+            <%= token.name %>
+
+            <% if token.power.present? || token.toughness.present? %>
+              <span class="font-normal text-grey-text">
+                <%= token.power %>/<%= token.toughness %>
+              </span>
+            <% end %>
+          </span>
+
+          <span
+            class="text-xs text-grey-text line-clamp-2"
+            title="<%= sources %>"
+          >
+            from <%= sources %>
+          </span>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

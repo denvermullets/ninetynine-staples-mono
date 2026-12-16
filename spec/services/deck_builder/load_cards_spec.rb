@@ -96,4 +96,27 @@ RSpec.describe DeckBuilder::LoadCards, type: :service do
       expect(result[:grouped_cards]).not_to be_empty
     end
   end
+
+  context 'when grouping by the viewer\'s tags' do
+    let(:tagged) { create(:magic_card, card_type: 'Creature', scryfall_oracle_id: SecureRandom.uuid) }
+    let(:tag) { create(:oracle_tag, :user_created, label: 'pet card') }
+
+    before do
+      create(:collection_magic_card, collection: deck, magic_card: tagged, staged: false, needed: false,
+                                     quantity: 1, foil_quantity: 0)
+      create(:card_oracle_tag, :by_user, oracle_tag: tag, scryfall_oracle_id: tagged.scryfall_oracle_id, user: user)
+    end
+
+    def groups(viewer)
+      described_class.call(deck: deck, grouping: 'my_tags', sort_by: 'name', viewer: viewer)[:grouped_cards].keys
+    end
+
+    it 'groups by the tags the viewer added' do
+      expect(groups(user)).to eq(['pet card'])
+    end
+
+    it 'shows another viewer the card untagged' do
+      expect(groups(create(:user))).to eq(['Untagged'])
+    end
+  end
 end

@@ -83,6 +83,11 @@ module DeckBuilderModals
            locals: { card: card, deck: @deck, roles: result[:roles], candidates: paginated, pagy: pagy_obj }
   end
 
+  def tags_modal
+    card = @deck.collection_magic_cards.find(params[:card_id])
+    render partial: 'deck_builder/tags_modal', locals: { magic_card: card.magic_card }
+  end
+
   def export_modal
     export_text = DeckBuilder::ExportDeck.call(deck: @deck)
     render partial: 'deck_builder/export_modal', locals: { deck: @deck, export_text: export_text }

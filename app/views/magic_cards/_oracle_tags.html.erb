@@ -1,33 +1,102 @@
 <%#
-  Scryfall Tagger tags first, then user tags (STA-284). Scryfall's link back to Tagger doubles as
+  Scryfall Tagger tags first, then tags users added. Scryfall's link back to Tagger doubles as
   attribution. Pills match the chips in brew/_commander_card and the collection stats panels: solid
   bg-background, accent text for a Scryfall tag and grey for a user tag, so the two are still told apart.
-%>
-<% card_tags = card.card_oracle_tags.ordered.merge(OracleTag.enabled).preload(:oracle_tag).to_a %>
 
-<%# the wrapper always renders so STA-284 can turbo_stream.replace it by id, even when a card has no tags yet %>
+  User tags are private: a viewer sees only their own, each with a remove control, and anyone signed in
+  gets the add field.
+
+  The wrapper always renders so CardOracleTagsController can turbo_stream.replace it by id, even when a
+  card has no tags yet. It is also used by the deck builder's tags modal.
+%>
+
+<% card_tags = card.card_oracle_tags.visible_to(current_user).ordered.merge(OracleTag.enabled).preload(:oracle_tag).to_a
+  can_tag = logged_in? && card.scryfall_oracle_id.present?
+  options_id = "oracle_tag_options_#{card.id}" %>
+
 <div id="oracle_tags_<%= card.id %>" class="w-full">
-  <% if card_tags.any? %>
+  <% if card_tags.any? || can_tag %>
     <div class="flex items-start gap-3 w-full" data-testid="oracle-tags">
       <span class="text-xs text-grey-text w-16 shrink-0 pt-0.5">Tags:</span>
 
-      <div class="flex flex-wrap gap-1">
+      <div class="flex flex-wrap items-center gap-1">
         <% card_tags.each do |card_tag| %>
           <% tag = card_tag.oracle_tag %>
 
           <% if card_tag.source == "scryfall" && tag.tagger_url %>
             <%= link_to tag.label,
-          tag.tagger_url,
-          target: "_blank",
-          rel: "noopener noreferrer",
-          title: tag.description.presence || "Scryfall Tagger",
-          class:
-            "px-2 py-0.5 text-xs rounded bg-background text-accent-50 " \
-              "hover:text-nine-white" %>
+            tag.tagger_url,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            title: tag.description.presence || "Scryfall Tagger",
+            class:
+              "px-2 py-0.5 text-xs rounded bg-background text-accent-50 " \
+                "hover:text-nine-white" %>
           <% else %>
-            <span class="px-2 py-0.5 text-xs rounded bg-background text-grey-text">
+            <span
+              class="
+                inline-flex items-center gap-1 px-2 py-0.5 text-xs rounded
+                bg-background text-grey-text
+              "
+              title="Your tag - only you see it"
+              data-testid="user-oracle-tag"
+            >
               <%= tag.label %>
+
+              <% if OracleTagging::RemoveFromCard.allowed?(current_user, card_tag) %>
+                <%= button_to card_oracle_tag_path(card_tag),
+                method: :delete,
+                params: { magic_card_id: card.id },
+                form_class: "inline-flex",
+                form: { data: { turbo_frame: "_top" } },
+                title: "Remove #{tag.label}",
+                aria: { label: "Remove #{tag.label}" },
+                class: "leading-none cursor-pointer text-grey-text/60 hover:text-red-500" do %>
+                  &times;
+                <% end %>
+              <% end %>
             </span>
+          <% end %>
+        <% end %>
+
+        <% if can_tag %>
+          <%= form_with url: card_oracle_tags_path,
+                class: "inline-flex items-center gap-1",
+                data: {
+                  turbo_frame: "_top",
+                  controller: "oracle-tag-autocomplete",
+                  oracle_tag_autocomplete_url_value: search_oracle_tags_path
+                } do %>
+            <%= hidden_field_tag :magic_card_id, card.id, id: nil %>
+
+            <%= text_field_tag :value,
+            nil,
+            id: nil,
+            list: options_id,
+            maxlength: OracleTagging::AddToCard::MAX_LENGTH,
+            required: true,
+            autocomplete: "off",
+            placeholder: "Add tag",
+            aria: { label: "Add a tag to #{card.name}" },
+            data: { action: "input->oracle-tag-autocomplete#search" },
+            class:
+              "w-28 px-2 py-0.5 text-xs border rounded border-highlight bg-background " \
+                "text-grey-text focus:border-accent-50 focus:ring-accent-50" %>
+
+            <datalist
+              id="<%= options_id %>"
+              data-oracle-tag-autocomplete-target="options"
+            ></datalist>
+
+            <button
+              type="submit"
+              class="
+                px-2 py-0.5 text-xs border rounded cursor-pointer border-highlight
+                text-grey-text hover:text-nine-white hover:border-accent-50
+              "
+            >
+              Add
+            </button>
           <% end %>
         <% end %>
       </div>

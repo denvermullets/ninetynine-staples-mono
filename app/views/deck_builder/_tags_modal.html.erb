@@ -1,0 +1,54 @@
+<%#
+  The card's oracle tags (Scryfall's plus the viewer's own), opened from the deck list's card menu.
+  Adding or removing re-renders only magic_cards/_oracle_tags by its id, so the modal stays open and
+  the deck is untouched.
+%>
+
+<%= turbo_frame_tag "deck_modal" do %>
+  <dialog
+    id="tags-dialog"
+    class="
+      m-auto p-0 border rounded-lg bg-foreground border-highlight
+      backdrop:bg-black/50
+    "
+    data-controller="modal"
+    data-action="click->modal#closeOnBackdrop keydown.esc->modal#close"
+  >
+    <div class="w-[28rem] max-w-full p-6" data-modal-target="content">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-nine-white">
+          Tags for <%= magic_card.name %>
+        </h3>
+
+        <button
+          type="button"
+          data-action="click->modal#close"
+          class="text-grey-text hover:text-nine-white cursor-pointer"
+          aria-label="Close"
+        >
+          <svg
+            class="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <p class="mb-4 text-sm text-grey-text/75">
+        Tags you add are private to you.
+        <code class="text-grey-text">otag:</code> finds them when you search
+        your own collection or deck.
+      </p>
+
+      <%= render partial: "magic_cards/oracle_tags", locals: { card: magic_card } %>
+    </div>
+  </dialog>
+<% end %>

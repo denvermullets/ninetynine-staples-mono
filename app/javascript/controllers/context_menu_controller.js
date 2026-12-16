@@ -14,6 +14,7 @@ export default class extends Controller {
     viewCardUrl: String,
     viewCombosUrl: String,
     findReplacementsUrl: String,
+    tagsUrl: String,
     changeCardTypeUrl: String,
     destroyUrl: String,
     frameId: { type: String, default: "deck_modal" },
@@ -292,6 +293,20 @@ export default class extends Controller {
     const frame = document.querySelector(`turbo-frame#${this.frameIdValue}`);
     if (frame) {
       frame.src = this.urlWithViewState(url);
+    }
+  }
+
+  editTags(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.menuTarget.classList.add("hidden");
+
+    const url = this.tagsUrlValue;
+    if (!url) return;
+
+    const frame = document.querySelector(`turbo-frame#${this.frameIdValue}`);
+    if (frame) {
+      frame.src = url;
     }
   }
 

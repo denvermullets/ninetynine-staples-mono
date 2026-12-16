@@ -39,6 +39,12 @@ Rack::Attack.throttle('deck_compare/ip', limit: 30, period: 1.minute) do |req|
   req.ip if req.path == '/deck-compare' && req.post?
 end
 
+# Throttle card tagging by IP — 30 per minute. Every add can create a community-visible tag, so this caps
+# how fast one client can fill autocomplete with junk
+Rack::Attack.throttle('card_oracle_tags/ip', limit: 30, period: 1.minute) do |req|
+  req.ip if req.path == '/card-oracle-tags' && req.post?
+end
+
 THROTTLED_HTML = <<~HTML.freeze
   <!DOCTYPE html>
   <html>

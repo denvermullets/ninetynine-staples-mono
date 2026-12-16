@@ -121,6 +121,29 @@ RSpec.describe 'DeckBuilder', type: :request do
     end
   end
 
+  describe 'GET /deck-builder/:id/tags_modal' do
+    it 'shows the card\'s tags with the add field' do
+      doomed.update!(scryfall_oracle_id: SecureRandom.uuid)
+      tag = create(:oracle_tag, slug: 'spot-removal', label: 'spot removal')
+      create(:card_oracle_tag, oracle_tag: tag, scryfall_oracle_id: doomed.scryfall_oracle_id)
+
+      get tags_modal_deck_builder_path(deck, card_id: cmc_doomed.id), headers: { 'Turbo-Frame' => 'deck_modal' }
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('Tags for Doomed Card', 'spot removal', "oracle_tags_#{doomed.id}",
+                                       card_oracle_tags_path)
+    end
+
+    it 'lets someone other than the owner tag cards in a deck they can see' do
+      post login_path, params: { email: create(:user).email, password: 'password123' }
+
+      get tags_modal_deck_builder_path(deck, card_id: cmc_doomed.id)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('Tags for Doomed Card')
+    end
+  end
+
   describe 'GET /deck-builder/:id/transfer_card_modal' do
     it 'carries the view state into the actions the modal submits to' do
       get transfer_card_modal_deck_builder_path(deck, card_id: cmc_doomed.id, sort_by: 'name', grouping: 'none')

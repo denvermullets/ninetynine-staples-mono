@@ -10,8 +10,9 @@ class DeckBuilderController < ApplicationController
   before_action :set_deck
   before_action :set_deck_view_defaults
   before_action :authenticate_user!, except: %i[show view_card combos violations export_modal]
-  before_action :ensure_owner, except: %i[show view_card combos violations export_modal]
-  before_action :ensure_visible, only: %i[view_card combos violations export_modal]
+  # tags belong to the card, not the deck, so anyone signed in who can see the deck may tag its cards
+  before_action :ensure_owner, except: %i[show view_card combos violations export_modal tags_modal]
+  before_action :ensure_visible, only: %i[view_card combos violations export_modal tags_modal]
 
   helper_method :deck_view_state
 
@@ -138,11 +139,13 @@ class DeckBuilderController < ApplicationController
   end
 
   def load_deck_cards
-    result = DeckBuilder::LoadCards.call(deck: @deck, grouping: @grouping, sort_by: @sort_by)
+    result = DeckBuilder::LoadCards.call(deck: @deck, grouping: @grouping, sort_by: @sort_by,
+                                         viewer: current_user)
     @staged_cards, @needed_cards, @owned_cards = result.values_at(:staged_cards, :needed_cards, :owned_cards)
     @grouped_cards, @stats = result.values_at(:grouped_cards, :stats)
     @bracket_result = result[:bracket_result]
     @violations_result = result[:violations_result]
+    @deck_tokens = DeckBuilder::LoadTokens.call(deck: @deck)
   end
 
   def load_combo_data

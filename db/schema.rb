@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_12_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -66,7 +66,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_000000) do
     t.bigint "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["oracle_tag_id", "scryfall_oracle_id", "source"], name: "idx_card_oracle_tags_unique", unique: true
+    t.index ["oracle_tag_id", "scryfall_oracle_id", "user_id"], name: "idx_card_oracle_tags_user_unique", unique: true, where: "((source)::text = 'user'::text)"
+    t.index ["oracle_tag_id", "scryfall_oracle_id"], name: "idx_card_oracle_tags_scryfall_unique", unique: true, where: "((source)::text = 'scryfall'::text)"
     t.index ["scryfall_oracle_id"], name: "index_card_oracle_tags_on_scryfall_oracle_id"
     t.index ["user_id"], name: "index_card_oracle_tags_on_user_id"
   end
@@ -92,6 +93,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_000000) do
     t.index ["role"], name: "index_card_roles_on_role"
     t.index ["scryfall_oracle_id", "role", "effect"], name: "idx_card_roles_unique", unique: true
     t.index ["scryfall_oracle_id"], name: "index_card_roles_on_scryfall_oracle_id"
+  end
+
+  create_table "card_tokens", force: :cascade do |t|
+    t.string "card_name", null: false
+    t.bigint "token_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "lower((card_name)::text)", name: "index_card_tokens_on_lower_card_name"
+    t.index ["token_id", "card_name"], name: "index_card_tokens_on_token_id_and_card_name", unique: true
   end
 
   create_table "card_types", force: :cascade do |t|
@@ -832,6 +842,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_000000) do
   add_foreign_key "api_tokens", "users"
   add_foreign_key "card_oracle_tags", "oracle_tags"
   add_foreign_key "card_oracle_tags", "users"
+  add_foreign_key "card_tokens", "magic_cards", column: "token_id", on_delete: :cascade
   add_foreign_key "collection_magic_cards", "collections"
   add_foreign_key "collection_magic_cards", "collections", column: "source_collection_id"
   add_foreign_key "collection_magic_cards", "magic_cards"
