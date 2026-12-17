@@ -1,0 +1,87 @@
+<%# one face's rules: the whole card when single-faced, one half of a split, adventure, flip or double-faced card otherwise %>
+<% if multi_face %>
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <h4 class="text-sm font-semibold text-nine-white">
+      <%= face.face_name.presence || face.name %>
+    </h4>
+
+    <% if face.mana_cost.present? %>
+      <span class="flex items-center space-x-0.5">
+        <%= mana_symbols(face.mana_cost) %>
+      </span>
+    <% end %>
+  </div>
+<% end %>
+
+<div class="flex items-start gap-3">
+  <span class="text-xs text-grey-text/75 w-16 shrink-0 pt-0.5"> Type: </span>
+
+  <span class="text-sm text-grey-text"><%= face.card_type %></span>
+</div>
+
+<%# a multi-face card's mana value covers the whole card, so it only reads right without the face split %>
+<% if !multi_face && face.mana_cost.present? %>
+  <div class="flex items-start gap-3">
+    <span class="text-xs text-grey-text/75 w-16 shrink-0 pt-0.5"> Mana: </span>
+
+    <span class="text-sm text-grey-text flex items-center gap-1">
+      <%= mana_symbols(face.mana_cost) %>
+
+      <span class="text-grey-text/75 ml-1">
+        (CMC: <%= face.converted_mana_cost&.to_i || face.mana_value&.to_i %>)
+      </span>
+    </span>
+  </div>
+<% end %>
+
+<% if face.text.present? %>
+  <div class="flex items-start gap-3">
+    <span class="text-xs text-grey-text/75 w-16 shrink-0 pt-0.5"> Text: </span>
+
+    <span class="text-sm text-grey-text">
+      <%= card_text_with_symbols(face.text) %>
+    </span>
+  </div>
+<% end %>
+
+<% if face.power.present? || face.toughness.present? %>
+  <div class="flex items-start gap-3">
+    <span class="text-xs text-grey-text/75 w-16 shrink-0 pt-0.5"> P/T: </span>
+
+    <span class="text-sm text-grey-text">
+      <%= face.power %>/<%= face.toughness %>
+    </span>
+  </div>
+<% end %>
+
+<% if face.loyalty.present? %>
+  <div class="flex items-start gap-3">
+    <span class="text-xs text-grey-text/75 w-16 shrink-0 pt-0.5">
+      Loyalty:
+    </span>
+
+    <span class="text-sm text-grey-text"><%= face.loyalty %></span>
+  </div>
+<% end %>
+
+<% if face.defense.present? %>
+  <div class="flex items-start gap-3">
+    <span class="text-xs text-grey-text/75 w-16 shrink-0 pt-0.5">
+      Defense:
+    </span>
+
+    <span class="text-sm text-grey-text"><%= face.defense %></span>
+  </div>
+<% end %>
+
+<% if face.flavor_text.present? %>
+  <div class="flex items-start gap-3">
+    <span class="text-xs text-grey-text/75 w-16 shrink-0 pt-0.5">
+      Flavor:
+    </span>
+
+    <span class="text-sm text-grey-text/75 italic">
+      <%= face.flavor_text %>
+    </span>
+  </div>
+<% end %>

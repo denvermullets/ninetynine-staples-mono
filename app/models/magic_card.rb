@@ -96,6 +96,17 @@ class MagicCard < ApplicationRecord
     other_face_uuid.present?
   end
 
+  # Every face of a multi-face card (split, adventure, transform, modal, flip, meld), this one
+  # included, front first. other_face_uuid can list several faces - a meld piece names both the
+  # melded result and its partner - so it is split rather than looked up whole like other_face.
+  # Reversible cards print the same face twice, so identical faces collapse to one.
+  def faces
+    return [self] unless double_faced?
+
+    others = MagicCard.where(card_uuid: other_face_uuid.split(',')).where.not(id: id)
+    [self, *others].sort_by { |face| face.card_side.to_s }.uniq { |face| [face.face_name, face.text] }
+  end
+
   # Ingestion stores each face of a double-faced printing as its own row, but everywhere a card is
   # owned, traded or wanted it is one card, and the front face ('a') stands for it.
   def front_face
