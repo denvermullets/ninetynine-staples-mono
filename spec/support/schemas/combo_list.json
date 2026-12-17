@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Combo list",
+  "description": "GET /decks/:id/combos and POST /combos. Only combos every card of which is in the deck (Spellbook's 'included'), ordered by id. checked_at is when Spellbook was last asked about this card list.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["combos", "checked_at"],
+  "properties": {
+    "checked_at": { "type": "string", "format": "date-time" },
+    "combos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "cards", "prerequisites", "steps", "results", "permalink"],
+        "properties": {
+          "id": { "type": "string", "description": "Commander Spellbook's combo id, e.g. \"4821-5261\"." },
+          "cards": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["name", "oracle_id"],
+              "properties": {
+                "name": { "type": "string" },
+                "oracle_id": { "type": ["string", "null"], "description": "Match deck cards on this; null when Spellbook didn't give one." }
+              }
+            }
+          },
+          "prerequisites": { "type": "string", "description": "What must be true before it starts, one per line. May be empty." },
+          "steps": { "type": "string", "description": "How it works, one step per line." },
+          "results": { "type": "string", "description": "What it produces, comma separated (\"Infinite mana, Infinite storm count\")." },
+          "permalink": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

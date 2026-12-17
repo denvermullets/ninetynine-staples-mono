@@ -284,7 +284,10 @@ Rails.application.routes.draw do
       post 'sessions', to: 'sessions#create'
       delete 'sessions', to: 'sessions#destroy'
       get 'me', to: 'me#show'
-      resources :decks, only: %i[index show]
+      resources :decks, only: %i[index show] do
+        get :combos, to: 'deck_combos#show'
+      end
+      post 'combos', to: 'combos#create'
       resources :precon_decks, only: %i[index show]
       post 'cards/batch', to: 'cards#batch'
       get 'cards/search', to: 'cards#search'
