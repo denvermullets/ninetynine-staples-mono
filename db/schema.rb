@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -204,6 +204,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["spellbook_id"], name: "index_combos_on_spellbook_id", unique: true
+  end
+
+  create_table "commander_build_wants", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.uuid "scryfall_oracle_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "scryfall_oracle_id"], name: "index_commander_build_wants_on_user_id_and_scryfall_oracle_id", unique: true
+    t.index ["user_id"], name: "index_commander_build_wants_on_user_id"
   end
 
   create_table "commander_games", force: :cascade do |t|
@@ -852,6 +861,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
   add_foreign_key "collections", "magic_cards", column: "cover_card_id"
   add_foreign_key "collections", "users"
   add_foreign_key "combo_cards", "combos"
+  add_foreign_key "commander_build_wants", "users"
   add_foreign_key "commander_games", "tracked_decks"
   add_foreign_key "commander_games", "users"
   add_foreign_key "deck_combo_missing_cards", "deck_combos"

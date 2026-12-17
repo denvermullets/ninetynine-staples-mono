@@ -180,6 +180,9 @@ export default class extends Controller {
           ...(currentParams.get("partner") === "true" && {
             partner: "true",
           }),
+          ...(currentParams.get("want_to_build") === "true" && {
+            want_to_build: "true",
+          }),
           ...(currentParams.get("hide_proxies") === "false" && {
             hide_proxies: "false",
           }),

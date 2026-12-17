@@ -177,6 +177,7 @@ export default class extends Controller {
       ...(currentParams.get("owned_only") && {
         owned_only: currentParams.get("owned_only"),
       }),
+      ...(currentParams.get("want_to_build") === "true" && { want_to_build: "true" }),
       ...(currentParams.get("hide_proxies") === "false" && { hide_proxies: "false" }),
       ...(currentParams.get("sort") && { sort: currentParams.get("sort") }),
       ...(currentParams.get("direction") && { direction: currentParams.get("direction") }),
@@ -202,6 +203,7 @@ export default class extends Controller {
           ...(currentParams.get("owned_only") && {
             owned_only: currentParams.get("owned_only"),
           }),
+          ...(currentParams.get("want_to_build") === "true" && { want_to_build: "true" }),
           ...(currentParams.get("hide_proxies") === "false" && { hide_proxies: "false" }),
           ...(currentParams.get("sort") && { sort: currentParams.get("sort") }),
           ...(currentParams.get("direction") && { direction: currentParams.get("direction") }),

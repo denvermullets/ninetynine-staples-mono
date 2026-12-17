@@ -86,6 +86,8 @@ Rails.application.routes.draw do
   post 'bulk-edit/save', to: 'bulk_edits#save', as: :bulk_edit_save
   get 'commanders', to: 'commanders#index', as: :commanders
   get 'load_commanders', to: 'commanders#load_commanders', as: :load_commanders
+  post 'commanders/:magic_card_id/build', to: 'commander_build_wants#create', as: :commander_build_want
+  delete 'commanders/:magic_card_id/build', to: 'commander_build_wants#destroy'
   get 'load_collection', to: 'collections#load', as: :load_collection
   resources :boxsets, only: [:index]
   resources :magic_cards, only: %i[show destroy]

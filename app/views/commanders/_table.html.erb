@@ -1,4 +1,5 @@
-<% visible_column_count = 5 %>
+<% build_want_oracle_ids = local_assigns[:build_want_oracle_ids] %>
+<% visible_column_count = build_want_oracle_ids ? 6 : 5 %>
 
 <div class="mb-24 overflow-hidden border rounded-3xl border-highlight">
   <table class="min-w-full divide-y table-auto divide-background">
@@ -83,6 +84,12 @@
             <% end %>
           <% end %>
         </th>
+
+        <% if build_want_oracle_ids %>
+          <th class="w-12 px-4 py-2">
+            <span class="sr-only">Want to build</span>
+          </th>
+        <% end %>
       </tr>
     </thead>
 
@@ -171,6 +178,15 @@
               <%= number_with_precision(card.edhrec_saltiness, precision: 2) %>
             <% end %>
           </td>
+
+          <% if build_want_oracle_ids %>
+            <td class="px-4 py-1 text-sm whitespace-nowrap">
+              <% if card.scryfall_oracle_id.present? %>
+                <%= render partial: 'commanders/build_want_button',
+                  locals: { card:, wanted: build_want_oracle_ids.include?(card.scryfall_oracle_id) } %>
+              <% end %>
+            </td>
+          <% end %>
         </tr>
 
         <tr

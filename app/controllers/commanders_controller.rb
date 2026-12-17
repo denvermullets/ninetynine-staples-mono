@@ -1,6 +1,6 @@
 class CommandersController < ApplicationController
   SORT_COLUMNS = %w[name card_type mana_value edhrec_rank edhrec_saltiness].freeze
-  PRESERVE_PARAMS = %i[code search owned_only rarity mana exact_color_match partner].freeze
+  PRESERVE_PARAMS = %i[code search owned_only want_to_build rarity mana exact_color_match partner].freeze
 
   helper_method :sort_config
 
@@ -15,6 +15,7 @@ class CommandersController < ApplicationController
     @options = build_boxset_options
     @boxset = determine_boxset
     @pagy, @magic_cards = pagy(:offset, search_commanders, items: 50)
+    load_build_wants
 
     respond_to do |format|
       format.turbo_stream
@@ -27,7 +28,7 @@ class CommandersController < ApplicationController
   def search_commanders
     @cards = base_commander_query
     @cards = filter_by_boxset if @boxset.present?
-    @cards = filter_by_owned if params[:owned_only] == 'true' && current_user
+    @cards = filter_by_user_lists if current_user
     @cards = CollectionQuery::Search.call(cards: @cards, search_term: params[:search], boxset_id: @boxset&.id)
     @cards = @cards.where("card_side IS NULL OR card_side != 'b'")
     @cards = filter_cards
@@ -65,9 +66,29 @@ class CommandersController < ApplicationController
     @cards.where(boxset_id: @boxset.id)
   end
 
-  def filter_by_owned
-    @cards.joins(collection_magic_cards: :collection)
-          .where(collections: { user_id: current_user.id })
+  def filter_by_user_lists
+    cards = @cards
+    cards = filter_by_owned(cards) if params[:owned_only] == 'true'
+    cards = filter_by_build_wants(cards) if params[:want_to_build] == 'true'
+    cards
+  end
+
+  def filter_by_owned(cards)
+    cards.joins(collection_magic_cards: :collection)
+         .where(collections: { user_id: current_user.id })
+  end
+
+  def filter_by_build_wants(cards)
+    cards.where(scryfall_oracle_id: current_user.commander_build_wants.select(:scryfall_oracle_id))
+  end
+
+  # the oracle ids on this page the user has marked to build; nil when logged out, which hides the column
+  def load_build_wants
+    return unless current_user
+
+    @build_want_oracle_ids = current_user.commander_build_wants
+                                         .where(scryfall_oracle_id: @magic_cards.map(&:scryfall_oracle_id).compact)
+                                         .pluck(:scryfall_oracle_id).to_set
   end
 
   # Partner mode has already applied the colours - to the pair, by identity - so the per-card colour
@@ -100,6 +121,7 @@ class CommandersController < ApplicationController
 
   def load_default_commanders
     @pagy, @magic_cards = pagy(:offset, search_commanders, items: 50)
+    load_build_wants
   end
 
   def sort_config

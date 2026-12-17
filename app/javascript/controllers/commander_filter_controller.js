@@ -1,27 +1,31 @@
 import { Controller } from "@hotwired/stimulus";
 
-// Connects to data-controller="commander-filter"
-export default class extends Controller {
-  static targets = ["ownedButton"];
+const ON_CLASSES = ["bg-highlight", "text-nine-white"];
+const OFF_CLASSES = ["bg-background", "text-grey-text", "hover:bg-menu"];
 
-  toggleOwned(event) {
+// Connects to data-controller="commander-filter"
+// Each button flips one "true" param, named by its data-commander-filter-param-param.
+export default class extends Controller {
+  toggle(event) {
     event.preventDefault();
     const button = event.currentTarget;
+    const param = event.params.param;
     const currentParams = new URLSearchParams(window.location.search);
-    const isCurrentlyOwned = currentParams.get("owned_only") === "true";
+    const isOn = currentParams.get(param) === "true";
 
-    // Toggle the owned_only parameter
-    if (isCurrentlyOwned) {
-      currentParams.delete("owned_only");
-      button.classList.remove("bg-highlight", "text-nine-white");
-      button.classList.add("bg-background", "text-grey-text", "hover:bg-menu");
+    if (isOn) {
+      currentParams.delete(param);
+      button.classList.remove(...ON_CLASSES);
+      button.classList.add(...OFF_CLASSES);
     } else {
-      currentParams.set("owned_only", "true");
-      button.classList.remove("bg-background", "text-grey-text", "hover:bg-menu");
-      button.classList.add("bg-highlight", "text-nine-white");
+      currentParams.set(param, "true");
+      button.classList.remove(...OFF_CLASSES);
+      button.classList.add(...ON_CLASSES);
     }
+    button.setAttribute("aria-pressed", String(!isOn));
 
-    // Build the URL for the fetch request
+    // a different result set starts back on the first page
+    currentParams.delete("page");
     const queryString = currentParams.toString();
     const fetchUrl = `/load_commanders${queryString ? `?${queryString}` : ""}`;
 
@@ -35,7 +39,6 @@ export default class extends Controller {
       .then((html) => {
         Turbo.renderStreamMessage(html);
 
-        // Update browser URL
         const pushUrl = `/commanders${queryString ? `?${queryString}` : ""}`;
         history.pushState(null, "", pushUrl);
       });
