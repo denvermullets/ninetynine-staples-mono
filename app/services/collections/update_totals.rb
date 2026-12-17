@@ -5,7 +5,7 @@ module Collections
     end
 
     def call
-      owned_cards = @collection.collection_magic_cards.finalized.owned
+      owned_cards = @collection.collection_magic_cards.finalized.owned.includes(:magic_card)
       @collection.update!(
         total_quantity: owned_cards.sum(:quantity),
         total_foil_quantity: owned_cards.sum(:foil_quantity),

@@ -6,9 +6,7 @@ class UpdateCollections < ApplicationJob
     price_change = fresh_changes(card.price_change.deep_symbolize_keys, price_date)
     return if price_change_is_zero?(price_change)
 
-    CollectionMagicCard.where(magic_card_id: card.id)
-                       .includes(:collection)
-                       .in_batches(of: 1000) do |batch|
+    owned_rows(card).in_batches(of: 1000) do |batch|
       collection_updates = {}
 
       batch.each do |collection_magic_card|
@@ -26,6 +24,11 @@ class UpdateCollections < ApplicationJob
                                                         total_price_change])
       end
     end
+  end
+
+  # staged and needed rows aren't owned copies, so they're no part of total_value (see Collections::UpdateTotals)
+  def owned_rows(card)
+    CollectionMagicCard.finalized.owned.where(magic_card_id: card.id).includes(:collection)
   end
 
   # only deltas produced by this run's price date count. a card whose history has

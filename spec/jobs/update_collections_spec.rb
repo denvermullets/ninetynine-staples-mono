@@ -55,4 +55,18 @@ RSpec.describe UpdateCollections, type: :job do
       expect(collection.reload.total_value).to eq(100.0)
     end
   end
+
+  context 'when the card is also on a needed row' do
+    let(:history) { [{ '2026-07-29' => 10.0 }, { '2026-07-30' => 8.0 }] }
+    let(:deck) { create(:collection, total_value: 50.0) }
+
+    before { create(:collection_magic_card, collection: deck, magic_card: card, quantity: 1, needed: true) }
+
+    it 'only reprices the owned copies' do
+      described_class.perform_now(card, '2026-07-30')
+
+      expect(deck.reload.total_value).to eq(50.0)
+      expect(collection.reload.total_value).to eq(98.0)
+    end
+  end
 end
