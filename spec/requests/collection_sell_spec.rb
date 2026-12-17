@@ -5,7 +5,7 @@ require 'rails_helper'
 # stale link is sent.
 RSpec.describe 'CollectionSell', type: :request do
   let(:user) { create(:user, username: 'owner') }
-  let!(:collection) { create(:collection, user: user, is_public: true) }
+  let!(:collection) { create(:collection, user: user, visibility: 'public') }
 
   def sign_in(as)
     post login_path, params: { email: as.email, password: 'password123' }

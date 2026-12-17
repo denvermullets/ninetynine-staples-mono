@@ -20,7 +20,7 @@ RSpec.describe 'WantTraders', type: :request do
   end
 
   it 'serves the traders to a frame request' do
-    create(:collection_magic_card, collection: create(:collection, user: holder, is_public: true),
+    create(:collection_magic_card, collection: create(:collection, user: holder, visibility: 'public'),
                                    magic_card: card, quantity: 1, trade_quantity: 1)
     sign_in(user)
 

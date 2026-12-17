@@ -46,7 +46,7 @@ module CollectionStats
       @collections ||= if owner?
                          user.ordered_collections.to_a
                        else
-                         user.collections.includes(:cover_card).visible_to_public.order(:id).to_a
+                         user.collections.includes(:cover_card).publicly_listed.order(:id).to_a
                        end
     end
 
@@ -54,10 +54,12 @@ module CollectionStats
     # Collection.find_by(id:) - that is what stops one user's collection being reported on by
     # passing its id under somebody else's username. CollectionsController#enforce_visibility
     # uses a bare find_by and does not make this check.
+    # An unlisted collection is not in `collections` for a visitor, but its link still opens it.
     def selected
       return if @collection_id.blank?
 
-      @selected ||= collections.find { |collection| collection.id == @collection_id.to_i }
+      @selected ||= collections.find { |collection| collection.id == @collection_id.to_i } ||
+                    (user.collections.viewable_by_link.find_by(id: @collection_id) unless owner?)
     end
 
     def requested_missing?

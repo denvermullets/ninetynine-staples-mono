@@ -3,8 +3,8 @@ require 'rails_helper'
 RSpec.describe CollectionStats::Scope, type: :service do
   let(:user) { create(:user, username: 'owner') }
   let(:stranger) { create(:user, username: 'stranger') }
-  let!(:public_collection) { create(:collection, user: user, is_public: true) }
-  let!(:private_collection) { create(:collection, user: user, is_public: false) }
+  let!(:public_collection) { create(:collection, user: user, visibility: 'public') }
+  let!(:private_collection) { create(:collection, user: user, visibility: 'private') }
 
   describe 'as the owner' do
     subject(:scope) { described_class.call(username: user.username, viewer: user) }
@@ -45,6 +45,30 @@ RSpec.describe CollectionStats::Scope, type: :service do
       expect(scoped[:collection_ids]).to be_empty
     end
 
+    it 'leaves an unlisted collection out of the whole-user view' do
+      create(:collection, user: user, visibility: 'unlisted')
+
+      expect(scope[:collection_ids]).to eq([public_collection.id])
+    end
+
+    it 'narrows to an unlisted collection by its id' do
+      unlisted = create(:collection, user: user, visibility: 'unlisted')
+
+      scoped = described_class.call(username: user.username, viewer: nil, collection_id: unlisted.id)
+
+      expect(scoped[:missing]).to be(false)
+      expect(scoped[:collection_ids]).to eq([unlisted.id])
+      expect(scoped[:collection]).to eq(unlisted)
+    end
+
+    it "will not reach another user's unlisted collection under this username" do
+      theirs = create(:collection, user: stranger, visibility: 'unlisted')
+
+      scoped = described_class.call(username: user.username, viewer: nil, collection_id: theirs.id)
+
+      expect(scoped[:missing]).to be(true)
+    end
+
     it 'refuses even when another signed-in user asks' do
       scoped = described_class.call(username: user.username, viewer: stranger,
                                     collection_id: private_collection.id)
@@ -57,7 +81,7 @@ RSpec.describe CollectionStats::Scope, type: :service do
   # never checks the collection belongs to the user in the URL. This one does.
   describe 'a collection id belonging to somebody else' do
     it 'is treated as missing rather than reported on' do
-      theirs = create(:collection, user: stranger, is_public: true)
+      theirs = create(:collection, user: stranger, visibility: 'public')
 
       scope = described_class.call(username: user.username, viewer: user, collection_id: theirs.id)
 

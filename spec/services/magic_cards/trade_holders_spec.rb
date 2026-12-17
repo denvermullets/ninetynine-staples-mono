@@ -10,7 +10,7 @@ RSpec.describe MagicCards::TradeHolders, type: :service do
   end
 
   let(:alice) { create(:user, username: 'alice', trades_public: true) }
-  let(:binder) { create(:collection, user: alice, is_public: true) }
+  let(:binder) { create(:collection, user: alice, visibility: 'public') }
   let(:viewer) { create(:user, username: 'viewer') }
 
   before { create(:follow, follower: viewer, followed: alice) }
@@ -42,7 +42,7 @@ RSpec.describe MagicCards::TradeHolders, type: :service do
 
   it 'includes other printings of the same oracle id, after this one' do
     bob = followed_trader('bob')
-    offer(create(:collection, user: bob, is_public: true), reprint, quantity: 10)
+    offer(create(:collection, user: bob, visibility: 'public'), reprint, quantity: 10)
     offer(binder, bolt, quantity: 1)
 
     expect(holders.map { |row| [row.user.username, row.printing] }).to eq([['alice', bolt], ['bob', reprint]])
@@ -51,14 +51,14 @@ RSpec.describe MagicCards::TradeHolders, type: :service do
   it 'orders other printings by asking value' do
     bob = followed_trader('bob')
     offer(binder, reprint, quantity: 1)
-    offer(create(:collection, user: bob, is_public: true), reprint, quantity: 4)
+    offer(create(:collection, user: bob, visibility: 'public'), reprint, quantity: 4)
 
     expect(holders.map { |row| row.user.username }).to eq(%w[bob alice])
   end
 
   it 'sums a trader\'s copies across their public collections' do
     offer(binder, bolt, quantity: 1)
-    offer(create(:collection, user: alice, is_public: true), bolt, foil_quantity: 2)
+    offer(create(:collection, user: alice, visibility: 'public'), bolt, foil_quantity: 2)
 
     expect(holders.map { |row| [row.quantity, row.foil_quantity] }).to eq([[1, 2]])
   end
@@ -71,7 +71,7 @@ RSpec.describe MagicCards::TradeHolders, type: :service do
   end
 
   it 'leaves out copies marked in a private collection' do
-    offer(create(:collection, user: alice, is_public: false), bolt, quantity: 1)
+    offer(create(:collection, user: alice, visibility: 'private'), bolt, quantity: 1)
 
     expect(holders).to be_empty
   end
@@ -84,7 +84,7 @@ RSpec.describe MagicCards::TradeHolders, type: :service do
 
   it 'leaves out a public trader the viewer does not follow' do
     stranger = create(:user, username: 'stranger', trades_public: true)
-    offer(create(:collection, user: stranger, is_public: true), bolt, quantity: 1)
+    offer(create(:collection, user: stranger, visibility: 'public'), bolt, quantity: 1)
 
     expect(holders).to be_empty
   end

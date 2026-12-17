@@ -2,8 +2,8 @@ require 'rails_helper'
 
 RSpec.describe CollectionTrades::List, type: :service do
   let(:user) { create(:user, username: 'trader') }
-  let(:binder) { create(:collection, user: user, is_public: true) }
-  let(:vault) { create(:collection, user: user, is_public: false) }
+  let(:binder) { create(:collection, user: user, visibility: 'public') }
+  let(:vault) { create(:collection, user: user, visibility: 'private') }
 
   let(:lotus) do
     create(:magic_card, name: 'Black Lotus', normal_price: 10, foil_price: 30,
@@ -43,7 +43,7 @@ RSpec.describe CollectionTrades::List, type: :service do
   end
 
   it 'sums trade quantities across public collections into one row' do
-    other = create(:collection, user: user, is_public: true)
+    other = create(:collection, user: user, visibility: 'public')
     create(:collection_magic_card, collection: other, magic_card: lotus, quantity: 1, foil_quantity: 1,
                                    trade_quantity: 1, trade_foil_quantity: 1)
 
@@ -99,7 +99,7 @@ RSpec.describe CollectionTrades::List, type: :service do
 
   it 'does not hand another user the rows' do
     stranger = create(:user, username: 'stranger')
-    theirs = create(:collection, user: stranger, is_public: true)
+    theirs = create(:collection, user: stranger, visibility: 'public')
     create(:collection_magic_card, collection: theirs, magic_card: ritual, quantity: 1, trade_quantity: 1)
 
     expect(names).not_to include('Dark Ritual')

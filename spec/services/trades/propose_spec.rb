@@ -6,7 +6,7 @@ RSpec.describe Trades::Propose, type: :service do
   let(:card) { create(:magic_card, name: 'Sol Ring', normal_price: 3, foil_price: 9) }
 
   def binder_row(user, quantity: 4, foil_quantity: 0, **opts)
-    collection = create(:collection, user: user, is_public: opts.fetch(:public, true))
+    collection = create(:collection, user: user, visibility: opts.fetch(:public, true) ? 'public' : 'private')
     create(:collection_magic_card, collection: collection, magic_card: card,
                                    quantity: quantity, foil_quantity: foil_quantity,
                                    trade_quantity: opts[:trade_quantity] || quantity,

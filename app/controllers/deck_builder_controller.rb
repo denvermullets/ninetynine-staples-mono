@@ -180,5 +180,5 @@ class DeckBuilderController < ApplicationController
     { view_mode: @view_mode, grouping: @grouping, sort_by: @sort_by }
   end
 
-  def deck_params = params.permit(:name, :description, :collection_type, :is_public, :bracket_level, tag_ids: [])
+  def deck_params = params.permit(:name, :description, :collection_type, :visibility, :bracket_level, tag_ids: [])
 end

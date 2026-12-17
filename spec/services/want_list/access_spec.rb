@@ -38,8 +38,8 @@ RSpec.describe WantList::Access, type: :service do
   end
 
   describe 'the collections wants are checked against' do
-    let!(:public_binder) { create(:collection, user: owner, is_public: true) }
-    let!(:private_binder) { create(:collection, user: owner, is_public: false) }
+    let!(:public_binder) { create(:collection, user: owner, visibility: 'public') }
+    let!(:private_binder) { create(:collection, user: owner, visibility: 'private') }
 
     before { owner.update!(wants_public: true) }
 

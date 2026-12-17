@@ -5,7 +5,7 @@ class Api::V1::DecksController < Api::V1::BaseController
     render json: { data: Api::V1::DeckSummarySerializer.many(decks), meta: meta }
   end
 
-  # one deck with its cards: the user's own, or anyone's public deck. Someone else's private deck is a
+  # one deck with its cards: the user's own, or anyone's public or unlisted deck. Someone else's private deck is a
   # 404, same as a deck that doesn't exist. Answers 304 to a client whose copy is still current
   def show
     deck = visible_decks.find(params[:id])
@@ -23,6 +23,6 @@ class Api::V1::DecksController < Api::V1::BaseController
   end
 
   def visible_decks
-    Collection.decks.where(user_id: current_api_user.id).or(Collection.decks.visible_to_public)
+    Collection.decks.where(user_id: current_api_user.id).or(Collection.decks.viewable_by_link)
   end
 end

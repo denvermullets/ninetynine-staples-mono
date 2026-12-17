@@ -15,8 +15,8 @@ RSpec.describe WantList::Traders, type: :service do
     create(:user, username: username, trades_public: true, **attributes)
   end
 
-  def binder(owner, is_public: true)
-    create(:collection, user: owner, is_public: is_public)
+  def binder(owner, visibility: 'public')
+    create(:collection, user: owner, visibility: visibility)
   end
 
   def offer(owner, card, quantity: 0, foil_quantity: 0, collection: binder(owner))
@@ -91,7 +91,7 @@ RSpec.describe WantList::Traders, type: :service do
     create(:collection_magic_card, collection: binder(alice), magic_card: bolt, quantity: 3)
     offer(trader('bob', trades_public: false), bolt, quantity: 1)
     carol = trader('carol')
-    offer(carol, bolt, quantity: 1, collection: binder(carol, is_public: false))
+    offer(carol, bolt, quantity: 1, collection: binder(carol, visibility: 'private'))
 
     expect(result).to eq(rows: [], total: 0, traders: 0)
   end

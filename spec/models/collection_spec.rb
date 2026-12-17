@@ -79,12 +79,23 @@ RSpec.describe Collection, type: :model do
       end
     end
 
-    describe '.visible_to_public' do
-      it 'returns collections where is_public is true' do
-        public_collection = create(:collection, user: user, is_public: true)
-        create(:collection, user: user, is_public: false)
+    describe '.publicly_listed' do
+      it 'returns only public collections, not unlisted or private ones' do
+        public_collection = create(:collection, user: user, visibility: 'public')
+        create(:collection, user: user, visibility: 'unlisted')
+        create(:collection, user: user, visibility: 'private')
 
-        expect(Collection.visible_to_public).to eq([public_collection])
+        expect(Collection.publicly_listed).to eq([public_collection])
+      end
+    end
+
+    describe '.viewable_by_link' do
+      it 'returns public and unlisted collections, not private ones' do
+        public_collection = create(:collection, user: user, visibility: 'public')
+        unlisted = create(:collection, user: user, visibility: 'unlisted')
+        create(:collection, user: user, visibility: 'private')
+
+        expect(Collection.viewable_by_link).to contain_exactly(public_collection, unlisted)
       end
     end
   end
@@ -174,13 +185,32 @@ RSpec.describe Collection, type: :model do
     end
   end
 
-  describe '#hidden?' do
-    it 'returns true when is_public is false' do
-      expect(build(:collection, is_public: false).hidden?).to be true
+  describe 'visibility' do
+    it 'defaults to public' do
+      expect(Collection.new.visibility).to eq('public')
     end
 
-    it 'returns false when is_public is true' do
-      expect(build(:collection, is_public: true).hidden?).to be false
+    it 'rejects anything but public, unlisted or private' do
+      expect(build(:collection, visibility: 'friends')).not_to be_valid
+    end
+  end
+
+  describe '#hidden?' do
+    it 'returns true for a private collection' do
+      expect(build(:collection, visibility: 'private').hidden?).to be true
+    end
+
+    it 'returns false for public and unlisted collections' do
+      expect(build(:collection, visibility: 'public').hidden?).to be false
+      expect(build(:collection, visibility: 'unlisted').hidden?).to be false
+    end
+  end
+
+  describe '#publicly_listed?' do
+    it 'is true only for a public collection' do
+      expect(build(:collection, visibility: 'public').publicly_listed?).to be true
+      expect(build(:collection, visibility: 'unlisted').publicly_listed?).to be false
+      expect(build(:collection, visibility: 'private').publicly_listed?).to be false
     end
   end
 

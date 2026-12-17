@@ -81,7 +81,7 @@ module WantList
     # marked copies somebody could be offered: public collection, public trade list, not their own
     def self.offers_to(viewer_id)
       CollectionMagicCard.tradeable
-                         .merge(Collection.visible_to_public)
+                         .merge(Collection.publicly_listed)
                          .joins(collection: :user)
                          .where(users: { trades_public: true })
                          .where.not(collections: { user_id: viewer_id })

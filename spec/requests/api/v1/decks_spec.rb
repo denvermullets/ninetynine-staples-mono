@@ -58,12 +58,13 @@ RSpec.describe 'API v1 decks', type: :request do
 
     it 'includes private decks, newest change first' do
       older = create(:collection, user: api_user, collection_type: 'deck', updated_at: 2.days.ago)
-      hidden = create(:collection, user: api_user, collection_type: 'deck', is_public: false, updated_at: 1.day.ago)
+      hidden = create(:collection, user: api_user, collection_type: 'deck', visibility: 'private',
+                                   updated_at: 1.day.ago)
 
       get '/api/v1/decks', headers: api_headers
 
       expect(data.pluck('id')).to eq([hidden.id, older.id])
-      expect(data.first['is_public']).to be(false)
+      expect(data.first).to include('is_public' => false, 'visibility' => 'private')
     end
 
     it 'returns the deck summary with its commanders' do
@@ -159,7 +160,7 @@ RSpec.describe 'API v1 decks', type: :request do
   end
 
   describe 'GET /api/v1/decks/:id' do
-    let(:deck) { create(:collection, user: api_user, collection_type: 'commander_deck', is_public: false) }
+    let(:deck) { create(:collection, user: api_user, collection_type: 'commander_deck', visibility: 'private') }
 
     def cards
       json_body['cards']
@@ -197,7 +198,7 @@ RSpec.describe 'API v1 decks', type: :request do
     end
 
     it "returns someone else's public deck" do
-      theirs = create(:collection, user: create(:user), collection_type: 'deck', is_public: true)
+      theirs = create(:collection, user: create(:user), collection_type: 'deck', visibility: 'public')
       add_card(theirs, create(:magic_card, name: 'Sol Ring'))
 
       get "/api/v1/decks/#{theirs.id}", headers: api_headers
@@ -206,8 +207,17 @@ RSpec.describe 'API v1 decks', type: :request do
       expect(cards.pluck('quantity')).to eq([1])
     end
 
+    it "returns someone else's unlisted deck" do
+      theirs = create(:collection, user: create(:user), collection_type: 'deck', visibility: 'unlisted')
+
+      get "/api/v1/decks/#{theirs.id}", headers: api_headers
+
+      expect(response).to have_http_status(:ok)
+      expect(json_body['deck']).to include('is_public' => false, 'visibility' => 'unlisted')
+    end
+
     it "is a 404 for someone else's private deck" do
-      theirs = create(:collection, user: create(:user), collection_type: 'deck', is_public: false)
+      theirs = create(:collection, user: create(:user), collection_type: 'deck', visibility: 'private')
 
       get "/api/v1/decks/#{theirs.id}", headers: api_headers
 

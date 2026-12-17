@@ -21,7 +21,7 @@ RSpec.describe 'WantMatches', type: :request do
   it 'serves the matches to a frame request' do
     card = create(:magic_card)
     create(:want_list_item, user: user, magic_card: card)
-    create(:collection_magic_card, collection: create(:collection, user: holder, is_public: true),
+    create(:collection_magic_card, collection: create(:collection, user: holder, visibility: 'public'),
                                    magic_card: card, quantity: 1, trade_quantity: 1)
     sign_in(user)
 

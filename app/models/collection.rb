@@ -19,7 +19,15 @@ class Collection < ApplicationRecord
   scope :by_user, ->(id) { where(user_id: id) }
   scope :by_type, ->(type) { where(collection_type: type) }
   scope :decks, -> { where('collection_type = ? OR collection_type LIKE ?', 'deck', '%_deck') }
-  scope :visible_to_public, -> { where(is_public: true) }
+  # public: listed everywhere. unlisted: open to anyone with the link, listed nowhere - not on the
+  # owner's pages, not in their totals, not in trade discovery. private: its owner only.
+  VISIBILITIES = %w[public unlisted private].freeze
+  validates :visibility, inclusion: { in: VISIBILITIES }
+
+  # the collections a stranger may see in a list or a total
+  scope :publicly_listed, -> { where(visibility: 'public') }
+  # the collections a stranger may open by id
+  scope :viewable_by_link, -> { where.not(visibility: 'private') }
 
   def self.deck_type?(type)
     type == 'deck' || type&.end_with?('_deck')
@@ -85,8 +93,16 @@ class Collection < ApplicationRecord
     collection_magic_cards.where('created_at > :t OR updated_at > :t', t: combos_checked_at).exists?
   end
 
+  def publicly_listed?
+    visibility == 'public'
+  end
+
+  def unlisted?
+    visibility == 'unlisted'
+  end
+
   def hidden?
-    !is_public
+    visibility == 'private'
   end
 
   def display_cover_card

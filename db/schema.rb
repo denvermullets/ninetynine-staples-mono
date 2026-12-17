@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_16_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -168,10 +168,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_120000) do
     t.integer "total_proxy_quantity", default: 0, null: false
     t.integer "total_proxy_foil_quantity", default: 0, null: false
     t.decimal "proxy_total_value", precision: 15, scale: 2, default: "0.0", null: false
-    t.boolean "is_public", default: true, null: false
     t.bigint "cover_card_id"
     t.datetime "combos_checked_at"
     t.integer "bracket_level"
+    t.string "visibility", default: "public", null: false
     t.index ["bracket_level"], name: "index_collections_on_bracket_level"
     t.index ["cover_card_id"], name: "index_collections_on_cover_card_id"
     t.index ["user_id"], name: "index_collections_on_user_id"

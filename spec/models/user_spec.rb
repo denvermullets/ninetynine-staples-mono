@@ -232,16 +232,34 @@ RSpec.describe User, type: :model do
     end
   end
 
+  describe '#collections_listed_to' do
+    let(:user) { create(:user) }
+    let!(:shown) { create(:collection, user: user) }
+    let!(:unlisted) { create(:collection, user: user, visibility: 'unlisted') }
+    let!(:hidden) { create(:collection, user: user, visibility: 'private') }
+
+    it 'lists every collection to the owner' do
+      expect(user.collections_listed_to(user)).to contain_exactly(shown, unlisted, hidden)
+    end
+
+    it 'lists only public collections to anyone else' do
+      expect(user.collections_listed_to(create(:user))).to eq([shown])
+      expect(user.collections_listed_to(nil)).to eq([shown])
+    end
+  end
+
   describe '#tradeable_cards' do
     let(:user) { create(:user) }
 
     it 'returns trade-marked rows across the user\'s public collections only' do
-      public_binder = create(:collection, user: user, is_public: true)
-      hidden_binder = create(:collection, user: user, is_public: false)
+      public_binder = create(:collection, user: user, visibility: 'public')
+      hidden_binder = create(:collection, user: user, visibility: 'private')
       offered = create(:collection_magic_card, :tradeable, collection: public_binder, quantity: 3)
       create(:collection_magic_card, collection: public_binder, quantity: 3)
       create(:collection_magic_card, :tradeable, collection: hidden_binder, quantity: 3)
-      create(:collection_magic_card, :tradeable, collection: create(:collection, is_public: true))
+      create(:collection_magic_card, :tradeable, collection: create(:collection, user: user, visibility: 'unlisted'),
+                                                 quantity: 3)
+      create(:collection_magic_card, :tradeable, collection: create(:collection, visibility: 'public'))
 
       expect(user.tradeable_cards).to eq([offered])
     end
@@ -249,13 +267,13 @@ RSpec.describe User, type: :model do
 
   describe '#offerable_cards' do
     let(:user) { create(:user) }
-    let(:public_binder) { create(:collection, user: user, is_public: true) }
+    let(:public_binder) { create(:collection, user: user, visibility: 'public') }
 
     it 'returns every real copy in the user\'s public collections, marked for trade or not' do
       listed = create(:collection_magic_card, :tradeable, collection: public_binder, quantity: 3)
       unlisted = create(:collection_magic_card, collection: public_binder, quantity: 3)
-      create(:collection_magic_card, collection: create(:collection, user: user, is_public: false), quantity: 3)
-      create(:collection_magic_card, collection: create(:collection, is_public: true), quantity: 3)
+      create(:collection_magic_card, collection: create(:collection, user: user, visibility: 'private'), quantity: 3)
+      create(:collection_magic_card, collection: create(:collection, visibility: 'public'), quantity: 3)
 
       expect(user.offerable_cards).to contain_exactly(listed, unlisted)
     end

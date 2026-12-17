@@ -18,9 +18,10 @@ RSpec.describe 'API v1 user decks', type: :request do
       expect(data.pluck('id')).to eq([newer.id, older.id])
     end
 
-    it 'never lists private decks' do
+    it 'never lists private or unlisted decks' do
       shown = create(:collection, user: owner, collection_type: 'deck')
-      create(:collection, user: owner, collection_type: 'commander_deck', is_public: false)
+      create(:collection, user: owner, collection_type: 'commander_deck', visibility: 'private')
+      create(:collection, user: owner, collection_type: 'deck', visibility: 'unlisted')
 
       get "/api/v1/users/#{owner.username}/decks", headers: api_headers
 
@@ -67,7 +68,7 @@ RSpec.describe 'API v1 user decks', type: :request do
     end
 
     it 'returns an empty list for a user with no public decks' do
-      create(:collection, user: owner, collection_type: 'deck', is_public: false)
+      create(:collection, user: owner, collection_type: 'deck', visibility: 'private')
 
       get "/api/v1/users/#{owner.username}/decks", headers: api_headers
 

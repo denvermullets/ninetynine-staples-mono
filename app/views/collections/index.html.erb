@@ -281,12 +281,15 @@
         </div>
       <% else %>
         <div class="flex flex-col md:flex-row gap-4 min-w-0">
-          <%= render partial: 'stats',
-                   locals: {
-                     message: "Total value in #{@collections.first.name} #{@collection_type}",
-                     count: nil,
-                     value: @collections.first.total_value
-                   } %>
+          <%# a visitor to someone with nothing public has no first collection %>
+          <% if @collections.any? %>
+            <%= render partial: 'stats',
+                     locals: {
+                       message: "Total value in #{@collections.first.name} #{@collection_type}",
+                       count: nil,
+                       value: @collections.first.total_value
+                     } %>
+          <% end %>
 
           <%= render partial: 'stats',
                    locals: {

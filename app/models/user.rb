@@ -60,16 +60,22 @@ class User < ApplicationRecord
     Trade.involving(self)
   end
 
+  # every collection to its owner; to anyone else only the public ones - unlisted and private stay off
+  # any list a visitor sees
+  def collections_listed_to(viewer)
+    viewer&.id == id ? collections : collections.publicly_listed
+  end
+
   # copies marked for trade across every public collection - what other users are allowed to see
   def tradeable_cards
-    collection_magic_cards.tradeable.merge(Collection.visible_to_public)
+    collection_magic_cards.tradeable.merge(Collection.publicly_listed)
   end
 
   # Every real copy in a public collection, on the trade list or not - what a trade can be built from.
   # The trade list is where an offer starts, not the limit of it: anything the other user could
   # already see by browsing the collection can be asked for, and the builder marks what was not listed.
   def offerable_cards
-    collection_magic_cards.offerable.merge(Collection.visible_to_public)
+    collection_magic_cards.offerable.merge(Collection.publicly_listed)
   end
 
   def ordered_collections

@@ -11,7 +11,7 @@ require 'rails_helper'
 # back (frame requests render no layout), a 404, or a redirect.
 RSpec.describe 'CollectionStats', type: :request do
   let(:user) { create(:user, username: 'owner') }
-  let!(:collection) { create(:collection, user: user, is_public: true) }
+  let!(:collection) { create(:collection, user: user, visibility: 'public') }
   let(:frame) { { 'Turbo-Frame' => 'stats_panel' } }
 
   before { create(:collection_magic_card, collection: collection, quantity: 1) }
@@ -51,7 +51,7 @@ RSpec.describe 'CollectionStats', type: :request do
   # username, so a section request cannot be pointed at somebody else's binder by guessing an id
   describe 'visibility' do
     let(:stranger) { create(:user, username: 'stranger') }
-    let(:their_collection) { create(:collection, user: stranger, is_public: true) }
+    let(:their_collection) { create(:collection, user: stranger, visibility: 'public') }
 
     it 'will not report on a collection belonging to another user' do
       get collections_stats_section_path(user.username, 'cards',
@@ -63,7 +63,7 @@ RSpec.describe 'CollectionStats', type: :request do
     end
 
     it 'leaves a private collection out of what a visitor is shown' do
-      private_collection = create(:collection, user: user, is_public: false)
+      private_collection = create(:collection, user: user, visibility: 'private')
 
       get collections_stats_section_path(user.username, 'cards',
                                          collection_id: private_collection.id), headers: frame

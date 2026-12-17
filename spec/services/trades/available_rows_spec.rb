@@ -3,8 +3,8 @@ require 'rails_helper'
 RSpec.describe Trades::AvailableRows, type: :service do
   let(:user) { create(:user, username: 'trader', trades_public: true) }
   let(:partner) { create(:user, username: 'partner', trades_public: true) }
-  let(:binder) { create(:collection, user: user, is_public: true, name: 'Binder') }
-  let(:vault) { create(:collection, user: user, is_public: false, name: 'Vault') }
+  let(:binder) { create(:collection, user: user, visibility: 'public', name: 'Binder') }
+  let(:vault) { create(:collection, user: user, visibility: 'private', name: 'Vault') }
   let(:lotus) { create(:magic_card, name: 'Black Lotus') }
   let(:bolt) { create(:magic_card, name: 'Lightning Bolt') }
 
@@ -92,7 +92,7 @@ RSpec.describe Trades::AvailableRows, type: :service do
   end
 
   it 'lists one entry per collection row, not per printing' do
-    other_binder = create(:collection, user: user, is_public: true, name: 'Trade Box')
+    other_binder = create(:collection, user: user, visibility: 'public', name: 'Trade Box')
     row(lotus)
     row(lotus, collection: other_binder)
 

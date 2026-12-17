@@ -67,7 +67,7 @@ module Decks
     def visible
       decks = @user.collections.decks.includes(:tags)
       decks = decks.where.not(id: @exclude_id) if @exclude_id
-      @is_owner ? decks : decks.visible_to_public
+      @is_owner ? decks : decks.publicly_listed
     end
 
     def sorted(decks)

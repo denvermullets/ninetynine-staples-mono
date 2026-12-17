@@ -43,9 +43,12 @@ module Collections
     # rebuilding from MagicCard - that rebuild is how the scope got dropped once before
     def owned_cards
       cards = MagicCard.joins(collection_magic_cards: :collection).where(collections: { user_id: @user.id })
-      return cards unless @tradeable
+      return cards.merge(CollectionMagicCard.tradeable).merge(Collection.publicly_listed) if @tradeable
+      # one picked collection has already passed CollectionsController#enforce_visibility; across
+      # them all, a visitor sees only what the owner lists, never an unlisted or private shelf
+      return cards if viewer_id || @params[:collection_id].present?
 
-      cards.merge(CollectionMagicCard.tradeable).merge(Collection.visible_to_public)
+      cards.merge(Collection.publicly_listed)
     end
 
     def sorted(cards)

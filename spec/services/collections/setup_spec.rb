@@ -36,13 +36,41 @@ RSpec.describe Collections::Setup, type: :service do
     let(:other_user) { create(:user) }
 
     before do
-      user.collections.first.update!(is_public: true)
-      user.collections.last.update!(is_public: false)
+      user.collections.first.update!(visibility: 'public')
+      user.collections.last.update!(visibility: 'private')
     end
 
     it 'only returns public collections' do
       result = described_class.call(user: user, current_user: other_user)
-      expect(result[:collections].all?(&:is_public)).to be true
+      expect(result[:collections].all?(&:publicly_listed?)).to be true
+    end
+
+    it 'leaves an unlisted collection out of the list and the total' do
+      unlisted = create(:collection, user: user, visibility: 'unlisted', total_value: 500)
+
+      result = described_class.call(user: user, current_user: other_user)
+
+      expect(result[:collections]).not_to include(unlisted)
+      expect(result[:collections_value]).to eq(user.collections.publicly_listed.sum(:total_value))
+    end
+
+    it 'offers only the sets in public collections' do
+      shown = create(:boxset, name: 'Shown Set')
+      hidden = create(:boxset, name: 'Hidden Set')
+      create(:collection_magic_card, collection: user.collections.first, magic_card: create(:magic_card, boxset: shown))
+      create(:collection_magic_card, collection: create(:collection, user: user, visibility: 'unlisted'),
+                                     magic_card: create(:magic_card, boxset: hidden))
+
+      result = described_class.call(user: user, current_user: other_user)
+
+      expect(result[:boxset_options].pluck(:name)).to eq(['Shown Set'])
+    end
+
+    it 'still finds an unlisted collection by its id' do
+      unlisted = create(:collection, user: user, visibility: 'unlisted')
+
+      expect(described_class.call(user: user, current_user: other_user, collection_id: unlisted.id)[:collection])
+        .to eq(unlisted)
     end
   end
 end

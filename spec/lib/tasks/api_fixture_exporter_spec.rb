@@ -8,7 +8,7 @@ RSpec.describe ApiFixtureExporter do
     create(:magic_card, name: 'Atraxa', card_uuid: SecureRandom.uuid, scryfall_oracle_id: SecureRandom.uuid)
   end
   let(:deck) do
-    create(:collection, user: owner, collection_type: 'commander_deck', is_public: false).tap do |deck|
+    create(:collection, user: owner, collection_type: 'commander_deck', visibility: 'private').tap do |deck|
       create(:collection_magic_card, collection: deck, magic_card: commander, board_type: 'commander')
     end
   end
