@@ -3,5 +3,5 @@
 <% end %>
 
 <%= turbo_stream.update 'table-container' do %>
-  <%= render partial: 'table', locals: { magic_cards: @magic_cards, pagy: @pagy, partner_pairs: @partner_pairs } %>
+  <%= render partial: 'table', locals: { magic_cards: @magic_cards, pagy: @pagy, partner_pairs: @partner_pairs, build_want_oracle_ids: @build_want_oracle_ids } %>
 <% end %>

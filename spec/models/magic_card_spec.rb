@@ -278,6 +278,43 @@ RSpec.describe MagicCard, type: :model do
     end
   end
 
+  describe '#faces' do
+    it 'is just the card for a single-faced card' do
+      card = create(:magic_card, other_face_uuid: nil)
+      expect(card.faces).to eq([card])
+    end
+
+    it 'lists every face front first, whichever face it is asked from' do
+      front = create(:magic_card, card_side: 'a', face_name: 'Fire', card_uuid: SecureRandom.uuid)
+      back = create(:magic_card, card_side: 'b', face_name: 'Ice', card_uuid: SecureRandom.uuid,
+                                 other_face_uuid: front.card_uuid)
+      front.update_column(:other_face_uuid, back.card_uuid)
+
+      expect(front.faces).to eq([front, back])
+      expect(back.faces).to eq([front, back])
+    end
+
+    it 'follows every uuid when other_face_uuid lists several faces' do
+      melded = create(:magic_card, card_side: 'b', face_name: 'Brisela', card_uuid: SecureRandom.uuid)
+      partner = create(:magic_card, card_side: 'a', face_name: 'Gisela', card_uuid: SecureRandom.uuid)
+      piece = create(:magic_card, card_side: 'a', face_name: 'Bruna', card_uuid: SecureRandom.uuid,
+                                  other_face_uuid: "#{melded.card_uuid},#{partner.card_uuid}")
+
+      expect(piece.faces).to contain_exactly(piece, partner, melded)
+      expect(piece.faces.last).to eq(melded)
+    end
+
+    it 'collapses faces that repeat the same name and text' do
+      front = create(:magic_card, card_side: 'a', face_name: 'Sol Ring', text: 'Add {C}{C}.',
+                                  card_uuid: SecureRandom.uuid)
+      back = create(:magic_card, card_side: 'b', face_name: 'Sol Ring', text: 'Add {C}{C}.',
+                                 card_uuid: SecureRandom.uuid)
+      front.update_column(:other_face_uuid, back.card_uuid)
+
+      expect(front.faces).to eq([front])
+    end
+  end
+
   describe '#front_face' do
     it 'is the card itself for a single-faced card or a front face' do
       card = create(:magic_card)

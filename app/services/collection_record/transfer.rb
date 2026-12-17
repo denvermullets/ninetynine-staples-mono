@@ -72,7 +72,7 @@ module CollectionRecord
 
     def remove_from_source(from_card)
       real_price_change = -calculate_price(from_card.quantity, from_card.foil_quantity)
-      proxy_price_change = -calculate_price(from_card.proxy_quantity, from_card.proxy_foil_quantity)
+      proxy_price_change = -calculate_proxy_price(from_card)
 
       UpdateTotals.call(
         collection: @from_collection,
@@ -93,7 +93,7 @@ module CollectionRecord
       proxy_foil_quantity_change = -@proxy_foil_quantity
 
       real_price_change = calculate_price_change(quantity_change, foil_quantity_change)
-      proxy_price_change = calculate_price_change(proxy_quantity_change, proxy_foil_quantity_change)
+      proxy_price_change = calculate_proxy_price_change(proxy_quantity_change, proxy_foil_quantity_change)
 
       update_card_quantities(from_card, new_quantity, new_foil_quantity, new_proxy_quantity, new_proxy_foil_quantity)
 
@@ -116,7 +116,7 @@ module CollectionRecord
       increment_destination_quantities(to_card)
 
       real_price_change = calculate_price_change(@quantity, @foil_quantity)
-      proxy_price_change = calculate_price_change(@proxy_quantity, @proxy_foil_quantity)
+      proxy_price_change = calculate_proxy_price_change(@proxy_quantity, @proxy_foil_quantity)
 
       UpdateTotals.call(
         collection: @to_collection,

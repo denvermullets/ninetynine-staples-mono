@@ -1,9 +1,4 @@
-<div
-  class="
-    flex flex-col flex-auto h-auto px-4 pt-8 space-y-8 md:px-12 2xl:px-48
-    bg-dark-100
-  "
->
+<div class="flex flex-col flex-auto h-auto pt-8 space-y-8 page-shell bg-dark-100">
   <!-- Header with deck info -->
   <div class="flex flex-col md:flex-row gap-6 items-start">
     <% if @tracked_deck.commander.image_small.present? %>
@@ -36,6 +31,7 @@
       <% if @tracked_deck.collection.present? %>
         <p class="text-sm mb-4">
           <span class="text-grey-text/70">Linked deck:</span>
+
           <%= link_to @tracked_deck.collection.name,
               deck_show_path(@tracked_deck.user.username, @tracked_deck.collection_id),
               class: 'text-accent-50 hover:text-accent-100' %>
@@ -208,7 +204,8 @@
           <% @recent_games.each do |game| %>
             <tr
               class="hover:bg-background/50 cursor-pointer"
-              data-action="click->row-link#navigate" data-row-link-url-value="<%= game_tracker_commander_game_path(tracker_owner.username, game) %>"
+              data-action="click->row-link#navigate"
+              data-row-link-url-value="<%= game_tracker_commander_game_path(tracker_owner.username, game) %>"
             >
               <td class="px-6 py-4 text-grey-text">
                 <%= game.played_on.strftime('%b %d, %Y') %>

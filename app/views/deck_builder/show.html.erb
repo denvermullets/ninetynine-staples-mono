@@ -7,9 +7,14 @@
   data-deck-builder-sort-by-value="<%= @sort_by %>"
 >
   <!-- Header -->
-  <div class="px-4 py-4 border-b md:px-12 border-highlight bg-foreground">
-    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <div>
+  <div class="py-4 border-b page-shell page-shell-full border-highlight bg-foreground">
+    <%#
+      The title keeps its width and the controls wrap in what is left, right-aligned: left to
+      shrink evenly, a deck in build mode (two more buttons) squeezes the name onto two lines.
+    %>
+
+    <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div class="min-w-0 lg:shrink-0 lg:max-w-1/2">
         <div class="flex items-center gap-3">
           <h1 id="deck-name" class="text-2xl font-semibold text-white">
             <%= @deck.name %>
@@ -18,7 +23,7 @@
           <% if @is_owner %>
             <span
               class="
-                px-2 py-1 text-xs font-medium rounded bg-accent-400/20
+                px-2 py-1 text-xs font-medium rounded shrink-0 whitespace-nowrap bg-accent-400/20
                 text-accent-400
               "
             >
@@ -27,7 +32,7 @@
           <% else %>
             <span
               class="
-                px-2 py-1 text-xs font-medium rounded bg-grey-text/20
+                px-2 py-1 text-xs font-medium rounded shrink-0 whitespace-nowrap bg-grey-text/20
                 text-grey-text
               "
             >
@@ -43,7 +48,12 @@
         <%= render partial: 'deck_tags_wrapper', locals: { deck: @deck } %>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+      <div
+        class="
+          flex flex-wrap items-center min-w-0 gap-2 sm:gap-3 lg:flex-1
+          lg:justify-end
+        "
+      >
         <!-- View Controls (hidden on mobile, list view is default) -->
         <div class="hidden sm:flex items-center gap-2">
           <span class="text-sm text-grey-text">View:</span>
@@ -282,9 +292,14 @@
     </div>
   </div>
 
-  <div class="flex flex-col flex-1 gap-4 px-1 py-4 sm:p-4 lg:flex-row lg:p-8">
+  <div
+    class="
+      flex flex-col flex-1 gap-4 py-4 max-sm:px-1 sm:page-shell page-shell-full xl:flex-row
+      lg:py-8
+    "
+  >
     <!-- Sidebar: Card Preview + Search -->
-    <div class="w-full lg:w-80 shrink-0 space-y-4">
+    <div class="w-full xl:w-80 shrink-0 space-y-4">
       <!-- Card Preview (desktop only) -->
       <%
         # Show commander first if this is a commander deck, otherwise first card
@@ -295,7 +310,7 @@
                        end
       %>
 
-      <div class="hidden lg:block">
+      <div class="hidden xl:block">
         <div class="overflow-hidden border rounded-xl bg-foreground border-highlight">
           <%= image_tag (preview_card&.image_large || preview_card&.image_medium || ''),
             alt: "Card preview",

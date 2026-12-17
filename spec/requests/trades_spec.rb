@@ -9,7 +9,7 @@ RSpec.describe 'Trades', type: :request do
   let(:lotus) { create(:magic_card, name: 'Black Lotus', normal_price: 10, foil_price: 30) }
 
   def binder_row(user, trade_quantity: 4)
-    collection = create(:collection, user: user, is_public: true)
+    collection = create(:collection, user: user, visibility: 'public')
     create(:collection_magic_card, collection: collection, magic_card: lotus, quantity: 4,
                                    trade_quantity: trade_quantity)
   end
@@ -191,7 +191,7 @@ RSpec.describe 'Trades', type: :request do
     let(:asked_for) { create(:magic_card, name: 'Undead Warchief', scryfall_oracle_id: oracle_id) }
     let(:other_printing) { create(:magic_card, name: 'Undead Warchief', scryfall_oracle_id: oracle_id) }
     let(:mine) do
-      create(:collection_magic_card, collection: create(:collection, user: recipient, is_public: true),
+      create(:collection_magic_card, collection: create(:collection, user: recipient, visibility: 'public'),
                                      magic_card: asked_for, quantity: 1)
     end
     let(:original) do
@@ -199,7 +199,7 @@ RSpec.describe 'Trades', type: :request do
                            items: [item(mine, 'recipient')])[:trade]
     end
     let!(:alternative) do
-      create(:collection_magic_card, collection: create(:collection, user: recipient, is_public: true,
+      create(:collection_magic_card, collection: create(:collection, user: recipient, visibility: 'public',
                                                                      name: 'Wretched Ranks'),
                                      magic_card: other_printing, quantity: 1)
     end
@@ -283,8 +283,8 @@ RSpec.describe 'Trades', type: :request do
   describe 'GET /trades/rows' do
     let(:bolt) { create(:magic_card, name: 'Lightning Bolt') }
 
-    def unlisted_bolt(user, is_public: true)
-      create(:collection_magic_card, collection: create(:collection, user: user, is_public: is_public),
+    def unlisted_bolt(user, visibility: 'public')
+      create(:collection_magic_card, collection: create(:collection, user: user, visibility: visibility),
                                      magic_card: bolt, quantity: 2)
     end
 
@@ -334,7 +334,7 @@ RSpec.describe 'Trades', type: :request do
     end
 
     it 'never reaches into a private collection' do
-      hidden = unlisted_bolt(recipient, is_public: false)
+      hidden = unlisted_bolt(recipient, visibility: 'private')
       sign_in(proposer)
 
       get rows_trades_path(with: recipient.username, q: 'bolt')

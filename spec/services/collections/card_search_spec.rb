@@ -44,6 +44,30 @@ RSpec.describe Collections::CardSearch, type: :service do
     search(query, viewer: viewer, **extra)[:cards].map(&:name)
   end
 
+  describe 'across every collection, with none picked' do
+    let(:bolt) { create(:magic_card, name: 'Lightning Bolt') }
+    let(:opt) { create(:magic_card, name: 'Opt') }
+
+    before do
+      collection.update!(visibility: 'unlisted')
+      create(:collection_magic_card, collection: create(:collection, user: user), magic_card: bolt, quantity: 1)
+      create(:collection_magic_card, collection: create(:collection, user: user, visibility: 'private'),
+                                     magic_card: opt, quantity: 1)
+    end
+
+    it 'shows a visitor only the public collections' do
+      expect(names('', viewer: nil, collection_id: nil)).to contain_exactly('Lightning Bolt')
+    end
+
+    it 'shows the owner every collection' do
+      expect(names('', collection_id: nil)).to contain_exactly('Goblin Guide', 'Dark Ritual', 'Lightning Bolt', 'Opt')
+    end
+
+    it 'shows a visitor an unlisted collection they picked' do
+      expect(names('', viewer: nil)).to contain_exactly('Goblin Guide', 'Dark Ritual')
+    end
+  end
+
   it 'narrows to cards matching an advanced query' do
     expect(names('c:r t:creature r:rare')).to contain_exactly('Goblin Guide')
   end

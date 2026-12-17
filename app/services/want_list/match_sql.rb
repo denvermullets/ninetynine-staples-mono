@@ -93,10 +93,10 @@ module WantList
              #{PENDING_QUANTITY} AS pending_quantity, #{PENDING_FOIL_QUANTITY} AS pending_foil_quantity
     SQL
 
-    # never a user's own copies, never a private collection, never a deck slot that is only planned
+    # never a user's own copies, never a collection that isn't public, never a deck slot that is only planned
     COMMON = <<~SQL.squish.freeze
       AND copies.staged = FALSE AND copies.needed = FALSE
-      AND collections.is_public = TRUE
+      AND collections.visibility = 'public'
       AND collections.user_id <> wants.user_id
       AND (#{QUANTITY}) + (#{FOIL_QUANTITY}) > 0
     SQL

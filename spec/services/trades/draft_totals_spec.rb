@@ -10,7 +10,7 @@ RSpec.describe Trades::DraftTotals, type: :service do
   let(:bolt) { create(:magic_card, name: 'Lightning Bolt', normal_price: 2, foil_price: 5) }
 
   def binder_row(user, magic_card, public: true)
-    collection = create(:collection, user: user, is_public: public)
+    collection = create(:collection, user: user, visibility: public ? 'public' : 'private')
     create(:collection_magic_card, collection: collection, magic_card: magic_card,
                                    quantity: 4, foil_quantity: 2, trade_quantity: 4,
                                    trade_foil_quantity: 2)

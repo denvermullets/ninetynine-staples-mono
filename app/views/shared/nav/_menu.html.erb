@@ -3,7 +3,7 @@
 <div data-controller="dropdown" class="relative">
   <button
     data-action="click->dropdown#toggle"
-    class="<%= nav_menu_classes(menu) %> cursor-pointer flex items-center gap-1.5"
+    class="<%= nav_menu_classes(menu) %> cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
   >
     <%= menu[:label] %>
     <%= unread_badge(menu[:badge]) if menu[:badge] %>

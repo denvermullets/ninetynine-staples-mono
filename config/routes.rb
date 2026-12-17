@@ -80,11 +80,14 @@ Rails.application.routes.draw do
   resources :collection_exports, only: %i[index show], path: 'export-collection'
 
   get 'load_boxset', to: 'boxsets#load_boxset', as: :load_boxset
+  get 'load_boxset_group', to: 'boxsets#group', as: :load_boxset_group
   get 'bulk-edit', to: 'bulk_edits#index', as: :bulk_edit
   get 'bulk-edit/table', to: 'bulk_edits#load_table', as: :bulk_edit_load_table
   post 'bulk-edit/save', to: 'bulk_edits#save', as: :bulk_edit_save
   get 'commanders', to: 'commanders#index', as: :commanders
   get 'load_commanders', to: 'commanders#load_commanders', as: :load_commanders
+  post 'commanders/:magic_card_id/build', to: 'commander_build_wants#create', as: :commander_build_want
+  delete 'commanders/:magic_card_id/build', to: 'commander_build_wants#destroy'
   get 'load_collection', to: 'collections#load', as: :load_collection
   resources :boxsets, only: [:index]
   resources :magic_cards, only: %i[show destroy]
@@ -138,6 +141,8 @@ Rails.application.routes.draw do
   get 'collections/:username/sell', to: 'collection_sell#show', as: :collection_sell
   # commanders ranked by how much of the deck this collection could already fill
   get 'collections/:username/brew', to: 'brew#index', as: :collection_brew
+  # "Brew this": a new commander deck for the signed-in user, whoever's collection was being browsed
+  post 'brew/decks', to: 'brew#create_deck', as: :brew_deck
   # every copy marked for trade across this user's public collections - above the catch-all below,
   # or 'trades' is swallowed as a collection_id
   get 'collections/:username/trades', to: 'collection_trades#show', as: :collection_trades
@@ -279,7 +284,10 @@ Rails.application.routes.draw do
       post 'sessions', to: 'sessions#create'
       delete 'sessions', to: 'sessions#destroy'
       get 'me', to: 'me#show'
-      resources :decks, only: %i[index show]
+      resources :decks, only: %i[index show] do
+        get :combos, to: 'deck_combos#show'
+      end
+      post 'combos', to: 'combos#create'
       resources :precon_decks, only: %i[index show]
       post 'cards/batch', to: 'cards#batch'
       get 'cards/search', to: 'cards#search'

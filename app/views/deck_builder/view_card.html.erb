@@ -258,66 +258,14 @@
 
           <!-- Card Info -->
           <div class="p-4 rounded-lg border border-highlight bg-foreground space-y-3">
-            <div class="flex items-start gap-3">
-              <span class="text-xs text-grey-text/75 w-16 shrink-0 pt-0.5">
-                Type:
-              </span>
+            <% faces = @magic_card.faces %>
 
-              <span class="text-sm text-grey-text">
-                <%= @magic_card.card_type %>
-              </span>
-            </div>
+            <%# boxed per face so the card-wide rows below (keywords, tags) do not read as the last face's %>
+            <% multi_face = faces.size > 1 %>
 
-            <% if @magic_card.mana_cost.present? %>
-              <div class="flex items-start gap-3">
-                <span class="text-xs text-grey-text/75 w-16 shrink-0 pt-0.5">
-                  Mana:
-                </span>
-
-                <span class="text-sm text-grey-text flex items-center gap-1">
-                  <%= mana_symbols(@magic_card.mana_cost) %>
-
-                  <span class="text-grey-text/75 ml-1">
-                    (CMC:
-                    <%= @magic_card.converted_mana_cost&.to_i || @magic_card.mana_value&.to_i %>)
-                  </span>
-                </span>
-              </div>
-            <% end %>
-
-            <% if @magic_card.text.present? %>
-              <div class="flex items-start gap-3">
-                <span class="text-xs text-grey-text/75 w-16 shrink-0 pt-0.5">
-                  Text:
-                </span>
-
-                <span class="text-sm text-grey-text">
-                  <%= card_text_with_symbols(@magic_card.text) %>
-                </span>
-              </div>
-            <% end %>
-
-            <% if @magic_card.power.present? || @magic_card.toughness.present? %>
-              <div class="flex items-start gap-3">
-                <span class="text-xs text-grey-text/75 w-16 shrink-0 pt-0.5">
-                  P/T:
-                </span>
-
-                <span class="text-sm text-grey-text">
-                  <%= @magic_card.power %>/<%= @magic_card.toughness %>
-                </span>
-              </div>
-            <% end %>
-
-            <% if @magic_card.flavor_text.present? %>
-              <div class="flex items-start gap-3">
-                <span class="text-xs text-grey-text/75 w-16 shrink-0 pt-0.5">
-                  Flavor:
-                </span>
-
-                <span class="text-sm text-grey-text/75 italic">
-                  <%= @magic_card.flavor_text %>
-                </span>
+            <% faces.each do |face| %>
+              <div class="space-y-3 <%= 'p-3 rounded-lg border border-highlight/50 bg-background/50' if multi_face %>">
+                <%= render partial: 'deck_builder/card_face_info', locals: { face:, multi_face: } %>
               </div>
             <% end %>
 

@@ -11,7 +11,7 @@ class Api::V1::UserDecksController < Api::V1::BaseController
   private
 
   def deck_scope
-    user.collections.decks.visible_to_public.order(updated_at: :desc, id: :desc)
+    user.collections.decks.publicly_listed.order(updated_at: :desc, id: :desc)
   end
 
   # case-insensitive, matching the lower(username) unique index

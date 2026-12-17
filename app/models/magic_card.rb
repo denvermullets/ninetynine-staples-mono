@@ -64,8 +64,8 @@ class MagicCard < ApplicationRecord
   has_many :game_opponents_as_partner, class_name: 'GameOpponent', foreign_key: :partner_commander_id
 
   # Everything Api::V1::CardSerializer reads off a row. Rulings are left out - they are opt-in per request
-  API_PRELOADS = %i[boxset keywords card_types sub_types super_types colors color_identities
-                    commander_legality].freeze
+  API_PRELOADS = [:boxset, :keywords, :card_types, :sub_types, :super_types, :colors, :color_identities,
+                  :commander_legality, { magic_card_artists: :artist }].freeze
 
   scope :api_preload, -> { preload(*API_PRELOADS) }
 
@@ -94,6 +94,17 @@ class MagicCard < ApplicationRecord
 
   def double_faced?
     other_face_uuid.present?
+  end
+
+  # Every face of a multi-face card (split, adventure, transform, modal, flip, meld), this one
+  # included, front first. other_face_uuid can list several faces - a meld piece names both the
+  # melded result and its partner - so it is split rather than looked up whole like other_face.
+  # Reversible cards print the same face twice, so identical faces collapse to one.
+  def faces
+    return [self] unless double_faced?
+
+    others = MagicCard.where(card_uuid: other_face_uuid.split(',')).where.not(id: id)
+    [self, *others].sort_by { |face| face.card_side.to_s }.uniq { |face| [face.face_name, face.text] }
   end
 
   # Ingestion stores each face of a double-faced printing as its own row, but everywhere a card is

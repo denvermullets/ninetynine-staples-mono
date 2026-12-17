@@ -9,7 +9,7 @@ RSpec.describe Trades::WantDraft, type: :service do
   let(:bolt) { create(:magic_card, name: 'Lightning Bolt') }
 
   def binder_row(magic_card, **counts)
-    collection = create(:collection, user: recipient, is_public: true)
+    collection = create(:collection, user: recipient, visibility: 'public')
     create(:collection_magic_card, { collection: collection, magic_card: magic_card, quantity: 4,
                                      foil_quantity: 2, trade_quantity: 4, trade_foil_quantity: 2 }.merge(counts))
   end

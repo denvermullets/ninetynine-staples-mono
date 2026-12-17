@@ -372,7 +372,7 @@ RSpec.describe CollectionStats::MoversTable, type: :service do
   describe '.for_owner' do
     it 'reports on every collection the user owns, private ones included' do
       user = create(:user)
-      private_collection = create(:collection, user: user, is_public: false)
+      private_collection = create(:collection, user: user, visibility: 'private')
       card = create(:magic_card, name: 'Hidden Riser', normal_price: 110,
                                  price_change_weekly_normal: 10)
       create(:collection_magic_card, collection: private_collection, magic_card: card, quantity: 1)

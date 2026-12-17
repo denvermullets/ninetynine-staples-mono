@@ -11,7 +11,7 @@ require 'rails_helper'
 # bounce.
 RSpec.describe 'CollectionReserved', type: :request do
   let(:user) { create(:user, username: 'owner') }
-  let!(:collection) { create(:collection, user: user, is_public: true) }
+  let!(:collection) { create(:collection, user: user, visibility: 'public') }
 
   it 'refuses a username it does not have' do
     get collection_reserved_path('nobody')

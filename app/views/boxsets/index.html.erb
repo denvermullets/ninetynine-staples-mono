@@ -1,6 +1,6 @@
 <div
   class="
-    flex flex-col flex-auto h-auto px-2 space-y-8 md:px-6 2xl:px-24
+    flex flex-col flex-auto h-auto space-y-8 page-shell page-shell-table
     bg-dark-100
   "
   data-controller="chart-toggle boxset-view"
@@ -70,9 +70,25 @@
             text-grey-text focus:border-accent-50 focus:ring-accent-50
           "
         >
-          <option value="none" <% if @grouping == 'none' %> selected<% end %>>No Grouping</option>
-          <option value="rarity" <% if @grouping == 'rarity' %> selected<% end %>>By Rarity</option>
-          <option value="color" <% if @grouping == 'color' %> selected<% end %>>By Color</option>
+          <option value="none" <% if @grouping == 'none' %> selected <% end %>>No Grouping</option>
+
+          <option
+            value="rarity"
+            <% if @grouping == 'rarity' %>
+              selected
+            <% end %>
+          >
+            By Rarity
+          </option>
+
+          <option
+            value="color"
+            <% if @grouping == 'color' %>
+              selected
+            <% end %>
+          >
+            By Color
+          </option>
         </select>
 
         <p class="mt-2 text-xs text-grey-text">Group cards in visual view</p>
@@ -111,7 +127,7 @@
     <div id="table-container" class="min-w-full">
       <% if @magic_cards.present? %>
         <% if @view_mode == 'visual' %>
-          <%= render partial: 'visual', locals: { grouping: @grouping, grouped_cards: @grouped_cards, magic_cards: @magic_cards, pagy: @pagy } %>
+          <%= render partial: 'visual', locals: { grouping: @grouping, group_counts: @group_counts, magic_cards: @magic_cards, pagy: @pagy } %>
         <% else %>
           <%= render partial: 'table', locals: { pagy: @pagy, magic_cards: @magic_cards } %>
         <% end %>

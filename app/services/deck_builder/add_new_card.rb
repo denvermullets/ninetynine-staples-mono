@@ -67,7 +67,6 @@ module DeckBuilder
       update_collection_totals
     end
 
-    # rubocop:disable-next Metrics/AbcSize
     def update_collection_totals
       changes = { quantity: 0, foil_quantity: 0, proxy_quantity: 0, proxy_foil_quantity: 0, real_price: 0,
                   proxy_price: 0 }
@@ -81,10 +80,10 @@ module DeckBuilder
         changes[:real_price] = @quantity * @magic_card.foil_price.to_f
       when 'proxy'
         changes[:proxy_quantity] = @quantity
-        changes[:proxy_price] = @quantity * @magic_card.normal_price.to_f
+        changes[:proxy_price] = @quantity * @magic_card.proxy_normal_price
       when 'foil_proxy'
         changes[:proxy_foil_quantity] = @quantity
-        changes[:proxy_price] = @quantity * @magic_card.foil_price.to_f
+        changes[:proxy_price] = @quantity * @magic_card.proxy_foil_price
       end
 
       CollectionRecord::UpdateTotals.call(collection: @deck, changes: changes)

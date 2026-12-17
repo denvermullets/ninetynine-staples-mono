@@ -86,7 +86,7 @@ module NavHelper
   def decks_nav_menu
     username = current_user.username
 
-    { key: :decks, label: 'Decks', items: [
+    { key: :decks, label: 'Deck Management', items: [
       { label: 'My Decks', path: decks_index_path(username) },
       { label: 'Brew', path: collection_brew_path(username) },
       { label: 'Compare Decks', path: deck_compare_path },

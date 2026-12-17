@@ -18,8 +18,14 @@ module CollectionRecord
     end
 
     def calculate_proxy_price(collection_card)
-      (collection_card.proxy_quantity * @magic_card.proxy_normal_price) +
-        (collection_card.proxy_foil_quantity * @magic_card.proxy_foil_price)
+      calculate_proxy_price_change(collection_card.proxy_quantity, collection_card.proxy_foil_quantity)
+    end
+
+    # a proxy is valued at whichever finish has a price (see MagicCard#proxy_normal_price), the same
+    # way Collections::UpdateTotals values it - pricing deltas any other way drifts proxy_total_value
+    def calculate_proxy_price_change(proxy_quantity_change, proxy_foil_quantity_change)
+      (proxy_quantity_change * @magic_card.proxy_normal_price) +
+        (proxy_foil_quantity_change * @magic_card.proxy_foil_price)
     end
   end
 end

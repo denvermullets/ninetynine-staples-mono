@@ -3,7 +3,8 @@ require 'open-uri'
 class IngestSets < ApplicationJob
   queue_as :ingest
 
-  def perform
+  # force: true re-ingests every set whole, even those whose cards have not changed - see IngestSetCards
+  def perform(force: false)
     puts 'loading SetList.json from mtgjson.com'
     source = URI.open('https://mtgjson.com/api/v5/SetList.json')
     puts 'completed loading SetList.json from mtgjson.com'
@@ -18,7 +19,7 @@ class IngestSets < ApplicationJob
       puts "opening up #{set['name']}"
       boxset = create_boxset(set)
 
-      IngestSetCards.perform_later(set) if boxset
+      IngestSetCards.perform_later(set, force:) if boxset
     end
   end
 

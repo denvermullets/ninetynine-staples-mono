@@ -13,7 +13,9 @@ module Collections
         collection: find_collection,
         collections: ordered_collections,
         collections_value: user_collections.sum(:total_value),
-        collection_history: build_collection_history
+        collection_history: build_collection_history,
+        boxset_options: BoxsetOptions.call(collections: @user.collections_listed_to(@current_user),
+                                           collection_id: @collection_id)
       }
     end
 
@@ -28,7 +30,7 @@ module Collections
     end
 
     def fetch_user_collections
-      base = owner? ? @user.collections : @user.collections.visible_to_public
+      base = owner? ? @user.collections : @user.collections.publicly_listed
       return base.decks if @use_deck_scope
 
       @collection_type ? base.by_type(@collection_type) : base
@@ -37,7 +39,7 @@ module Collections
     def ordered_collections
       unless owner?
         collections = user_collections.includes(:cover_card).order(:id).to_a
-        return collections.select(&:is_public)
+        return collections.select(&:publicly_listed?)
       end
 
       filter_ordered(@current_user.ordered_collections)

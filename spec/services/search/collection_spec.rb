@@ -41,6 +41,15 @@ RSpec.describe Search::Collection, type: :service do
 
       expect(result.map(&:name)).to contain_exactly('Lightning Bolt')
     end
+
+    it 'adds no name predicate when there is no search term' do
+      [nil, ''].each do |term|
+        result = described_class.call(cards: cards, search_term: term, sort_by: :price)
+
+        expect(result.to_sql).not_to match(/ILIKE/i)
+        expect(result.map(&:name)).to contain_exactly('Lightning Bolt', 'Dark Ritual')
+      end
+    end
   end
 
   context 'sorting by price' do

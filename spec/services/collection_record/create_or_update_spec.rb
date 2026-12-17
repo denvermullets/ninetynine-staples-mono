@@ -181,4 +181,29 @@ RSpec.describe CollectionRecord::CreateOrUpdate, type: :service do
       expect { subject }.not_to(change { WantListItem.count })
     end
   end
+
+  describe 'proxy value of a card that only has a foil price' do
+    # a proxy is valued at whichever finish has a price, the same way Collections::UpdateTotals values it
+    let(:magic_card) { create(:magic_card, normal_price: nil, foil_price: 8.0) }
+    let(:quantity) { 0 }
+    let(:foil_quantity) { 0 }
+
+    def save(proxy_quantity)
+      described_class.new(params: params.merge(proxy_quantity:)).call
+    end
+
+    it 'prices the added proxies at the foil price' do
+      save(2)
+
+      expect(collection.reload.proxy_total_value).to eq(16.0)
+    end
+
+    it 'comes back to zero once the proxies are removed' do
+      save(2)
+      save(1)
+      save(0)
+
+      expect(collection.reload.proxy_total_value).to eq(0)
+    end
+  end
 end

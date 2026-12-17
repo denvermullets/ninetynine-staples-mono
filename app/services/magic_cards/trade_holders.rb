@@ -56,7 +56,7 @@ module MagicCards
 
     def scope
       CollectionMagicCard.tradeable
-                         .merge(Collection.visible_to_public)
+                         .merge(Collection.publicly_listed)
                          .joins(:magic_card, collection: :user)
                          .where(users: { trades_public: true })
                          .where(collections: { user_id: @viewer.active_follows.select(:followed_id) })

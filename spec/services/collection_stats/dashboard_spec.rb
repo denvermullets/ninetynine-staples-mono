@@ -2,8 +2,8 @@ require 'rails_helper'
 
 RSpec.describe CollectionStats::Dashboard, type: :service do
   let(:user) { create(:user, username: 'owner') }
-  let!(:public_collection) { create(:collection, user: user, is_public: true) }
-  let!(:private_collection) { create(:collection, user: user, is_public: false) }
+  let!(:public_collection) { create(:collection, user: user, visibility: 'public') }
+  let!(:private_collection) { create(:collection, user: user, visibility: 'private') }
 
   def queries_for(...)
     captured = []

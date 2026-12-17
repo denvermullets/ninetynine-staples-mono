@@ -1,9 +1,4 @@
-<div
-  class="
-    flex flex-col flex-auto h-auto px-4 pt-8 space-y-8 md:px-12 2xl:px-48
-    bg-dark-100
-  "
->
+<div class="flex flex-col flex-auto h-auto pt-8 space-y-8 page-shell bg-dark-100">
   <!-- Header -->
   <div class="flex flex-col md:flex-row gap-6 items-start">
     <% if @commander_game.tracked_deck.commander.image_small.present? %>
@@ -36,8 +31,7 @@
       </p>
 
       <p class="text-grey-text/70 text-sm">
-        <%= @commander_game.pod_size %>
-        players
+        <%= @commander_game.pod_size %> players
         <% if @commander_game.bracket_level %>
           &bull; Bracket
           <%= @commander_game.bracket_level %>
@@ -105,8 +99,7 @@
         "
       >
         <p class="text-xl font-bold text-accent-100">
-          Lost to
-          <%= @commander_game.winning_opponent.commander_display_name %>
+          Lost to <%= @commander_game.winning_opponent.commander_display_name %>
         </p>
 
         <% if @commander_game.winning_opponent.win_condition.present? %>
@@ -177,6 +170,7 @@
     <%= link_to game_tracker_commander_games_path(tracker_owner.username), class: 'text-accent-50 hover:text-accent-100' do %>
       &larr; All Games
     <% end %>
+
     <%= link_to "View #{@commander_game.deck_name}", game_tracker_tracked_deck_path(tracker_owner.username, @commander_game.tracked_deck), class: 'text-accent-50 hover:text-accent-100' %>
   </div>
 </div>

@@ -144,7 +144,13 @@ RSpec.describe WantList::Matches, type: :service do
     before { create(:want_list_item, user: user, magic_card: card) }
 
     it 'hides private collections' do
-      hold(card, collection: create(:collection, user: holder, is_public: false))
+      hold(card, collection: create(:collection, user: holder, visibility: 'private'))
+
+      expect(matches).to be_empty
+    end
+
+    it 'hides unlisted collections' do
+      hold(card, collection: create(:collection, user: holder, visibility: 'unlisted'))
 
       expect(matches).to be_empty
     end
@@ -333,7 +339,7 @@ RSpec.describe WantList::Matches, type: :service do
 
     it 'ignores marked copies in a private collection' do
       create(:want_list_item, user: fan, magic_card: card)
-      hold(card, :tradeable, collection: create(:collection, user: holder, is_public: false))
+      hold(card, :tradeable, collection: create(:collection, user: holder, visibility: 'private'))
 
       expect(wanters).to be_empty
     end

@@ -158,8 +158,14 @@ class Api::V1::CardSerializer
       defense: face.defense,
       colors: color_names(face.colors),
       keywords: face.keywords.map(&:keyword).sort,
+      artist: artist_name(face),
       images: images_json(face)
     }
+  end
+
+  # "A & B" when several illustrated the face, in the order ingestion linked them, the way Scryfall writes it
+  def artist_name(face)
+    face.magic_card_artists.sort_by(&:id).filter_map { |link| link.artist&.name.presence }.join(' & ').presence
   end
 
   def types_json(face)

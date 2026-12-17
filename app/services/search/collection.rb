@@ -59,6 +59,8 @@ module Search
     # the caller's user scope, so searching the "all cards" view - where neither a boxset nor
     # a collection is selected - returned every user's cards.
     def handle_search
+      return @cards if @search_term.blank?
+
       @cards.where(*MagicCard.name_containing(@search_term))
     end
 

@@ -1,5 +1,7 @@
 module Collections
   class AggregateQuantities < Service
+    SUMMED = %w[quantity foil_quantity proxy_quantity proxy_foil_quantity].freeze
+
     def initialize(magic_card_ids:, user:, collection_id: nil)
       @magic_card_ids = magic_card_ids
       @user = user
@@ -9,10 +11,12 @@ module Collections
     def call
       return {} if @magic_card_ids.blank? || @user.nil?
 
-      scoped_rows.each_with_object({}) do |(card_id, qty, foil_qty), hash|
+      scoped_rows.each_with_object({}) do |(card_id, qty, foil_qty, proxy_qty, proxy_foil_qty), hash|
         hash[card_id] = {
           total_quantity: qty.to_i,
-          total_foil_quantity: foil_qty.to_i
+          total_foil_quantity: foil_qty.to_i,
+          total_proxy_quantity: proxy_qty.to_i,
+          total_proxy_foil_quantity: proxy_foil_qty.to_i
         }
       end
     end
@@ -30,7 +34,7 @@ module Collections
       scope
         .where(magic_card_id: @magic_card_ids)
         .group(:magic_card_id)
-        .pluck(:magic_card_id, Arel.sql('SUM(quantity)'), Arel.sql('SUM(foil_quantity)'))
+        .pluck(:magic_card_id, *SUMMED.map { |column| Arel.sql("SUM(collection_magic_cards.#{column})") })
     end
   end
 end

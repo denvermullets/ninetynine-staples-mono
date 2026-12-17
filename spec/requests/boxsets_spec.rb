@@ -67,45 +67,110 @@ RSpec.describe 'Boxsets', type: :request do
     end
   end
 
-  # this branch skips pagination and hands the whole set to GroupCards, which reads card.colors per
-  # card when grouping by color - on an unloaded association empty?/size/first each cost a query.
+  # grouped visual view ships only the headers; each group's tiles load in their own lazy frame.
   # Grouping needs a specific boxset selected, so these pass a real code rather than 'all'
   describe 'GET load_boxset grouped in visual view' do
     before do
       alpha_set.magic_cards.each { |card| card_color(card, 'W') }
     end
 
-    it 'loads colors once for the whole group instead of per card' do
-      queries = queries_for(code: 'ALP', view_mode: 'visual', grouping: 'color')
-
-      expect(queries.grep(/FROM "colors"/).size).to eq(1)
-    end
-
-    it 'does not count or check colors one card at a time' do
-      queries = queries_for(code: 'ALP', view_mode: 'visual', grouping: 'color')
-
-      expect(queries.grep(/COUNT\(\*\).*"magic_card_colors"/)).to be_empty
-      expect(queries.grep(/FROM "magic_card_colors"/).size).to eq(1)
-    end
-
-    # colors.name holds MTGJSON letters, so the heading has to spell the color out
-    it 'labels the group with the color name' do
+    it 'labels the group with the color name and its count' do
       queries_for(code: 'ALP', view_mode: 'visual', grouping: 'color')
 
       expect(response.body).to match(/White \(2\)/)
     end
 
-    it 'renders the grouped view' do
+    it 'renders one lazy frame per group instead of the tiles' do
       queries_for(code: 'ALP', view_mode: 'visual', grouping: 'color')
 
-      expect(response).to have_http_status(:success)
+      expect(response.body).to include('loading="lazy"', 'src="/load_boxset_group')
+      expect(response.body).not_to include('<img')
     end
 
-    # rarity is a plain column, so grouping by it shouldn't drag colors in
-    it 'skips the colors preload when grouping by rarity' do
-      queries = queries_for(code: 'ALP', view_mode: 'visual', grouping: 'rarity')
+    it 'carries the filters and the group key into the frame url' do
+      queries_for(code: 'ALP', view_mode: 'visual', grouping: 'rarity', search: 'lotus', valuable_only: 'true')
 
-      expect(queries.grep(/FROM "colors"/)).to be_empty
+      expect(response.body).to include('group=Rare', 'search=lotus', 'valuable_only=true', 'code=ALP')
+    end
+
+    it 'does not load cards or colors for the page' do
+      queries = queries_for(code: 'ALP', view_mode: 'visual', grouping: 'color')
+
+      expect(queries.grep(/SELECT "magic_cards"\.\*/)).to be_empty
+      expect(queries.grep(/FROM "colors"/).size).to be <= 1
+    end
+  end
+
+  describe 'GET load_boxset_group' do
+    let(:group_set) { create(:boxset, code: 'GRP', name: 'Group Set') }
+
+    def frame_card_ids(params)
+      get load_boxset_group_path, params: { code: 'GRP', view_mode: 'visual' }.merge(params)
+
+      response.body.scan(/alt="([^"]+)"/).flatten
+    end
+
+    let!(:rare_one) { create(:magic_card, boxset: group_set, card_number: '2', rarity: 'rare', name: 'Rare Two') }
+    let!(:rare_two) { create(:magic_card, boxset: group_set, card_number: '1', rarity: 'rare', name: 'Rare One') }
+    let!(:common) { create(:magic_card, boxset: group_set, card_number: '3', rarity: 'common', name: 'Common One') }
+
+    before do
+      [rare_one, rare_two, common].each { |c| c.update!(image_medium: "https://img.test/#{c.id}.jpg") }
+    end
+
+    it 'returns only the requested group, in card number order' do
+      expect(frame_card_ids(grouping: 'rarity', group: 'Rare')).to eq(['Rare One', 'Rare Two'])
+    end
+
+    it 'wraps the tiles in the frame the page is waiting on' do
+      frame_card_ids(grouping: 'rarity', group: 'Rare')
+
+      expect(response.body).to include('<turbo-frame id="group-rarity-rare-1"')
+    end
+
+    it 'respects the search filter' do
+      expect(frame_card_ids(grouping: 'rarity', group: 'Rare', search: 'Rare One')).to eq(['Rare One'])
+    end
+
+    it 'respects the rarity filter' do
+      expect(frame_card_ids(grouping: 'rarity', group: 'Rare', rarity: ['common'])).to be_empty
+    end
+
+    it 'groups by color' do
+      card_color(common, 'R')
+
+      expect(frame_card_ids(grouping: 'color', group: 'Red')).to eq(['Common One'])
+      expect(frame_card_ids(grouping: 'color', group: 'Colorless')).to eq(['Rare One', 'Rare Two'])
+    end
+
+    it 'rejects a grouping it cannot count' do
+      get load_boxset_group_path, params: { code: 'GRP', grouping: 'none', group: 'Rare' }
+
+      expect(response).to have_http_status(:bad_request)
+    end
+
+    it 'rejects a request with no specific boxset' do
+      get load_boxset_group_path, params: { code: 'all', grouping: 'rarity', group: 'Rare' }
+
+      expect(response).to have_http_status(:bad_request)
+    end
+
+    context 'with more cards than one chunk' do
+      before do
+        stub_const('BoxsetsController::GROUP_PAGE_SIZE', 2)
+        create(:magic_card, boxset: group_set, card_number: '4', rarity: 'rare', name: 'Rare Three')
+          .update!(image_medium: 'https://img.test/x.jpg')
+      end
+
+      it 'caps the first chunk and links to the next one' do
+        expect(frame_card_ids(grouping: 'rarity', group: 'Rare')).to eq(['Rare One', 'Rare Two'])
+        expect(response.body).to include('group-rarity-rare-2', 'Load more', 'page=2')
+      end
+
+      it 'serves the remainder on the next page with no further link' do
+        expect(frame_card_ids(grouping: 'rarity', group: 'Rare', page: 2)).to eq(['Rare Three'])
+        expect(response.body).not_to include('Load more')
+      end
     end
   end
 

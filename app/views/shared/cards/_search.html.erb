@@ -32,6 +32,7 @@
 
         <% if local_assigns[:show_partner_filter] %>
           <%= form.hidden_field :partner, value: params[:partner] %>
+          <%= form.hidden_field :want_to_build, value: params[:want_to_build] %>
         <% end %>
 
         <%= form.hidden_field :hide_proxies, value: params[:hide_proxies] || 'true' %>

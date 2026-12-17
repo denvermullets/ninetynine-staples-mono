@@ -1,9 +1,9 @@
-<div class="bg-nav px-4 md:px-12 2xl:px-64" data-controller="mobile-menu">
+<div class="bg-nav page-shell" data-controller="mobile-menu">
   <!-- Desktop/Mobile Header -->
   <div class="flex flex-row items-center justify-between h-[72px] text-white">
     <!-- Logo and Desktop Navigation -->
     <div class="flex flex-row items-center space-x-2 lg:space-x-4">
-      <%= link_to '99 Staples', root_path, class: 'font-semibold pr-4 md:pr-6 text-nav-text hover:text-white' %>
+      <%= link_to '99 Staples', current_user ? collections_overview_path(current_user.username) : features_path, class: 'font-semibold pr-4 md:pr-6 text-nav-text hover:text-white' %>
 
       <!-- Desktop Navigation -->
       <div class="hidden md:flex flex-row items-center space-x-2 lg:space-x-4">
@@ -16,11 +16,6 @@
             Collection
           </p>
         <% end %>
-
-        <!-- Features Link -->
-        <div class="<%= nav_item_classes('/features') %>">
-          <%= link_to 'Features', features_path %>
-        </div>
       </div>
     </div>
 
@@ -152,10 +147,6 @@
     <% if current_user %>
       <div class="<%= nav_item_classes('/notifications') %> px-4">
         <%= render partial: 'shared/notifications_nav_link' %>
-      </div>
-      <!-- Features Link -->
-      <div class="<%= nav_item_classes('/features') %> px-4">
-        <%= link_to 'Features', features_path %>
       </div>
       <% if current_user.role.to_i == 9001 %>
         <!-- Admin Section -->
@@ -351,10 +342,6 @@
     <% else %>
       <div class="<%= nav_item_classes('/collections/') %> px-4 text-gray-500">
         Collection
-      </div>
-      <!-- Features Link -->
-      <div class="<%= nav_item_classes('/features') %> px-4">
-        <%= link_to 'Features', features_path %>
       </div>
       <div class="<%= nav_item_classes('/login') %> px-4">
         <%= link_to 'Log In', login_path %>

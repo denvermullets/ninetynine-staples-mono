@@ -125,4 +125,16 @@ RSpec.describe DeckBuilder::AddNewCard, type: :service do
       }.to raise_error(ActiveRecord::RecordNotFound)
     end
   end
+
+  context 'when adding a proxy of a card that only has a foil price' do
+    let(:magic_card) { create(:magic_card, card_uuid: 'test-uuid', normal_price: nil, foil_price: 8.0) }
+    let(:card_type) { 'proxy' }
+    let(:quantity) { 2 }
+
+    it 'values the proxies at the foil price' do
+      subject
+
+      expect(deck.reload.proxy_total_value).to eq(16.0)
+    end
+  end
 end

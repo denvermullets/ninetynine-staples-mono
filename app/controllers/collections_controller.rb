@@ -64,7 +64,7 @@ class CollectionsController < ApplicationController
     @collections = if @is_owner
                      current_user.ordered_collections
                    else
-                     @user.collections.includes(:cover_card).visible_to_public.order(:id)
+                     @user.collections.includes(:cover_card).publicly_listed.order(:id)
                    end
     @deck_collections, @regular_collections = @collections.partition { |c| Collection.deck_type?(c.collection_type) }
     @color_identities = Collections::ColorIdentities.call(collections: @deck_collections)
@@ -128,7 +128,7 @@ class CollectionsController < ApplicationController
     @collections = result[:collections]
     @collections_value = result[:collections_value]
     @collection_history = result[:collection_history]
-    @options = Collections::BoxsetOptions.call(collections: @user.collections, collection_id: params[:collection_id])
+    @options = result[:boxset_options]
   end
 
   def search_magic_cards
@@ -153,9 +153,9 @@ class CollectionsController < ApplicationController
 
   def collection_params
     if params[:collection].present?
-      params.require(:collection).permit(:description, :name, :collection_type, :user_id, :is_public, :cover_card_id)
+      params.require(:collection).permit(:description, :name, :collection_type, :user_id, :visibility, :cover_card_id)
     else
-      params.permit(:description, :name, :collection_type, :is_public, :cover_card_id)
+      params.permit(:description, :name, :collection_type, :visibility, :cover_card_id)
     end
   end
 

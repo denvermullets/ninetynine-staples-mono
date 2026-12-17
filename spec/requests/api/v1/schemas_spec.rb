@@ -16,7 +16,8 @@ RSpec.describe 'API v1 schemas', type: :request do
      'GET /api/v1/users/:username/decks', 'POST /api/v1/rooms', 'POST /api/v1/rooms/join',
      'POST /api/v1/rooms/:id/start', 'POST /api/v1/rooms/:id/close',
      'POST /api/v1/rooms/:id/game_record', 'GET /api/v1/game_records',
-     'GET /api/v1/game_records/:room_id', 'DELETE /api/v1/rooms/:id/members/:user_id']
+     'GET /api/v1/game_records/:room_id', 'DELETE /api/v1/rooms/:id/members/:user_id',
+     'GET /api/v1/decks/:deck_id/combos', 'POST /api/v1/combos']
   end
 
   def color(name)
@@ -177,6 +178,29 @@ RSpec.describe 'API v1 schemas', type: :request do
 
       expect(json_body['data']).to be_present
       expect(json_body).to match_api_page_of(:card_summary)
+    end
+
+    it 'GET /decks/:deck_id/combos matches combo_list.json' do
+      combo = Combo.create!(spellbook_id: '1-2', steps: 'Untap', results: 'Infinite mana', permalink: nil)
+      combo.combo_cards.create!(card_name: bear.name, oracle_id: bear.scryfall_oracle_id)
+      deck.deck_combos.create!(combo: combo, combo_type: 'included')
+      deck.update!(combos_checked_at: 1.minute.from_now)
+      get "/api/v1/decks/#{deck.id}/combos", headers: api_headers
+
+      expect(json_body['combos']).to be_present
+      expect(json_body).to match_api_schema(:combo_list)
+    end
+
+    it 'POST /combos matches combo_list.json' do
+      allow(CommanderSpellbook::FindCombos).to receive(:call).and_return(
+        included: [{ spellbook_id: '1-2', cards: [{ name: 'Grizzly Bears', oracle_id: nil }], prerequisites: '',
+                     steps: 'Untap', results: 'Infinite mana', permalink: 'https://commanderspellbook.com/combo/1-2' }],
+        almost_included: []
+      )
+      post_json '/api/v1/combos', { cards: ['Grizzly Bears'] }
+
+      expect(json_body['combos']).to be_present
+      expect(json_body).to match_api_schema(:combo_list)
     end
 
     it 'GET /tokens is a page of card.json' do

@@ -7,7 +7,7 @@ class MagicCardsController < ApplicationController
   def show
     card = MagicCard.find(params[:id])
 
-    render partial: 'magic_cards/details', locals: { card:, trade_holders: trade_holders(card) }
+    render partial: 'magic_cards/details', locals: card_details_locals(card)
   end
 
   def show_boxset_card

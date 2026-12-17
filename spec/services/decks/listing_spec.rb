@@ -4,7 +4,7 @@ RSpec.describe Decks::Listing, type: :service do
   let(:user) { create(:user) }
 
   def deck(name, **attrs)
-    create(:collection, user: user, name: name, collection_type: 'commander_deck', is_public: true, **attrs)
+    create(:collection, user: user, name: name, collection_type: 'commander_deck', visibility: 'public', **attrs)
   end
 
   def names(listing) = listing.decks.map(&:name)
@@ -17,11 +17,12 @@ RSpec.describe Decks::Listing, type: :service do
     expect(names(described_class.call(user: user, viewer: user, sort: 'nonsense'))).to eq(%w[A B])
   end
 
-  it 'hides private decks from everyone but the owner' do
+  it 'hides private and unlisted decks from everyone but the owner' do
     deck('Open')
-    deck('Secret', is_public: false)
+    deck('Secret', visibility: 'private')
+    deck('Link only', visibility: 'unlisted')
 
-    expect(names(described_class.call(user: user, viewer: user))).to contain_exactly('Open', 'Secret')
+    expect(names(described_class.call(user: user, viewer: user))).to contain_exactly('Open', 'Secret', 'Link only')
     expect(names(described_class.call(user: user, viewer: create(:user)))).to eq(['Open'])
   end
 

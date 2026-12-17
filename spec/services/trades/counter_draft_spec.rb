@@ -8,7 +8,7 @@ RSpec.describe Trades::CounterDraft, type: :service do
   let(:original) { create(:trade, proposer: proposer, recipient: recipient) }
 
   def binder_row(user, magic_card, **counts)
-    collection = create(:collection, user: user, is_public: true)
+    collection = create(:collection, user: user, visibility: 'public')
     create(:collection_magic_card, { collection: collection, magic_card: magic_card, quantity: 4,
                                      foil_quantity: 2, trade_quantity: 4, trade_foil_quantity: 2 }.merge(counts))
   end
@@ -54,7 +54,7 @@ RSpec.describe Trades::CounterDraft, type: :service do
   it 'drops a card whose collection has since gone private' do
     mine = binder_row(proposer, lotus)
     offer(mine, 'proposer')
-    mine.collection.update!(is_public: false)
+    mine.collection.update!(visibility: 'private')
 
     expect(draft).to be_empty
   end

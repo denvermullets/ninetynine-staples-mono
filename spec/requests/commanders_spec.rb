@@ -44,4 +44,31 @@ RSpec.describe 'Commanders', type: :request do
       expect(response.body).not_to include('Thrasios, Triton Hero', 'Pairs with')
     end
   end
+
+  describe 'GET /load_commanders with want_to_build' do
+    let(:user) { create(:user) }
+    let!(:wanted) { commander('Atraxa, Grand Unifier', %w[W U B G]) }
+    let!(:other) { commander('Krenko, Mob Boss', %w[R]) }
+
+    before do
+      [wanted, other].each { |card| card.update!(scryfall_oracle_id: SecureRandom.uuid) }
+      create(:commander_build_want, user:, scryfall_oracle_id: wanted.scryfall_oracle_id)
+      create(:commander_build_want, scryfall_oracle_id: other.scryfall_oracle_id)
+      post login_path, params: { email: user.email, password: 'password123' }
+    end
+
+    it "lists only the commanders the user marked, someone else's marks aside" do
+      load(want_to_build: 'true')
+
+      expect(response.body).to include('Atraxa, Grand Unifier', 'Remove from commanders to build')
+      expect(response.body).not_to include('Krenko, Mob Boss')
+    end
+
+    it 'shows every commander with its mark without it' do
+      load
+
+      expect(response.body).to include('Atraxa, Grand Unifier', 'Krenko, Mob Boss',
+                                       'Remove from commanders to build', 'Mark as a commander to build')
+    end
+  end
 end

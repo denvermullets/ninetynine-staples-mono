@@ -1,9 +1,12 @@
 <!-- Load Tesseract.js from CDN (must be loaded before Stimulus controller) -->
-<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" nonce="<%= request.content_security_policy_nonce %>"></script>
+<script
+  src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"
+  nonce="<%= request.content_security_policy_nonce %>"
+></script>
 
 <div
   class="
-    flex flex-col lg:flex-row gap-3 lg:gap-8 px-2 sm:px-4 md:px-24 py-2
+    flex flex-col lg:flex-row gap-3 lg:gap-8 max-sm:px-2 sm:page-shell py-2
     md:py-8
   "
   data-controller="card-scanner"

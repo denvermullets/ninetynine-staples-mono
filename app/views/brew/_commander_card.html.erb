@@ -19,17 +19,31 @@
     <%= image_tag card.image_medium, alt: card.name, loading: "lazy",
       class: "w-full rounded-t-xl shadow-lg" %>
   <% else %>
-    <div class="flex items-center justify-center w-full rounded-t-xl bg-background aspect-5/7">
-      <span class="p-2 text-sm text-center text-grey-text"><%= card.name %></span>
+    <div
+      class="
+        flex items-center justify-center w-full rounded-t-xl bg-background
+        aspect-5/7
+      "
+    >
+      <span class="p-2 text-sm text-center text-grey-text">
+        <%= card.name %>
+      </span>
     </div>
   <% end %>
 
-  <div class="absolute px-2 py-1 text-xs rounded top-1 right-1 bg-black/70 text-nine-white">
+  <div
+    class="
+      absolute px-2 py-1 text-xs rounded top-1 right-1 bg-black/70
+      text-nine-white
+    "
+  >
     <%= row[:edhrec_rank] ? "##{number_with_delimiter(row[:edhrec_rank])}" : "unranked" %>
   </div>
 
   <div class="flex flex-col p-3 space-y-2 text-grey-text">
-    <p class="text-sm font-semibold truncate" title="<%= card.name %>"><%= card.name %></p>
+    <p class="text-sm font-semibold truncate" title="<%= card.name %>">
+      <%= card.name %>
+    </p>
 
     <%# the bar is the headline number, so it gets read out beside itself rather than on hover %>
     <div class="flex items-center gap-2">
@@ -60,10 +74,18 @@
     </div>
 
     <%#
-      Stage 4 (STA-274) puts a real brew page behind this. Until it lands the useful destination is
-      the card itself, which is where the deck builder is reachable from.
+      Starts a commander deck with this card in the command zone and lands in the deck builder.
+      Signed in only, since the deck is the viewer's own - the page itself is readable logged out.
+      Turbo off, so the redirect is a real page load: a Turbo submission asks for a turbo stream and
+      keeps asking through the redirect, and the deck builder's show answers that with a stream of
+      its own card list, aimed at a page that is not there - the click makes a deck and goes nowhere.
     %>
-    <%= link_to "Brew this", magic_card_path(card),
-      class: "px-3 py-1.5 text-sm text-center rounded-md transition cursor-pointer bg-highlight text-nine-white hover:bg-accent-50" %>
+
+    <% if local_assigns[:can_brew] %>
+      <%= button_to "Brew this", brew_deck_path,
+        params: { magic_card_id: card.id },
+        form: { data: { turbo: false } },
+        class: "w-full px-3 py-1.5 text-sm text-center rounded-md transition cursor-pointer bg-highlight text-nine-white hover:bg-accent-50" %>
+    <% end %>
   </div>
 </div>

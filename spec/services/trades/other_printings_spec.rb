@@ -3,9 +3,9 @@ require 'rails_helper'
 RSpec.describe Trades::OtherPrintings, type: :service do
   let(:user) { create(:user, username: 'trader', trades_public: true) }
   let(:partner) { create(:user, username: 'partner', trades_public: true) }
-  let(:binder) { create(:collection, user: user, is_public: true, name: 'Binder') }
-  let(:deck) { create(:collection, user: user, is_public: true, name: 'Deck') }
-  let(:vault) { create(:collection, user: user, is_public: false, name: 'Vault') }
+  let(:binder) { create(:collection, user: user, visibility: 'public', name: 'Binder') }
+  let(:deck) { create(:collection, user: user, visibility: 'public', name: 'Deck') }
+  let(:vault) { create(:collection, user: user, visibility: 'private', name: 'Vault') }
   let(:oracle_id) { SecureRandom.uuid }
   let(:plst) { create(:magic_card, name: 'Undead Warchief', scryfall_oracle_id: oracle_id) }
   let(:fdc) { create(:magic_card, name: 'Undead Warchief', scryfall_oracle_id: oracle_id) }
@@ -45,7 +45,7 @@ RSpec.describe Trades::OtherPrintings, type: :service do
   end
 
   it 'leaves out another user\'s copies' do
-    row(fdc, collection: create(:collection, user: partner, is_public: true))
+    row(fdc, collection: create(:collection, user: partner, visibility: 'public'))
 
     expect(options).to be_empty
   end

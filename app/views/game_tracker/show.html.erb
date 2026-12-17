@@ -1,9 +1,4 @@
-<div
-  class="
-    flex flex-col flex-auto h-auto px-4 space-y-8 md:px-12 2xl:px-48
-    bg-dark-100
-  "
->
+<div class="flex flex-col flex-auto h-auto space-y-8 page-shell bg-dark-100">
   <%= render partial: 'shared/page_header',
     locals: { header: @is_owner ? 'Game Dashboard' : "#{tracker_owner.username}'s Game Tracker",
               subtext: @is_owner ? 'Your Commander game statistics and performance overview.' : 'Commander game statistics and performance overview.' } %>
@@ -14,11 +9,9 @@
       <%= link_to new_commander_game_path, class: 'px-4 py-2 bg-accent-50 text-background rounded-lg border border-accent-50 hover:bg-foreground hover:border-accent-50 hover:text-accent-50 font-medium cursor-pointer' do %>
         + Record Game
       <% end %>
-
       <%= link_to new_tracked_deck_path, class: 'px-4 py-2 bg-accent-50 text-background rounded-lg border border-accent-50 hover:bg-foreground hover:border-accent-50 hover:text-accent-50 font-medium cursor-pointer' do %>
         + Track Deck
       <% end %>
-
       <%= link_to 'All Games', game_tracker_commander_games_path(tracker_owner.username), class: 'px-4 py-2 border border-highlight text-grey-text rounded-lg hover:bg-foreground hover:border-accent-50 hover:text-accent-50 cursor-pointer' %>
       <%= link_to 'My Decks', game_tracker_tracked_decks_path(tracker_owner.username), class: 'px-4 py-2 border border-highlight text-grey-text rounded-lg hover:bg-foreground hover:border-accent-50 hover:text-accent-50 cursor-pointer' %>
     <% else %>
@@ -310,8 +303,7 @@
           </h2>
 
           <p class="text-grey-text/50 text-sm mb-4">
-            Common win conditions used against
-            <%= @is_owner ? 'you' : 'them' %>
+            Common win conditions used against <%= @is_owner ? 'you' : 'them' %>
           </p>
 
           <div class="space-y-3">

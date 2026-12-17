@@ -1,0 +1,22 @@
+<%= turbo_frame_tag group_frame_id(@group, @page) do %>
+  <div
+    class="
+      grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4
+      xl:grid-cols-5
+    "
+  >
+    <% @magic_cards.each do |card| %>
+      <%= render partial: 'boxsets/visual_card', locals: { card: card } %>
+    <% end %>
+  </div>
+
+  <% if @more %>
+    <%= turbo_frame_tag group_frame_id(@group, @page + 1) do %>
+      <div class="flex justify-center mt-4">
+        <%= link_to 'Load more',
+          load_boxset_group_path(group_frame_params(@group, @page + 1)),
+          class: 'cursor-pointer px-4 py-2 text-sm rounded-lg transition border-2 border-transparent bg-highlight text-nine-white hover:bg-menu' %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

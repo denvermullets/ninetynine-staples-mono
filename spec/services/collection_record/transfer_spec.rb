@@ -186,4 +186,38 @@ RSpec.describe CollectionRecord::Transfer, type: :service do
       expect(other_row.reload.quantity).to eq(2)
     end
   end
+
+  context 'when moving proxies of a card that only has a foil price' do
+    # a proxy is valued at whichever finish has a price, so these are worth the foil price, not $0
+    let(:foil_only) { create(:magic_card, normal_price: nil, foil_price: 8.0, card_uuid: 'foil-only-uuid') }
+    let(:from_collection) { create(:collection, user: user) }
+
+    before do
+      CollectionRecord::CreateOrUpdate.call(params: {
+                                              collection_id: from_collection.id, magic_card_id: foil_only.id,
+                                              card_uuid: 'foil-only-uuid', proxy_quantity: 3
+                                            })
+    end
+
+    def transfer(proxy_quantity)
+      described_class.call(params: {
+                             magic_card_id: foil_only.id, card_uuid: 'foil-only-uuid', proxy_quantity:,
+                             from_collection_id: from_collection.id, to_collection_id: to_collection.id
+                           })
+    end
+
+    it 'leaves both collections matching a full recount after a partial move' do
+      transfer(2)
+
+      expect(from_collection.reload.proxy_total_value).to eq(8.0)
+      expect(to_collection.reload.proxy_total_value).to eq(16.0)
+    end
+
+    it 'takes the whole value out of the source when the row empties' do
+      transfer(3)
+
+      expect(from_collection.reload.proxy_total_value).to eq(0)
+      expect(to_collection.reload.proxy_total_value).to eq(24.0)
+    end
+  end
 end

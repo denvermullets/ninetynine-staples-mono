@@ -3,8 +3,8 @@ require 'rails_helper'
 RSpec.describe Trades::UnlistedRows, type: :service do
   let(:user) { create(:user, username: 'trader', trades_public: true) }
   let(:partner) { create(:user, username: 'partner', trades_public: true) }
-  let(:binder) { create(:collection, user: user, is_public: true, name: 'Binder') }
-  let(:vault) { create(:collection, user: user, is_public: false, name: 'Vault') }
+  let(:binder) { create(:collection, user: user, visibility: 'public', name: 'Binder') }
+  let(:vault) { create(:collection, user: user, visibility: 'private', name: 'Vault') }
   let(:path) { create(:magic_card, name: 'Path to Exile') }
   let(:pathbreaker) { create(:magic_card, name: 'Pathbreaker Ibex') }
   let(:bolt) { create(:magic_card, name: 'Lightning Bolt') }
@@ -53,7 +53,7 @@ RSpec.describe Trades::UnlistedRows, type: :service do
   end
 
   it 'leaves out another user\'s cards' do
-    create(:collection_magic_card, collection: create(:collection, user: partner, is_public: true),
+    create(:collection_magic_card, collection: create(:collection, user: partner, visibility: 'public'),
                                    magic_card: path, quantity: 2)
 
     expect(search('path')).to be_empty

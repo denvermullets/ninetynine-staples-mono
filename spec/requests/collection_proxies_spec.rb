@@ -6,7 +6,7 @@ require 'rails_helper'
 # you are allowed to look at, and which collection they get measured against.
 RSpec.describe 'CollectionProxies', type: :request do
   let(:user) { create(:user, username: 'owner') }
-  let!(:collection) { create(:collection, user: user, is_public: true) }
+  let!(:collection) { create(:collection, user: user, visibility: 'public') }
 
   it 'refuses a username it does not have' do
     get collection_proxies_path('nobody')
@@ -20,7 +20,7 @@ RSpec.describe 'CollectionProxies', type: :request do
   describe 'visibility' do
     it 'will not list proxies from a collection belonging to another user' do
       stranger = create(:user, username: 'stranger')
-      theirs = create(:collection, user: stranger, is_public: true)
+      theirs = create(:collection, user: stranger, visibility: 'public')
 
       get collection_proxies_path(user.username, collection_id: theirs.id)
 
@@ -28,7 +28,7 @@ RSpec.describe 'CollectionProxies', type: :request do
     end
 
     it 'leaves a private collection out of what a visitor is shown' do
-      private_collection = create(:collection, user: user, is_public: false)
+      private_collection = create(:collection, user: user, visibility: 'private')
 
       get collection_proxies_path(user.username, collection_id: private_collection.id)
 
