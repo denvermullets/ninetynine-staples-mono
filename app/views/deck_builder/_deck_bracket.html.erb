@@ -29,19 +29,63 @@
     </div>
   <% end %>
 
-  <div class="flex items-center gap-1.5">
-    <span class="text-grey-text">Game Changers:</span>
-    <span class="font-semibold text-white"><%= game_changer_count %></span>
-  </div>
+  <% if game_changer_categories.any? %>
+    <div class="relative group/changers">
+      <button
+        type="button"
+        class="flex items-center gap-2 cursor-help"
+        aria-describedby="game_changer_breakdown"
+      >
+        <span class="sr-only">Game Changers</span>
 
-  <% game_changer_categories.each do |category, count| %>
-    <div class="text-grey-text">
-      <span class="text-yellow-400">
-        <%= render 'shared/game_changer_icon', category: category %>
-      </span>
+        <% game_changer_categories.each do |category, count| %>
+          <span class="flex items-center gap-1">
+            <span class="text-yellow-400">
+              <%= render 'shared/game_changer_icon', category: category %>
+            </span>
 
-      <span class="font-semibold text-white"><%= count %></span>
-      <%= GameChanger::CATEGORIES[category] || 'Uncategorized' %>
+            <span class="font-semibold text-white"><%= count %></span>
+          </span>
+        <% end %>
+      </button>
+
+      <div
+        id="game_changer_breakdown"
+        role="tooltip"
+        class="
+          hidden group-hover/changers:block group-focus-within/changers:block
+          absolute top-full left-0 mt-2 w-max p-3 z-50 bg-background border
+          border-highlight rounded shadow-lg
+        "
+      >
+        <p class="flex items-center mb-2 pb-2 border-b border-highlight text-white">
+          Game Changers
+          <span class="ml-auto pl-4 font-semibold"><%= game_changer_count %></span>
+        </p>
+
+        <ul class="space-y-1.5">
+          <% game_changer_categories.each do |category, count| %>
+            <li class="flex items-center gap-2">
+              <span class="w-4 text-center text-yellow-400">
+                <%= render 'shared/game_changer_icon', category: category %>
+              </span>
+
+              <span class="text-grey-text">
+                <%= GameChanger::CATEGORIES[category] || 'Uncategorized' %>
+              </span>
+
+              <span class="ml-auto pl-4 font-semibold text-white">
+                <%= count %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      </div>
+    </div>
+  <% else %>
+    <div class="flex items-center gap-1.5">
+      <span class="text-grey-text">Game Changers:</span>
+      <span class="font-semibold text-white"><%= game_changer_count %></span>
     </div>
   <% end %>
 

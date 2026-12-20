@@ -61,17 +61,69 @@ RSpec.describe DeckRules::Evaluators::MaxCopiesPerCard do
     end
 
     context 'with commanders' do
-      before do
-        card = create(:magic_card, boxset: boxset, name: 'Thassa')
-        create(:collection_magic_card, collection: deck, magic_card: card, quantity: 1, board_type: 'commander')
+      let(:commander) { create(:magic_card, boxset: boxset, name: 'Thassa') }
+
+      before { create(:collection_magic_card, collection: deck, magic_card: commander, board_type: 'commander') }
+
+      it 'passes with the commander alone' do
+        expect(described_class.new(rule: rule, deck: deck).evaluate[:passed]).to be true
       end
 
-      it 'excludes commanders' do
-        result = described_class.new(rule: rule, deck: deck).evaluate
+      it 'fails when the commander is also in the mainboard' do
+        create(:collection_magic_card, collection: deck, magic_card: commander, board_type: 'mainboard')
 
-        expect(result[:passed]).to be true
-        expect(result[:actual]).to eq(0)
+        expect(described_class.new(rule: rule, deck: deck).evaluate[:offending_cards]).to eq(['Thassa (2)'])
       end
+    end
+
+    it 'adds up different printings of a card' do
+      oracle_id = SecureRandom.uuid
+      2.times do
+        card = create(:magic_card, boxset: boxset, name: 'Sol Ring', scryfall_oracle_id: oracle_id)
+        create(:collection_magic_card, collection: deck, magic_card: card)
+      end
+
+      expect(described_class.new(rule: rule, deck: deck).evaluate[:offending_cards]).to eq(['Sol Ring (2)'])
+    end
+
+    it 'counts staged copies' do
+      card = create(:magic_card, boxset: boxset, name: 'Sol Ring')
+      create(:collection_magic_card, collection: deck, magic_card: card)
+      create(:collection_magic_card, collection: deck, magic_card: card, quantity: 0, staged: true, staged_quantity: 1)
+
+      expect(described_class.new(rule: rule, deck: deck).evaluate[:offending_cards]).to eq(['Sol Ring (2)'])
+    end
+
+    it 'exempts snow-covered basics' do
+      card = create(:magic_card, boxset: boxset, name: 'Snow-Covered Island', card_type: 'Basic Snow Land — Island')
+      create(:collection_magic_card, collection: deck, magic_card: card, quantity: 10)
+
+      expect(described_class.new(rule: rule, deck: deck).evaluate[:passed]).to be true
+    end
+
+    it 'exempts cards a deck can have any number of' do
+      card = create(:magic_card, boxset: boxset, name: 'Relentless Rats',
+                                 text: 'A deck can have any number of cards named Relentless Rats.')
+      create(:collection_magic_card, collection: deck, magic_card: card, quantity: 30)
+
+      expect(described_class.new(rule: rule, deck: deck).evaluate[:passed]).to be true
+    end
+
+    it 'holds a card to the higher limit in its own text' do
+      card = create(:magic_card, boxset: boxset, name: 'Seven Dwarves',
+                                 text: 'A deck can have up to seven cards named Seven Dwarves.')
+      row = create(:collection_magic_card, collection: deck, magic_card: card, quantity: 7)
+      expect(described_class.new(rule: rule, deck: deck).evaluate[:passed]).to be true
+
+      row.update!(quantity: 8)
+      expect(described_class.new(rule: rule, deck: deck.reload).evaluate[:offending_cards])
+        .to eq(['Seven Dwarves (8, limit 7)'])
+    end
+  end
+
+  describe '#violation_message' do
+    it 'states the limit' do
+      expect(described_class.new(rule: rule, deck: deck).violation_message).to eq('Only 1 copy of a card allowed')
     end
   end
 end

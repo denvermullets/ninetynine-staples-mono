@@ -40,6 +40,37 @@ RSpec.describe Decks::Listing, type: :service do
     expect(described_class.call(user: user, viewer: user, group_by: 'nope').group_by).to eq('none')
   end
 
+  it 'sorts by detected bracket both ways, recent first within a bracket and decks without one last' do
+    [2, 4].each { |level| Bracket.find_by(level: level) || create(:bracket, level: level) }
+    deck('Plain', collection_type: 'deck')
+    deck('Low', detected_bracket_level: 2, updated_at: 1.day.ago)
+    deck('High Old', detected_bracket_level: 4, updated_at: 3.days.ago)
+    deck('High New', detected_bracket_level: 4, updated_at: 2.days.ago)
+
+    sorted = ->(sort) { names(described_class.call(user: user, viewer: create(:user), sort: sort)) }
+
+    expect(sorted.call('bracket_desc')).to eq(['High New', 'High Old', 'Low', 'Plain'])
+    expect(sorted.call('bracket_asc')).to eq(['Low', 'High New', 'High Old', 'Plain'])
+  end
+
+  it 'groups by the detected bracket, not the one set by hand, and follows the bracket sort' do
+    [2, 4].each { |level| Bracket.find_by(level: level) || create(:bracket, level: level) }
+    deck('Low', detected_bracket_level: 2)
+    deck('High', detected_bracket_level: 4, bracket_level: 2)
+    deck('Plain', collection_type: 'deck')
+
+    labels = lambda do |sort|
+      described_class.call(user: user, viewer: user, sort: sort, group_by: 'bracket')
+                     .groups.map { |group| [group.label, group.decks.map(&:name)] }
+    end
+    low = ['Bracket 2', ['Low']]
+    high = ['Bracket 4', ['High']]
+    none = ['No bracket', ['Plain']]
+
+    expect(labels.call('name_asc')).to eq([low, high, none])
+    expect(labels.call('bracket_desc')).to eq([high, low, none])
+  end
+
   describe 'game tracker stats' do
     def games_for(collection, results, fun: nil)
       tracked = create(:tracked_deck, user: user, collection: collection)

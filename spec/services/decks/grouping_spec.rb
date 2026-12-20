@@ -11,8 +11,8 @@ RSpec.describe Decks::Grouping, type: :service do
     Tag.create!(name: name)
   end
 
-  def group(decks, by:, color_identities: {})
-    described_class.call(decks: decks, by: by, color_identities: color_identities)
+  def group(decks, by:, **)
+    described_class.call(decks: decks, by: by, **)
   end
 
   def summary(groups)
@@ -96,13 +96,14 @@ RSpec.describe Decks::Grouping, type: :service do
 
   describe 'by bracket' do
     it 'orders brackets ascending with unbracketed decks last' do
-      decks = [deck('Four', bracket_level: 4), deck('Unset'), deck('Two', bracket_level: 2)]
+      decks = [deck('Four'), deck('Unset'), deck('Two')]
+      detected = { decks[0].id => build(:bracket, level: 4), decks[2].id => build(:bracket, level: 2) }
 
-      expect(summary(group(decks, by: 'bracket'))).to eq([
-                                                           ['Bracket 2', ['Two']],
-                                                           ['Bracket 4', ['Four']],
-                                                           ['No bracket', ['Unset']]
-                                                         ])
+      expect(summary(group(decks, by: 'bracket', detected_brackets: detected))).to eq([
+                                                                                        ['Bracket 2', ['Two']],
+                                                                                        ['Bracket 4', ['Four']],
+                                                                                        ['No bracket', ['Unset']]
+                                                                                      ])
     end
   end
 

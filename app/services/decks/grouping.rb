@@ -4,6 +4,8 @@ module Decks
   # 'color_all' is colour identity with all 32 identities listed, empty ones included, for players
   # working toward a deck in every combination - the gaps are the point.
   # Decks keep the order they were handed in, so the page's sort still applies inside each group.
+  # Bracket means the detected bracket, the one deck cards show. Every deck in a bracket group ties on
+  # it, so sorting by bracket high-low flips the groups instead (brackets_descending).
   #
   # Grouping by tag is the one non-partition: a deck with two tags shows up under both, because
   # that is what a tag means. Every other option puts each deck in exactly one group.
@@ -27,10 +29,12 @@ module Decks
       end
     end
 
-    def initialize(decks:, by:, color_identities: {})
+    def initialize(decks:, by:, color_identities: {}, detected_brackets: {}, brackets_descending: false)
       @decks = decks.to_a
       @by = by
       @color_identities = color_identities
+      @detected_brackets = detected_brackets
+      @brackets_descending = brackets_descending
     end
 
     def call
@@ -71,8 +75,10 @@ module Decks
     end
 
     def by_bracket
-      bracketed, unbracketed = @decks.partition(&:bracket_level)
-      groups = bracketed.group_by(&:bracket_level).sort.map do |level, decks|
+      bracketed, unbracketed = @decks.partition { |deck| @detected_brackets.key?(deck.id) }
+      by_level = bracketed.group_by { |deck| @detected_brackets[deck.id].level }.sort_by(&:first)
+      by_level.reverse! if @brackets_descending
+      groups = by_level.map do |level, decks|
         Group.new(key: "bracket-#{level}", label: "Bracket #{level}", decks: decks)
       end
 
