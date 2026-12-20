@@ -56,14 +56,6 @@ class DeckBuilderController < ApplicationController
     render_card_action_response(result, success_message: "Swapped #{result[:card_name]}")
   end
 
-  def update_quantity
-    result = DeckBuilder::UpdateQuantity.call(
-      deck: @deck, collection_magic_card_id: params[:card_id],
-      quantity: params[:quantity], foil_quantity: params[:foil_quantity]
-    )
-    render_card_action_response(result, success_message: "Updated #{result[:card_name]} quantity")
-  end
-
   def add_new_card
     result = DeckBuilder::AddNewCard.call(
       deck: @deck, magic_card_id: params[:magic_card_id], card_type: params[:card_type], quantity: params[:quantity]

@@ -169,7 +169,6 @@ Rails.application.routes.draw do
       delete :delete_card
       post :swap_card
       patch :update_quantity
-      get :quantity_locked_modal
       post :finalize
       patch :set_commander
       patch :remove_commander
@@ -185,8 +184,7 @@ Rails.application.routes.draw do
       get :choose_printing_modal
       get :swap_source_modal
       post :swap_source
-      get :edit_staged_modal
-      patch :update_staged
+      get :edit_quantity_modal
       get :find_replacements_modal
       get :tags_modal
       get :view_card

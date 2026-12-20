@@ -10,7 +10,7 @@ export default class extends Controller {
     transferUrl: String,
     swapPrintingUrl: String,
     swapSourceUrl: String,
-    editStagedUrl: String,
+    editQuantityUrl: String,
     viewCardUrl: String,
     viewCombosUrl: String,
     findReplacementsUrl: String,
@@ -256,15 +256,15 @@ export default class extends Controller {
     }
   }
 
-  editStaged(event) {
+  editQuantity(event) {
     event.preventDefault();
     event.stopPropagation();
     this.menuTarget.classList.add("hidden");
 
-    const url = this.editStagedUrlValue;
+    const url = this.editQuantityUrlValue;
     if (!url) return;
 
-    // Open the edit staged modal via Turbo frame
+    // Open the edit quantity modal via Turbo frame
     const frame = document.querySelector(`turbo-frame#${this.frameIdValue}`);
     if (frame) {
       frame.src = this.urlWithViewState(url);

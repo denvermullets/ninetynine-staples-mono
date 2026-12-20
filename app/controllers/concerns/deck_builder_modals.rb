@@ -9,11 +9,6 @@ module DeckBuilderModals
     }
   end
 
-  def quantity_locked_modal
-    card = @deck.collection_magic_cards.find(params[:card_id])
-    render partial: 'deck_builder/quantity_locked_modal', locals: { card: card, deck: @deck }
-  end
-
   def confirm_finalize_modal
     # same count as the Staged figure in the deck stats: staged copies that have a source to move from
     staged = @deck.collection_magic_cards.staged.from_collection.sum(CollectionMagicCard::STAGED_QUANTITY_SQL)
@@ -62,17 +57,12 @@ module DeckBuilderModals
            locals: { magic_card: magic_card, deck: @deck, printings: printings }
   end
 
-  def edit_staged_modal
-    card = @deck.collection_magic_cards.staged.find(params[:card_id])
+  def edit_quantity_modal
+    card = @deck.collection_magic_cards.find(params[:card_id])
+    # blank unless the card is staged from a collection, the only case with a source to run out of
     available = DeckBuilder::CalculateEditAvailability.call(card: card)
-    max_quantities = calculate_max_quantities(card, available)
-
-    render partial: 'deck_builder/edit_staged_modal', locals: {
-      card: card,
-      deck: @deck,
-      available_quantities: available,
-      max_quantities: max_quantities
-    }
+    render partial: 'deck_builder/edit_quantity_modal',
+           locals: { card: card, deck: @deck, available_quantities: available }
   end
 
   def find_replacements_modal
@@ -100,14 +90,5 @@ module DeckBuilderModals
   def printings_for(oracle_id)
     MagicCard.where(scryfall_oracle_id: oracle_id, card_side: [nil, 'a'])
              .includes(:boxset).order('boxsets.release_date DESC')
-  end
-
-  def calculate_max_quantities(card, available)
-    {
-      regular: card.staged_quantity + (available[:regular] || 0),
-      foil: card.staged_foil_quantity + (available[:foil] || 0),
-      proxy: card.staged_proxy_quantity + (available[:proxy] || 0),
-      proxy_foil: card.staged_proxy_foil_quantity + (available[:proxy_foil] || 0)
-    }
   end
 end
