@@ -95,6 +95,7 @@
                 color_identity: listing.color_identities[deck.id],
                 game_stats_row: game_stats_row,
                 game_stats: listing.game_stats[deck.id],
+                detected_bracket: listing.detected_brackets[deck.id],
                 destroy_url: is_owner ? confirm_destroy_collection_path(deck, **list_params) : nil
               } %>
             <% end %>

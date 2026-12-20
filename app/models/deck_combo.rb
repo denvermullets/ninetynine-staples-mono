@@ -7,4 +7,7 @@ class DeckCombo < ApplicationRecord
 
   scope :included_combos, -> { where(combo_type: 'included') }
   scope :almost_included, -> { where(combo_type: 'almost_included') }
+  scope :included_infinite, lambda {
+    included_combos.joins(:combo).where("combos.results ILIKE '%Infinite%'").includes(combo: :combo_cards)
+  }
 end

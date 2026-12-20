@@ -38,7 +38,7 @@ module Decks
     SQL
 
     Result = Data.define(:user, :is_owner, :sort, :sort_options, :group_by, :decks, :color_identities,
-                         :game_stats, :groups)
+                         :game_stats, :detected_brackets, :groups)
 
     def initialize(user:, viewer:, sort: nil, group_by: nil, exclude_id: nil)
       @user = user
@@ -59,7 +59,8 @@ module Decks
 
       Result.new(user: @user, is_owner: @is_owner, sort: @sort, sort_options: @sort_options,
                  group_by: @group_by, decks: decks, color_identities: color_identities,
-                 game_stats: game_stats, groups: groups)
+                 game_stats: game_stats, detected_brackets: DetectedBrackets.call(collections: decks),
+                 groups: groups)
     end
 
     private

@@ -2,53 +2,6 @@
   class="flex flex-col min-h-screen bg-background"
   data-controller="printing-preview"
 >
-  <!-- Header -->
-  <div class="px-4 py-4 border-b border-highlight bg-foreground">
-    <div class="flex items-center gap-4">
-      <%= link_to deck_builder_path(@deck, **deck_view_state), class: "text-accent-50 hover:text-accent-400 transition text-sm flex items-center gap-1" do %>
-        <svg
-          class="w-4 h-4"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            stroke-width="2"
-            d="M15 19l-7-7 7-7"
-          />
-        </svg>
-        Back
-      <% end %>
-
-      <div>
-        <h1 class="text-xl font-semibold text-white flex items-center gap-2">
-          <%= @magic_card.name %>
-
-          <% if @magic_card.game_changer.present? %>
-            <span
-              class="
-                px-1.5 py-0.5 text-xs font-bold rounded bg-yellow-500/20
-                text-yellow-400 border border-yellow-500/30
-              "
-            >
-              <%= render 'shared/game_changer_icon', category: @magic_card.game_changer.category %>
-              <%= game_changer_title(@magic_card.game_changer) %>
-            </span>
-          <% end %>
-        </h1>
-
-        <p
-          class="text-sm text-grey-text"
-          data-printing-preview-target="setName"
-        >
-          <%= @magic_card.boxset&.name %>
-        </p>
-      </div>
-    </div>
-  </div>
-
   <!-- Content -->
   <div class="flex-1 p-4 md:p-8">
     <div class="max-w-6xl mx-auto">
@@ -127,6 +80,37 @@
 
         <!-- Right Column: Card Details -->
         <div class="md:col-span-2 space-y-4">
+          <!-- Title -->
+          <div>
+            <h1
+              class="
+                text-xl font-semibold text-white flex flex-wrap items-center
+                gap-2
+              "
+            >
+              <%= @magic_card.name %>
+
+              <% if @magic_card.game_changer.present? %>
+                <span
+                  class="
+                    px-1.5 py-0.5 text-xs font-bold rounded text-yellow-400
+                    border border-yellow-400
+                  "
+                >
+                  <%= render 'shared/game_changer_icon', category: @magic_card.game_changer.category %>
+                  <%= game_changer_title(@magic_card.game_changer) %>
+                </span>
+              <% end %>
+            </h1>
+
+            <p
+              class="text-sm text-grey-text"
+              data-printing-preview-target="setName"
+            >
+              <%= @magic_card.boxset&.name %>
+            </p>
+          </div>
+
           <!-- 90-Day Price Summary -->
           <% if @price_extremes.present? %>
             <div class="p-4 rounded-lg border border-highlight bg-foreground">
@@ -246,7 +230,7 @@
           <% end %>
 
           <% if @magic_card.game_changer.present? && @magic_card.game_changer.reason.present? %>
-            <div class="p-4 rounded-lg border border-yellow-500/30 bg-yellow-500/10">
+            <div class="p-4 rounded-lg border border-yellow-400 bg-foreground">
               <h4 class="text-sm font-semibold text-yellow-400 mb-1">
                 <%= render 'shared/game_changer_icon', category: @magic_card.game_changer.category %>
                 <%= game_changer_title(@magic_card.game_changer) %>
@@ -281,8 +265,8 @@
                   <% @magic_card.keywords.each do |kw| %>
                     <span
                       class="
-                        px-2 py-0.5 text-xs rounded bg-accent-50/10
-                        text-accent-50 border border-accent-50/20
+                        px-2 py-0.5 text-xs rounded text-accent-50 border
+                        border-accent-50
                       "
                     >
                       <%= kw.keyword %>

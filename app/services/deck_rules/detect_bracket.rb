@@ -1,13 +1,15 @@
 module DeckRules
   class DetectBracket < Service
-    def initialize(deck:)
+    # brackets and context let a caller with many decks pass in what it loaded for all of them at once
+    def initialize(deck:, brackets: nil, context: {})
       @deck = deck
-      @context = {}
+      @brackets = brackets
+      @context = context
       @details = []
     end
 
     def call
-      brackets = Bracket.enabled.ordered.includes(:deck_rules)
+      brackets = @brackets || Bracket.enabled.ordered.includes(:deck_rules)
       return { detected_bracket: nil, details: [] } if brackets.empty?
 
       detected = brackets.detect { |bracket| bracket_passes?(bracket) }

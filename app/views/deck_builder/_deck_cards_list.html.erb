@@ -1,7 +1,8 @@
 <div class="columns-xs gap-6 space-y-4">
   <% grouped_cards.each do |group_name, cards| %>
     <% group_count = cards.sum(&:display_quantity)
-      group_value = cards.sum(&:display_value) %>
+      group_value = cards.sum(&:display_value)
+      show_mana_costs = cards.any? { |card| card.magic_card.mana_cost.present? } %>
 
     <details class="break-inside-avoid mb-4 group/section" open>
       <!-- Group Header -->
@@ -41,6 +42,8 @@
             is_staged_planned = card.staged? && card.planned?
             is_needed = card.needed?
             is_finalized = !card.staged? && !card.needed?
+            has_badges = card.source_issue || card.display_foil? || card.display_proxy? ||
+                         card.magic_card.game_changer.present? || card.magic_card.card_side == 'b'
             can_remove = is_staged_owned || is_staged_planned || is_needed || is_finalized %>
 
           <div
@@ -95,7 +98,7 @@
             <!-- Card Name -->
             <span
               class="
-                flex-1 truncate font-medium group-hover:font-bold transition-all
+                flex-1 min-w-0 truncate font-medium group-hover:font-bold transition-all
                 <%= if card.source_issue
                 'text-red-400'
                 elsif card.staged? && card.from_owned_collection?
@@ -115,63 +118,6 @@
             >
               <%= card.magic_card.name %>
 
-              <% if card.source_issue %>
-                <span
-                  class="
-                    ml-1 px-1 text-[10px] font-bold rounded bg-red-500/20
-                    text-red-400 border border-red-500/30
-                  "
-                  title="Can't finalize: <%= card.source_issue %>"
-                >
-                  !
-                </span>
-              <% end %>
-
-              <% if card.display_foil? %>
-                <span
-                  class="
-                    ml-1 px-1 text-[10px] font-bold rounded bg-accent-50/20
-                    text-accent-50 border border-accent-50/30
-                  "
-                >
-                  F
-                </span>
-              <% end %>
-
-              <% if card.display_proxy? %>
-                <span
-                  class="
-                    ml-1 px-1 text-[10px] font-bold rounded bg-accent-400/20
-                    text-accent-400 border border-accent-400/30
-                  "
-                >
-                  P
-                </span>
-              <% end %>
-
-              <% if card.magic_card.game_changer.present? %>
-                <span
-                  class="
-                    ml-1 px-1 text-[10px] font-bold rounded bg-yellow-500/20
-                    text-yellow-400 border border-yellow-500/30
-                  "
-                  title="<%= game_changer_title(card.magic_card.game_changer) %>"
-                >
-                  <%= render 'shared/game_changer_icon', category: card.magic_card.game_changer.category %>
-                </span>
-              <% end %>
-
-              <% if card.magic_card.card_side == 'b' %>
-                <span
-                  class="
-                    ml-1 px-1 text-[10px] font-bold rounded bg-accent-100/20
-                    text-accent-100 border border-accent-100/30
-                  "
-                >
-                  B
-                </span>
-              <% end %>
-
               <% if card.staged? && card.from_owned_collection? %>
                 <span class="text-xs font-normal opacity-75">
                   (from <%= card.source_collection.name.truncate(15) %>)
@@ -182,6 +128,68 @@
                 <span class="text-xs font-normal opacity-75">(need)</span>
               <% end %>
             </span>
+
+            <!-- Badges: outside the name, so a long name truncates and they never do -->
+            <% if has_badges %>
+              <span class="flex items-center gap-1 shrink-0">
+                <% if card.source_issue %>
+                  <span
+                    class="
+                      px-1 text-[10px] font-bold rounded text-red-400 border
+                      border-red-400
+                    "
+                    title="Can't finalize: <%= card.source_issue %>"
+                  >
+                    !
+                  </span>
+                <% end %>
+
+                <% if card.display_foil? %>
+                  <span
+                    class="
+                      px-1 text-[10px] font-bold rounded text-accent-50
+                      border border-accent-50
+                    "
+                  >
+                    F
+                  </span>
+                <% end %>
+
+                <% if card.display_proxy? %>
+                  <span
+                    class="
+                      px-1 text-[10px] font-bold rounded text-accent-400
+                      border border-accent-400
+                    "
+                  >
+                    P
+                  </span>
+                <% end %>
+
+                <% if card.magic_card.game_changer.present? %>
+                  <span
+                    class="
+                      px-1 text-[10px] font-bold rounded text-yellow-400
+                      border border-yellow-400
+                    "
+                    title="<%= game_changer_title(card.magic_card.game_changer) %>"
+                  >
+                    <%= render 'shared/game_changer_icon', category: card.magic_card.game_changer.category %>
+                  </span>
+                <% end %>
+
+                <% if card.magic_card.card_side == 'b' %>
+                  <span
+                    class="
+                      px-1 text-[10px] font-bold rounded text-accent-100
+                      border border-accent-100
+                    "
+                  >
+                    B
+                  </span>
+                <% end %>
+              </span>
+            <% end %>
 
             <!-- Sort Value (EDHREC/Salt) -->
             <% if sort_by == 'edhrec' %>
@@ -195,9 +203,11 @@
             <% end %>
 
             <!-- Mana Cost -->
-            <span class="shrink-0 text-xs text-right w-14 sm:w-20">
-              <%= mana_symbols(card.magic_card.mana_cost) %>
-            </span>
+            <% if show_mana_costs %>
+              <span class="shrink-0 text-xs text-right w-14 sm:w-20">
+                <%= mana_symbols(card.magic_card.mana_cost) %>
+              </span>
+            <% end %>
 
             <!-- Price -->
             <span
