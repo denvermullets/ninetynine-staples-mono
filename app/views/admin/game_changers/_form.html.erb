@@ -10,12 +10,17 @@
   <% end %>
 
   <div>
-    <label class="block text-sm font-medium text-grey-text mb-1">Card Search</label>
+    <label class="block text-sm font-medium text-grey-text mb-1">
+      Card Search
+    </label>
 
     <input
       type="text"
       placeholder="Search for a card..."
-      class="w-full rounded-md bg-background border-highlight text-white focus:border-accent-50 focus:ring-accent-50"
+      class="
+        w-full rounded-md bg-background border-highlight text-white
+        focus:border-accent-50 focus:ring-accent-50
+      "
       data-card-search-admin-target="searchInput"
       data-action="input->card-search-admin#search"
       value="<%= game_changer.card_name %>"
@@ -24,12 +29,24 @@
 
     <div
       data-card-search-admin-target="results"
-      class="mt-1 rounded-md bg-background border border-highlight overflow-hidden hidden"
+      class="
+        mt-1 rounded-md bg-background border border-highlight
+        overflow-hidden hidden
+      "
     ></div>
   </div>
 
   <%= f.hidden_field :oracle_id, data: { card_search_admin_target: 'oracleId' } %>
   <%= f.hidden_field :card_name, data: { card_search_admin_target: 'cardName' } %>
+
+  <div>
+    <%= f.label :category, class: 'block text-sm font-medium text-grey-text mb-1' %>
+
+    <%= f.select :category,
+        options_for_select(GameChanger::CATEGORIES.invert.to_a, game_changer.category),
+        { include_blank: 'Uncategorized' },
+        class: 'w-full rounded-md bg-background border-highlight text-white focus:border-accent-50 focus:ring-accent-50' %>
+  </div>
 
   <div>
     <%= f.label :reason, class: 'block text-sm font-medium text-grey-text mb-1' %>

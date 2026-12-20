@@ -5,6 +5,7 @@ module DeckRules
 
       EVALUATOR_MAP = {
         'max_game_changers' => 'DeckRules::Evaluators::MaxGameChangers',
+        **DeckRule::GAME_CHANGER_CATEGORY_RULES.transform_values { 'DeckRules::Evaluators::MaxCategoryGameChangers' },
         'max_copies_per_card' => 'DeckRules::Evaluators::MaxCopiesPerCard',
         'max_deck_size' => 'DeckRules::Evaluators::MaxDeckSize',
         'min_cards_in_infinite_combo' => 'DeckRules::Evaluators::MinCardsInInfiniteCombo'

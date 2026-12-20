@@ -49,7 +49,8 @@
     <%= f.label :rule_type, 'Rule Type', class: 'block text-sm font-medium text-grey-text mb-1' %>
 
     <% rule_type_labels = {
-      'max_game_changers' => 'Max game changers',
+      'max_game_changers' => 'Max game changers (total)',
+      **DeckRule::GAME_CHANGER_CATEGORY_RULES.transform_values { |key| "Max game changers: #{GameChanger::CATEGORIES[key]}" },
       'max_copies_per_card' => 'Max copies per card',
       'max_deck_size' => 'Max deck size',
       'min_cards_in_infinite_combo' => 'Min combo size (cards)'
@@ -73,8 +74,9 @@
         placeholder: 'e.g. 0, 3, 100' %>
 
     <p class="text-xs text-grey-text/50 mt-1">
-      The limit value for the rule. For combo rules, this is the minimum number of cards a combo must have
-      (e.g. 3 = no 2-card combos). Use 0 for no restriction. For other rules, use a high number (e.g. 9999) for unlimited.
+      The limit value for the rule. For combo rules, this is the minimum number
+      of cards a combo must have (e.g. 3 = no 2-card combos). Use 0 for no
+      restriction. For other rules, use a high number (e.g. 9999) for unlimited.
     </p>
   </div>
 

@@ -52,9 +52,9 @@
               px-1.5 py-0.5 text-xs font-bold rounded bg-yellow-500/20
               text-yellow-400 border border-yellow-500/30
             "
-            title="Game Changer"
+            title="<%= game_changer_title(card.magic_card.game_changer) %>"
           >
-            &#9733;
+            <%= render 'shared/game_changer_icon', category: card.magic_card.game_changer.category %>
           </span>
         <% end %>
 

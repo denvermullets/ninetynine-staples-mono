@@ -14,12 +14,22 @@ module DeckRules
 
       {
         detected_bracket: detected,
-        game_changer_count: @context[:game_changer_count] || 0,
+        game_changer_count: deck_game_changers.size,
+        game_changer_categories: game_changer_categories,
         details: @details
       }
     end
 
     private
+
+    # Left behind by the game changer rules; empty when no such rule ran.
+    def deck_game_changers = @context[:deck_game_changers] || []
+
+    # { 'tutor' => 2, 'fast_mana' => 1 }: only what the deck runs, in the official order, uncategorized last
+    def game_changer_categories
+      counts = deck_game_changers.map(&:category).tally
+      counts.slice(*GameChanger::CATEGORIES.keys, nil)
+    end
 
     def bracket_passes?(bracket)
       rules = bracket.deck_rules.select(&:enabled)
