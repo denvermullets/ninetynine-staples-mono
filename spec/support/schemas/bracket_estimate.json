@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Bracket estimate",
+  "description": "POST /bracket: the bracket 99staples detects for a card list it doesn't store as a deck.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["detected_bracket_level", "combos_checked"],
+  "properties": {
+    "detected_bracket_level": { "type": ["integer", "null"], "minimum": 1, "description": "null when no bracket is set up or none fits." },
+    "combos_checked": { "type": "boolean", "description": "false when Commander Spellbook couldn't be asked, so combos weren't counted and the real bracket may be higher. Ask again later." }
+  }
+}
