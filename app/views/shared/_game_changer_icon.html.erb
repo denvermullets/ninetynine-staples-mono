@@ -1,0 +1,33 @@
+<%# locals: (category:) %>
+<%# Sized in em and nudged to the baseline, so it sits in a badge the way a letter would. %>
+<% if GameChanger::CATEGORIES.key?(category) %>
+  <svg
+    class="inline w-[1.2em] h-[1.2em] align-[-0.2em]"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    viewBox="0 0 24 24"
+    aria-hidden="true"
+  >
+    <% case category %>
+    <% when 'disruption' %>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M5.6 5.6l12.8 12.8" />
+    <% when 'tutor' %>
+      <circle cx="10.5" cy="10.5" r="7" />
+      <path d="M21 21l-5.5-5.5" />
+    <% when 'resource_advantage' %>
+      <path d="M2 18l7-7 4 4 9-9" />
+      <path d="M15 6h7v7" />
+    <% when 'fast_mana' %>
+      <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" fill="currentColor" />
+    <% when 'combo_piece' %>
+      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    <% end %>
+  </svg>
+<% else %>
+  &#9733;
+<% end %>

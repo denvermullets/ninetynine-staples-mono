@@ -82,7 +82,7 @@ class BulkEditsController < ApplicationController
   # no "All Cards" entry, unlike the boxsets page - see unscoped_request?
   def build_boxset_options
     Boxset.all_sets.map do |boxset|
-      { id: boxset.id, name: boxset.name, code: boxset.code, keyrune_code: boxset.keyrune_code.downcase }
+      { id: boxset.id, name: boxset.name, code: boxset.code, keyrune_code: boxset.keyrune_code&.downcase || 'default' }
     end
   end
 

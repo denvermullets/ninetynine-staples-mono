@@ -1,7 +1,8 @@
 <div class="columns-xs gap-6 space-y-4">
   <% grouped_cards.each do |group_name, cards| %>
     <% group_count = cards.sum(&:display_quantity)
-      group_value = cards.sum(&:display_value) %>
+      group_value = cards.sum(&:display_value)
+      show_mana_costs = cards.any? { |card| card.magic_card.mana_cost.present? } %>
 
     <details class="break-inside-avoid mb-4 group/section" open>
       <!-- Group Header -->
@@ -34,15 +35,15 @@
       <!-- Card Rows -->
       <div class="space-y-0.5">
         <% cards.each do |card| %>
-          <% current_qty = card.staged? ? card.staged_quantity : card.quantity
-            current_foil_qty = card.staged? ? card.staged_foil_quantity : card.foil_quantity
-            has_mixed_quantities = card.display_quantity_breakdown.size > 1
+          <% has_mixed_quantities = card.display_quantity_breakdown.size > 1
             can_set_commander = is_owner && !card.commander? && card.magic_card.can_be_commander
             is_commander = is_owner && card.commander?
             is_staged_owned = card.staged? && card.from_owned_collection?
             is_staged_planned = card.staged? && card.planned?
             is_needed = card.needed?
             is_finalized = !card.staged? && !card.needed?
+            has_badges = card.source_issue || card.display_foil? || card.display_proxy? ||
+                         card.magic_card.game_changer.present? || card.magic_card.card_side == 'b'
             can_remove = is_staged_owned || is_staged_planned || is_needed || is_finalized %>
 
           <div
@@ -66,6 +67,7 @@
               <% if is_commander %>
                 data-context-menu-remove-commander-url-value="<%= remove_commander_deck_builder_path(deck, card_id: card.id) %>"
               <% end %>
+              data-context-menu-edit-quantity-url-value="<%= edit_quantity_modal_deck_builder_path(deck, card_id: card.id) %>"
               <% if is_staged_planned %>
                 data-context-menu-swap-printing-url-value="<%= swap_printing_modal_deck_builder_path(deck, card_id: card.id) %>"
                 data-context-menu-swap-source-url-value="<%= swap_source_modal_deck_builder_path(deck, card_id: card.id) %>"
@@ -73,7 +75,6 @@
               <% if is_staged_owned %>
                 data-context-menu-swap-printing-url-value="<%= swap_printing_modal_deck_builder_path(deck, card_id: card.id) %>"
                 data-context-menu-swap-source-url-value="<%= swap_source_modal_deck_builder_path(deck, card_id: card.id) %>"
-                data-context-menu-edit-staged-url-value="<%= edit_staged_modal_deck_builder_path(deck, card_id: card.id) %>"
               <% end %>
               <% if is_finalized || is_needed %>
                 data-context-menu-swap-printing-url-value="<%= swap_printing_modal_deck_builder_path(deck, card_id: card.id) %>"
@@ -89,76 +90,15 @@
             data-card-image="<%= card.magic_card.image_large || card.magic_card.image_medium %>"
             data-card-name="<%= card.magic_card.name %>"
           >
-            <!-- Quantity (inline editable for owner) -->
-            <% if is_owner && is_staged_owned %>
-              <%= link_to edit_staged_modal_deck_builder_path(deck, card_id: card.id, **deck_view_state),
-                  data: { turbo_frame: "deck_modal" },
-                  class: "w-8 shrink-0 block text-right text-grey-text/75 hover:text-accent-50 cursor-pointer" do %>
-                <%= card.display_quantity %>
-              <% end %>
-            <% elsif is_owner && is_finalized %>
-              <%= link_to quantity_locked_modal_deck_builder_path(deck, card_id: card.id, **deck_view_state),
-                  data: { turbo_frame: "deck_modal" },
-                  class: "w-8 shrink-0 block text-right text-grey-text/75 hover:text-accent-50 cursor-pointer" do %>
-                <%= card.display_quantity %>
-              <% end %>
-            <% elsif is_owner %>
-              <% breakdown = card.display_quantity_breakdown
-                primary_type = breakdown.keys.first || :regular
-                primary_qty = breakdown.values.first || 0 %>
-              <div
-                class="w-8 shrink-0"
-                data-controller="inline-quantity"
-                data-inline-quantity-deck-id-value="<%= deck.id %>"
-                data-inline-quantity-card-id-value="<%= card.id %>"
-                data-inline-quantity-primary-type-value="<%= primary_type %>"
-              >
-                <span
-                  data-inline-quantity-target="display"
-                  data-action="click->inline-quantity#edit"
-                  class="
-                    block w-full text-right text-grey-text/75
-                    hover:text-accent-50 cursor-pointer
-                  "
-                >
-                  <%= card.display_quantity %>
-                </span>
-
-                <input
-                  type="number"
-                  autocomplete="off"
-                  data-inline-quantity-target="input"
-                  data-action="keydown->inline-quantity#handleKeydown blur->inline-quantity#save"
-                  value="<%= primary_qty %>"
-                  min="1"
-                  class="
-                    hidden w-8 px-1 text-xs text-center border rounded
-                    border-highlight bg-background text-nine-white
-                    focus:border-accent-50 focus:outline-none
-                    [appearance:textfield]
-                    [&::-webkit-outer-spin-button]:appearance-none
-                    [&::-webkit-inner-spin-button]:appearance-none
-                  "
-                >
-
-                <% if current_foil_qty > 0 %>
-                  <input
-                    type="hidden"
-                    data-inline-quantity-target="foilInput"
-                    value="<%= current_foil_qty %>"
-                  >
-                <% end %>
-              </div>
-            <% else %>
-              <span class="w-8 text-right text-grey-text/75 shrink-0">
-                <%= card.display_quantity %>
-              </span>
-            <% end %>
+            <!-- Quantity (changed from the menu) -->
+            <span class="w-8 text-right text-grey-text/75 shrink-0">
+              <%= card.display_quantity %>
+            </span>
 
             <!-- Card Name -->
             <span
               class="
-                flex-1 truncate font-medium group-hover:font-bold transition-all
+                flex-1 min-w-0 truncate font-medium group-hover:font-bold transition-all
                 <%= if card.source_issue
                 'text-red-400'
                 elsif card.staged? && card.from_owned_collection?
@@ -178,63 +118,6 @@
             >
               <%= card.magic_card.name %>
 
-              <% if card.source_issue %>
-                <span
-                  class="
-                    ml-1 px-1 text-[10px] font-bold rounded bg-red-500/20
-                    text-red-400 border border-red-500/30
-                  "
-                  title="Can't finalize: <%= card.source_issue %>"
-                >
-                  !
-                </span>
-              <% end %>
-
-              <% if card.display_foil? %>
-                <span
-                  class="
-                    ml-1 px-1 text-[10px] font-bold rounded bg-accent-50/20
-                    text-accent-50 border border-accent-50/30
-                  "
-                >
-                  F
-                </span>
-              <% end %>
-
-              <% if card.display_proxy? %>
-                <span
-                  class="
-                    ml-1 px-1 text-[10px] font-bold rounded bg-accent-400/20
-                    text-accent-400 border border-accent-400/30
-                  "
-                >
-                  P
-                </span>
-              <% end %>
-
-              <% if card.magic_card.game_changer.present? %>
-                <span
-                  class="
-                    ml-1 px-1 text-[10px] font-bold rounded bg-yellow-500/20
-                    text-yellow-400 border border-yellow-500/30
-                  "
-                  title="Game Changer"
-                >
-                  &#9733;
-                </span>
-              <% end %>
-
-              <% if card.magic_card.card_side == 'b' %>
-                <span
-                  class="
-                    ml-1 px-1 text-[10px] font-bold rounded bg-accent-100/20
-                    text-accent-100 border border-accent-100/30
-                  "
-                >
-                  B
-                </span>
-              <% end %>
-
               <% if card.staged? && card.from_owned_collection? %>
                 <span class="text-xs font-normal opacity-75">
                   (from <%= card.source_collection.name.truncate(15) %>)
@@ -245,6 +128,68 @@
                 <span class="text-xs font-normal opacity-75">(need)</span>
               <% end %>
             </span>
+
+            <!-- Badges: outside the name, so a long name truncates and they never do -->
+            <% if has_badges %>
+              <span class="flex items-center gap-1 shrink-0">
+                <% if card.source_issue %>
+                  <span
+                    class="
+                      px-1 text-[10px] font-bold rounded text-red-400 border
+                      border-red-400
+                    "
+                    title="Can't finalize: <%= card.source_issue %>"
+                  >
+                    !
+                  </span>
+                <% end %>
+
+                <% if card.display_foil? %>
+                  <span
+                    class="
+                      px-1 text-[10px] font-bold rounded text-accent-50
+                      border border-accent-50
+                    "
+                  >
+                    F
+                  </span>
+                <% end %>
+
+                <% if card.display_proxy? %>
+                  <span
+                    class="
+                      px-1 text-[10px] font-bold rounded text-accent-400
+                      border border-accent-400
+                    "
+                  >
+                    P
+                  </span>
+                <% end %>
+
+                <% if card.magic_card.game_changer.present? %>
+                  <span
+                    class="
+                      px-1 text-[10px] font-bold rounded text-yellow-400
+                      border border-yellow-400
+                    "
+                    title="<%= game_changer_title(card.magic_card.game_changer) %>"
+                  >
+                    <%= render 'shared/game_changer_icon', category: card.magic_card.game_changer.category %>
+                  </span>
+                <% end %>
+
+                <% if card.magic_card.card_side == 'b' %>
+                  <span
+                    class="
+                      px-1 text-[10px] font-bold rounded text-accent-100
+                      border border-accent-100
+                    "
+                  >
+                    B
+                  </span>
+                <% end %>
+              </span>
+            <% end %>
 
             <!-- Sort Value (EDHREC/Salt) -->
             <% if sort_by == 'edhrec' %>
@@ -258,9 +203,11 @@
             <% end %>
 
             <!-- Mana Cost -->
-            <span class="shrink-0 text-xs text-right w-14 sm:w-20">
-              <%= mana_symbols(card.magic_card.mana_cost) %>
-            </span>
+            <% if show_mana_costs %>
+              <span class="shrink-0 text-xs text-right w-14 sm:w-20">
+                <%= mana_symbols(card.magic_card.mana_cost) %>
+              </span>
+            <% end %>
 
             <!-- Price -->
             <span
@@ -359,6 +306,17 @@
                     Remove as Commander
                   </button>
                 <% end %>
+                <button
+                  type="button"
+                  data-action="click->context-menu#editQuantity"
+                  class="
+                    block w-full px-4 py-2 text-left text-sm
+                    text-grey-text hover:bg-background hover:text-white
+                    transition cursor-pointer whitespace-nowrap
+                  "
+                >
+                  Change Quantity
+                </button>
                 <% if is_staged_planned %>
                   <button
                     type="button"
@@ -394,17 +352,6 @@
                     "
                   >
                     Swap Printing
-                  </button>
-                  <button
-                    type="button"
-                    data-action="click->context-menu#editStaged"
-                    class="
-                      block w-full px-4 py-2 text-left text-sm
-                      text-grey-text hover:bg-background hover:text-white
-                      transition cursor-pointer whitespace-nowrap
-                    "
-                  >
-                    Edit Quantity
                   </button>
                   <button
                     type="button"

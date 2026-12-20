@@ -138,7 +138,7 @@ class BoxsetsController < ApplicationController
     [
       { id: 'all', name: 'All Cards', code: 'all', keyrune_code: 'pmtg1' }
     ] + Boxset.all_sets.map do |boxset|
-      { id: boxset.id, name: boxset.name, code: boxset.code, keyrune_code: boxset.keyrune_code.downcase }
+      { id: boxset.id, name: boxset.name, code: boxset.code, keyrune_code: boxset.keyrune_code&.downcase || 'default' }
     end
   end
 

@@ -5,7 +5,7 @@ module DeckBuilder
     end
 
     def call
-      return {} unless @card.source_collection_id
+      return {} unless @card.from_owned_collection?
 
       source = find_source
       return {} unless source

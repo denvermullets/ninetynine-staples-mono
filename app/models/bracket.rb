@@ -1,4 +1,6 @@
 class Bracket < ApplicationRecord
+  include ResetsDetectedBrackets
+
   has_many :deck_rules, dependent: :destroy
 
   validates :level, presence: true, uniqueness: true,

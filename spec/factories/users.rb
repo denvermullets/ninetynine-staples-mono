@@ -1,7 +1,8 @@
 FactoryBot.define do
   factory :user do
-    email { Faker::Internet.email }
+    # sequences rather than Faker, whose random values repeat often enough to trip the uniqueness validations
+    sequence(:email) { |n| "user#{n}@example.com" }
     password { 'password123' }
-    username { Faker::Internet.username }
+    sequence(:username) { |n| "user#{n}" }
   end
 end

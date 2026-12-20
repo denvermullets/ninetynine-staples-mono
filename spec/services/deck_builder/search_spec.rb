@@ -64,6 +64,66 @@ RSpec.describe DeckBuilder::Search, type: :service do
     end
   end
 
+  context 'when partial name matches sort ahead of the exact name' do
+    subject { described_class.call(query: 'mountain', user: user, deck: deck, scope: scope, limit: 1) }
+
+    let!(:mountain) { create(:magic_card, name: 'Mountain', is_token: false) }
+
+    before do
+      goblin = create(:magic_card, name: 'Goblin Mountaineer', is_token: false)
+      create(:collection_magic_card, collection: other_collection, magic_card: goblin, quantity: 1)
+    end
+
+    context 'and the exact card is owned' do
+      let(:scope) { 'owned' }
+
+      before { create(:collection_magic_card, collection: other_collection, magic_card: mountain, quantity: 1) }
+
+      it 'gives the exact card the slot' do
+        expect(subject.results.map { |r| r[:card] }).to eq([mountain])
+      end
+    end
+
+    context 'and the exact card is not owned' do
+      let(:scope) { 'all' }
+
+      it 'still lists it, first and addable' do
+        expect(subject.results.first).to include(type: :latest, card: mountain, already_in_deck: false)
+      end
+    end
+  end
+
+  describe 'where the latest-printing row sits among owned copies' do
+    subject { described_class.call(query: name, user: user, deck: deck, scope: 'all').results.map { |r| r[:type] } }
+
+    let(:name) { 'Mountain' }
+
+    before do
+      card = create(:magic_card, name: name, card_type: card_type, is_token: false)
+      create(:collection_magic_card, collection: other_collection, magic_card: card, quantity: 1, foil_quantity: 0)
+    end
+
+    context 'for a basic land' do
+      let(:card_type) { 'Basic Land — Mountain' }
+
+      it { is_expected.to eq(%i[latest owned]) }
+    end
+
+    context 'for a snow basic' do
+      let(:name) { 'Snow-Covered Mountain' }
+      let(:card_type) { 'Basic Snow Land — Mountain' }
+
+      it { is_expected.to eq(%i[latest owned]) }
+    end
+
+    context 'for anything else' do
+      let(:name) { 'Mountain Goat' }
+      let(:card_type) { 'Creature — Goat' }
+
+      it { is_expected.to eq(%i[owned latest]) }
+    end
+  end
+
   context 'with a blank query' do
     let(:query) { '' }
     let(:scope) { 'all' }

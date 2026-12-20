@@ -96,6 +96,51 @@ RSpec.describe DeckRules::DetectBracket do
       end
     end
 
+    context 'with total and fast mana limits' do
+      let!(:clash) { create(:bracket, level: 3, name: 'Clash') }
+      let!(:high_power) { create(:bracket, level: 4, name: 'High-Power') }
+      let!(:unlimited) { create(:bracket, level: 5, name: 'Unlimited') }
+
+      before do
+        { clash => [3, 0], high_power => [6, 3] }.each do |bracket, (total, fast_mana)|
+          create(:deck_rule, bracket: bracket, rule_type: 'max_game_changers', value: total)
+          create(:deck_rule, bracket: bracket, rule_type: 'max_fast_mana_game_changers', value: fast_mana)
+        end
+      end
+
+      def add_game_changers(count, category:)
+        create_list(:game_changer, count, category: category).each do |gc|
+          card = create(:magic_card, boxset: boxset, scryfall_oracle_id: gc.oracle_id)
+          create(:collection_magic_card, collection: deck, magic_card: card, quantity: 1)
+        end
+      end
+
+      {
+        [3, 0] => 3, [0, 1] => 4, [4, 0] => 4, [3, 3] => 4, [0, 4] => 5, [7, 0] => 5
+      }.each do |(tutors, fast_mana), level|
+        it "puts #{tutors} tutors and #{fast_mana} fast mana in bracket #{level}" do
+          add_game_changers(tutors, category: 'tutor')
+          add_game_changers(fast_mana, category: 'fast_mana')
+
+          result = described_class.call(deck: deck)
+
+          expect(result[:detected_bracket].level).to eq(level)
+          expect(result[:game_changer_count]).to eq(tutors + fast_mana)
+        end
+      end
+
+      it 'counts each category in the official order, uncategorized last' do
+        add_game_changers(1, category: nil)
+        add_game_changers(2, category: 'fast_mana')
+        add_game_changers(1, category: 'tutor')
+
+        result = described_class.call(deck: deck)
+
+        expect(result[:game_changer_count]).to eq(4)
+        expect(result[:game_changer_categories].to_a).to eq([['tutor', 1], ['fast_mana', 2], [nil, 1]])
+      end
+    end
+
     context 'with disabled brackets' do
       let!(:bracket_one) { create(:bracket, level: 1, name: 'Precon', enabled: false) }
       let!(:bracket_two) { create(:bracket, level: 2, name: 'Casual', enabled: true) }

@@ -61,7 +61,7 @@ module Admin
     end
 
     def game_changer_params
-      params.require(:game_changer).permit(:oracle_id, :card_name, :reason)
+      params.require(:game_changer).permit(:oracle_id, :card_name, :category, :reason)
     end
   end
 end

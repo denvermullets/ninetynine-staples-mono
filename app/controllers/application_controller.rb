@@ -11,7 +11,7 @@ class ApplicationController < ActionController::Base
 
   def load_boxset_names
     Boxset.all_sets.map do |boxset|
-      { id: boxset.id, name: boxset.name, code: boxset.code, keyrune_code: boxset.keyrune_code.downcase }
+      { id: boxset.id, name: boxset.name, code: boxset.code, keyrune_code: boxset.keyrune_code&.downcase || 'default' }
     end
   end
 end

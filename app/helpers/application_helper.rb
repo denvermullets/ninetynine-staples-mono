@@ -96,6 +96,7 @@ module ApplicationHelper
     when 2 then 'bg-blue-500/20 text-blue-400'
     when 3 then 'bg-amber-500/20 text-amber-400'
     when 4 then 'bg-red-500/20 text-red-400'
+    when 5 then 'bg-purple-500/20 text-purple-400'
     else 'bg-grey-text/20 text-grey-text'
     end
   end
@@ -106,6 +107,7 @@ module ApplicationHelper
     when 2 then 'text-blue-400'
     when 3 then 'text-amber-400'
     when 4 then 'text-red-400'
+    when 5 then 'text-purple-400'
     else 'text-grey-text'
     end
   end

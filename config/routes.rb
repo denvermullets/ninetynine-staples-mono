@@ -118,41 +118,44 @@ Rails.application.routes.draw do
       get :confirm_destroy
     end
   end
-  get 'collections/:username/overview', to: 'collections#overview', as: :collections_overview
-  get 'collections/:username/stats', to: 'collection_stats#show', as: :collections_stats
-  # one tab of analytics panels, fetched into the dashboard's turbo frame. Unconstrained on
-  # purpose: CollectionStats::Dashboard::SECTIONS is the only list of valid sections, and a
-  # reloadable app constant cannot be referenced here without autoloading during boot.
-  get 'collections/:username/stats/:section', to: 'collection_stats#section',
-                                              as: :collections_stats_section
-  # the sets area's landing page - every set this collection touches, ranked by completion
-  get 'collections/:username/sets', to: 'collection_sets#index', as: :collection_sets
-  # one set, measured against this collection - what the completion panel's rows link into
-  get 'collections/:username/sets/:code', to: 'collection_sets#show', as: :collection_set
-  # the proxies this collection holds, and whether a real copy is sitting somewhere else
-  get 'collections/:username/proxies', to: 'collection_proxies#show', as: :collection_proxies
-  # every Reserved List printing, greyed where this user owns none of it - across all their
-  # collections, because a card in another binder is still one they do not have to buy
-  get 'collections/:username/reserved', to: 'collection_reserved#show', as: :collection_reserved
-  # every card that moved, filterable - not under stats/, where the unconstrained :section would
-  # swallow it
-  get 'collections/:username/movers', to: 'collection_movers#show', as: :collection_movers
-  # every card Card Kingdom is buying, as a pull list - the owner's own, so signed in only
-  get 'collections/:username/sell', to: 'collection_sell#show', as: :collection_sell
-  # commanders ranked by how much of the deck this collection could already fill
-  get 'collections/:username/brew', to: 'brew#index', as: :collection_brew
-  # "Brew this": a new commander deck for the signed-in user, whoever's collection was being browsed
-  post 'brew/decks', to: 'brew#create_deck', as: :brew_deck
-  # every copy marked for trade across this user's public collections - above the catch-all below,
-  # or 'trades' is swallowed as a collection_id
-  get 'collections/:username/trades', to: 'collection_trades#show', as: :collection_trades
-  # the cards this user is looking for - above the catch-all below, or 'wants' is swallowed as a
-  # collection_id
-  get 'collections/:username/wants', to: 'collection_wants#show', as: :collection_wants
-  get 'collections/:username(/:collection_id)', to: 'collections#show', as: :collection_show
-  # Decks index and show routes
-  get 'decks/:username', to: 'decks#index', as: :decks_index
-  get 'decks/:username/:collection_id', to: 'collections#show_decks', as: :deck_show
+  # a username can contain dots, which Rails would otherwise read as the start of a format
+  constraints username: %r{[^/]+} do
+    get 'collections/:username/overview', to: 'collections#overview', as: :collections_overview
+    get 'collections/:username/stats', to: 'collection_stats#show', as: :collections_stats
+    # one tab of analytics panels, fetched into the dashboard's turbo frame. Unconstrained on
+    # purpose: CollectionStats::Dashboard::SECTIONS is the only list of valid sections, and a
+    # reloadable app constant cannot be referenced here without autoloading during boot.
+    get 'collections/:username/stats/:section', to: 'collection_stats#section',
+                                                as: :collections_stats_section
+    # the sets area's landing page - every set this collection touches, ranked by completion
+    get 'collections/:username/sets', to: 'collection_sets#index', as: :collection_sets
+    # one set, measured against this collection - what the completion panel's rows link into
+    get 'collections/:username/sets/:code', to: 'collection_sets#show', as: :collection_set
+    # the proxies this collection holds, and whether a real copy is sitting somewhere else
+    get 'collections/:username/proxies', to: 'collection_proxies#show', as: :collection_proxies
+    # every Reserved List printing, greyed where this user owns none of it - across all their
+    # collections, because a card in another binder is still one they do not have to buy
+    get 'collections/:username/reserved', to: 'collection_reserved#show', as: :collection_reserved
+    # every card that moved, filterable - not under stats/, where the unconstrained :section would
+    # swallow it
+    get 'collections/:username/movers', to: 'collection_movers#show', as: :collection_movers
+    # every card Card Kingdom is buying, as a pull list - the owner's own, so signed in only
+    get 'collections/:username/sell', to: 'collection_sell#show', as: :collection_sell
+    # commanders ranked by how much of the deck this collection could already fill
+    get 'collections/:username/brew', to: 'brew#index', as: :collection_brew
+    # "Brew this": a new commander deck for the signed-in user, whoever's collection was being browsed
+    post 'brew/decks', to: 'brew#create_deck', as: :brew_deck
+    # every copy marked for trade across this user's public collections - above the catch-all below,
+    # or 'trades' is swallowed as a collection_id
+    get 'collections/:username/trades', to: 'collection_trades#show', as: :collection_trades
+    # the cards this user is looking for - above the catch-all below, or 'wants' is swallowed as a
+    # collection_id
+    get 'collections/:username/wants', to: 'collection_wants#show', as: :collection_wants
+    get 'collections/:username(/:collection_id)', to: 'collections#show', as: :collection_show
+    # Decks index and show routes
+    get 'decks/:username', to: 'decks#index', as: :decks_index
+    get 'decks/:username/:collection_id', to: 'collections#show_decks', as: :deck_show
+  end
 
   # Deck comparison: nothing is saved, so the POST computes and answers with a turbo stream
   get 'deck-compare', to: 'deck_comparisons#show', as: :deck_compare
@@ -169,7 +172,6 @@ Rails.application.routes.draw do
       delete :delete_card
       post :swap_card
       patch :update_quantity
-      get :quantity_locked_modal
       post :finalize
       patch :set_commander
       patch :remove_commander
@@ -185,8 +187,7 @@ Rails.application.routes.draw do
       get :choose_printing_modal
       get :swap_source_modal
       post :swap_source
-      get :edit_staged_modal
-      patch :update_staged
+      get :edit_quantity_modal
       get :find_replacements_modal
       get :tags_modal
       get :view_card
@@ -217,7 +218,7 @@ Rails.application.routes.draw do
   end
 
   # Username-scoped routes for viewing (public if enabled)
-  scope 'game-tracker/:username', as: 'game_tracker' do
+  scope 'game-tracker/:username', as: 'game_tracker', constraints: { username: %r{[^/]+} } do
     get '/', to: 'game_tracker#show', as: ''
     resources :decks, only: %i[index show], controller: 'game_tracker/tracked_decks', as: 'tracked_decks'
     resources :games, only: %i[index show], controller: 'game_tracker/commander_games', as: 'commander_games'

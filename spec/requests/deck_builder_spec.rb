@@ -127,26 +127,65 @@ RSpec.describe 'DeckBuilder', type: :request do
     end
   end
 
-  describe 'GET /deck-builder/:id/quantity_locked_modal' do
-    let(:finalized) do
-      create(:collection_magic_card, collection: deck, magic_card: create(:magic_card, name: 'Locked Card'),
-                                     staged: false, needed: false, quantity: 2)
+  describe 'GET /deck-builder/:id/edit_quantity_modal' do
+    def field(name)
+      Nokogiri::HTML(response.body).at_css("input[name=#{name}]")
     end
 
-    it 'points the owner at the transfer modal, keeping the view state' do
-      get quantity_locked_modal_deck_builder_path(deck, card_id: finalized.id, sort_by: 'name', grouping: 'none')
+    it 'starts a planned card on the finish it holds, with no maximum' do
+      cmc_alpha.update!(staged_quantity: 0, staged_proxy_quantity: 1)
+      get edit_quantity_modal_deck_builder_path(deck, card_id: cmc_alpha.id, sort_by: 'name')
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include('Locked Card')
-      expect(response.body).to include(transfer_card_modal_deck_builder_path(deck, card_id: finalized.id))
+      expect(field('proxy_quantity')['value']).to eq('1')
+      expect(field('proxy_quantity')['autofocus']).to be_present
+      expect(field('proxy_quantity')['max']).to be_nil
       expect(response.body).to include('sort_by=name')
     end
 
-    it 'links to the deck collection view filtered to the card' do
-      get quantity_locked_modal_deck_builder_path(deck, card_id: finalized.id)
+    it 'opens for a needed card' do
+      needed = create(:collection_magic_card, collection: deck, magic_card: doomed, needed: true, quantity: 3)
+      get edit_quantity_modal_deck_builder_path(deck, card_id: needed.id)
 
-      expect(response.body).to include(deck_show_path(username: user.username, collection_id: deck.id,
-                                                      search: 'Locked Card'))
+      expect(field('quantity')['value']).to eq('3')
+    end
+
+    it 'opens for a finalized card, no longer limited by where it came from' do
+      binder = create(:collection, user: user)
+      create(:collection_magic_card, collection: binder, magic_card: doomed, quantity: 1)
+      owned = create(:collection_magic_card, collection: deck, magic_card: doomed, quantity: 8,
+                                             source_collection_id: binder.id)
+      get edit_quantity_modal_deck_builder_path(deck, card_id: owned.id)
+
+      expect(field('quantity')['value']).to eq('8')
+      expect(field('quantity')['max']).to be_nil
+      expect(response.body).to include('You own these copies')
+    end
+
+    it 'caps a card staged from a collection at what the source holds' do
+      binder = create(:collection, user: user)
+      create(:collection_magic_card, collection: binder, magic_card: alpha, quantity: 2)
+      cmc_alpha.update!(source_collection_id: binder.id)
+      get edit_quantity_modal_deck_builder_path(deck, card_id: cmc_alpha.id)
+
+      expect(field('quantity')['max']).to eq('2')
+    end
+
+    it 'disables a finish the printing does not come in' do
+      alpha.finishes << Finish.find_or_create_by!(name: 'nonfoil')
+      get edit_quantity_modal_deck_builder_path(deck, card_id: cmc_alpha.id)
+
+      expect(field('foil_quantity')['disabled']).to be_present
+      expect(field('quantity')['disabled']).to be_nil
+    end
+  end
+
+  describe 'PATCH /deck-builder/:id/update_quantity' do
+    it 'saves what the modal sends and closes it' do
+      patch update_quantity_deck_builder_path(deck, card_id: cmc_alpha.id),
+            params: { quantity: 0, foil_quantity: 0, proxy_quantity: 2, proxy_foil_quantity: 0 }, as: :turbo_stream
+
+      expect(cmc_alpha.reload.display_quantity_breakdown).to eq(proxy: 2)
+      expect(response.body).to include('target="deck_modal"')
     end
   end
 

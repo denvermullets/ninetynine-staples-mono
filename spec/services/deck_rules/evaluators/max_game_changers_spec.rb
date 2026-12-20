@@ -79,8 +79,7 @@ RSpec.describe DeckRules::Evaluators::MaxGameChangers do
       context = {}
       described_class.new(rule: rule, deck: deck, context: context).evaluate
 
-      expect(context).to have_key(:gc_oracle_ids)
-      expect(context).to have_key(:game_changer_count)
+      expect(context).to have_key(:deck_game_changers)
     end
   end
 

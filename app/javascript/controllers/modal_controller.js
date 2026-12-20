@@ -7,6 +7,8 @@ export default class extends Controller {
   connect() {
     // Auto-open the dialog when it connects
     this.element.showModal();
+    // showModal focuses the autofocus field; select it too so typing replaces the value
+    this.element.querySelector("input[autofocus]")?.select();
   }
 
   close() {

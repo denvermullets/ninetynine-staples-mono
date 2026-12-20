@@ -86,6 +86,20 @@ class MagicCard < ApplicationRecord
     [NAME_MATCH, { name: "%#{sanitize_sql_like(term.to_s)}%" }]
   end
 
+  # Sort key that puts a card whose whole name is the term ahead of cards that only contain it, so a
+  # limited search for "Mountain" is not used up by "Goblin Mountaineer". named? is the same test in Ruby.
+  def self.exact_name_first(term)
+    Arel.sql(sanitize_sql_array([<<~SQL.squish, { name: term.to_s }]))
+      CASE WHEN LOWER(magic_cards.name) = LOWER(:name) OR LOWER(magic_cards.flavor_name) = LOWER(:name)
+        THEN 0 ELSE 1 END
+    SQL
+  end
+
+  def named?(term) = [name, flavor_name].compact.any? { |own_name| own_name.casecmp?(term.to_s) }
+
+  # Snow basics included ("Basic Snow Land — Mountain").
+  def basic_land? = card_type.to_s.match?(/\ABasic\b.*\bLand\b/)
+
   def other_face
     return nil unless other_face_uuid.present?
 

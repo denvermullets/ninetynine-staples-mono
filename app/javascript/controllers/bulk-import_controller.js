@@ -235,9 +235,9 @@ export default class extends Controller {
     for (const outcome of this.outcomes) {
       let badge = "";
       if (outcome.status === "added") {
-        badge = `<span class="px-2 py-0.5 text-xs rounded bg-accent-50/20 text-accent-50">Added</span>`;
+        badge = `<span class="px-2 py-0.5 text-xs rounded border border-accent-50 text-accent-50">Added</span>`;
       } else if (outcome.status === "planned") {
-        badge = `<span class="px-2 py-0.5 text-xs rounded bg-accent-400/20 text-accent-400">Planned</span>`;
+        badge = `<span class="px-2 py-0.5 text-xs rounded border border-accent-400 text-accent-400">Planned</span>`;
       } else {
         badge = `<span class="px-2 py-0.5 text-xs rounded bg-highlight text-grey-text">Skipped</span>`;
       }

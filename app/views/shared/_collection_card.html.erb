@@ -12,6 +12,7 @@
     - color_identity: WUBRG letters (or "C") shown on the cover image, decks only
     - game_stats_row: Boolean, reserve a line for game tracker stats (decks only)
     - game_stats: Decks::GameStats::Stats for this deck, or nil when it has no games
+    - detected_bracket: Bracket shown before the card count, commander decks only
 %>
 <% frame_id = local_assigns[:frame_id] || 'collection_modal' %>
 <% show_proxy_value = local_assigns[:show_proxy_value] || false %>
@@ -21,6 +22,7 @@
 <% color_identity = local_assigns[:color_identity] %>
 <% game_stats_row = local_assigns[:game_stats_row] || false %>
 <% game_stats = local_assigns[:game_stats] %>
+<% detected_bracket = local_assigns[:detected_bracket] %>
 
 <div
   id="collection_card_<%= collection.id %>"
@@ -217,7 +219,18 @@
             <%= 'pr-7' if show_menu %>
           "
         >
-          <span><%= collection.total_cards %> cards</span>
+          <span>
+            <% if detected_bracket %>
+              <span
+                class="font-bold <%= bracket_text_class(detected_bracket.level) %>"
+                title="Detected bracket: <%= detected_bracket.name %>"
+              >
+                B<%= detected_bracket.level %>
+              </span>
+              <span class="text-grey-text/70">·</span>
+            <% end %>
+            <%= collection.total_cards %> cards
+          </span>
 
           <div class="flex items-center gap-1.5">
             <span>

@@ -2,8 +2,7 @@ module DeckRules
   module Evaluators
     class MaxGameChangers < Base
       def evaluate
-        count = game_changer_count
-        offending = count > @rule.value ? offending_card_names : []
+        count = counted_game_changers.size
 
         {
           passed: count <= @rule.value,
@@ -11,42 +10,27 @@ module DeckRules
           limit: @rule.value,
           rule_name: @rule.name,
           rule_type: @rule.rule_type,
-          offending_cards: offending
+          offending_cards: count > @rule.value ? counted_game_changers.map(&:card_name) : []
         }
       end
 
       def violation_message
-        "Deck has #{game_changer_count} game changers (limit: #{@rule.value})"
+        "Deck has #{counted_game_changers.size} game changers (limit: #{@rule.value})"
       end
 
       private
 
-      def gc_oracle_ids
-        @context[:gc_oracle_ids] ||= GameChanger.pluck(:oracle_id)
+      def counted_game_changers = deck_game_changers
+
+      def deck_game_changers
+        @context[:deck_game_changers] ||= GameChanger.for_cards(deck_oracle_ids).alphabetical.to_a
       end
 
-      def game_changer_count
-        @context[:game_changer_count] ||= compute_game_changer_count
-      end
-
-      def compute_game_changer_count
-        return 0 if gc_oracle_ids.empty?
-
-        deck_oracle_ids = deck_cards
-                          .where.not(collection_magic_cards: { board_type: 'commander' })
-                          .pluck('magic_cards.scryfall_oracle_id')
-
-        (deck_oracle_ids & gc_oracle_ids).size
-      end
-
-      def offending_card_names
-        return [] if gc_oracle_ids.empty?
-
+      def deck_oracle_ids
         deck_cards
           .where.not(collection_magic_cards: { board_type: 'commander' })
-          .where(magic_cards: { scryfall_oracle_id: gc_oracle_ids })
-          .pluck('magic_cards.name')
-          .uniq
+          .distinct
+          .pluck('magic_cards.scryfall_oracle_id')
       end
     end
   end

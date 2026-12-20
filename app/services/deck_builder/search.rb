@@ -70,18 +70,24 @@ module DeckBuilder
     end
 
     def search_all_cards
-      results = build_owned_results
+      results = build_owned_results.first(@limit)
+      results.concat(results.size < @limit ? build_latest_results(@limit - results.size) : exact_latest_result)
 
-      results.concat(build_latest_results(@limit - results.size)) if results.size < @limit
-
-      capped = results.first(@limit)
-      append_browse_entries(capped)
-      capped
+      append_browse_entries(results)
+      # Basics sit in nearly every deck, so the row that adds a new copy would be buried under owned ones.
+      results = results.partition { |r| r[:type] == :latest && r[:card].basic_land? }.flatten(1)
+      results.partition { |result| result[:card].named?(@card_query.free_text) }.flatten(1)
     end
 
-    def search_owned_only
-      build_owned_results.first(@limit)
+    # Owned rows that only contain the search text can use up the limit, which must not hide the card
+    # that was actually typed. Exact matches rank first, so asking for one row is enough to find it.
+    def exact_latest_result
+      return [] if @card_query.free_text.blank?
+
+      build_latest_results(1).select { |result| result[:card].named?(@card_query.free_text) }
     end
+
+    def search_owned_only = build_owned_results.first(@limit)
 
     def build_owned_results
       owned_cards.flat_map { |cmc| results_for_card(cmc) }
@@ -103,7 +109,7 @@ module DeckBuilder
             .where(magic_cards: { is_token: false })
             .where(HAS_COPIES)
         )
-      ).order('magic_cards.name ASC').limit(@limit)
+      ).order(MagicCard.exact_name_first(@card_query.free_text), 'magic_cards.name ASC').limit(@limit)
     end
 
     def results_for_card(cmc)
@@ -137,13 +143,14 @@ module DeckBuilder
 
     def build_latest_results(limit)
       MagicCard
-        .where(id: newest_card_ids(limit))
+        .where(id: newest_card_ids)
         .includes(:boxset)
-        .order(:name)
+        .order(MagicCard.exact_name_first(@card_query.free_text), :name)
+        .limit(limit)
         .map { |card| build_latest_result(card) }
     end
 
-    def newest_card_ids(limit)
+    def newest_card_ids
       advanced(
         name_matching(
           MagicCard
@@ -151,7 +158,7 @@ module DeckBuilder
             .select('DISTINCT ON (magic_cards.name) magic_cards.id')
             .where(is_token: false)
         )
-      ).order('magic_cards.name, boxsets.release_date DESC').limit(limit)
+      ).order('magic_cards.name, boxsets.release_date DESC')
     end
 
     def build_latest_result(card)

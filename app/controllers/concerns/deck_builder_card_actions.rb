@@ -64,10 +64,10 @@ module DeckBuilderCardActions
     render_card_action_response(result, success_message: message)
   end
 
-  def update_staged
-    result = DeckBuilder::UpdateStaged.call(deck: @deck, card_id: params[:card_id], quantities: staged_params)
-    message = result[:removed] ? "#{result[:card_name]} removed from deck" : "Updated #{result[:card_name]}"
-    result[:success] ? render_deck_update_response(message) : render_error_toast(result[:error])
+  def update_quantity
+    result = DeckBuilder::UpdateQuantity.call(deck: @deck, card_id: params[:card_id], quantities: quantity_params)
+    message = result[:removed] ? "#{result[:card_name]} removed from deck" : "Updated #{result[:card_name]} quantity"
+    render_card_action_response(result, success_message: message)
   end
 
   private
@@ -81,9 +81,9 @@ module DeckBuilderCardActions
     "Can't finalize - fix #{label} first. #{details.join('; ')}"
   end
 
-  def staged_params
-    { regular: params[:staged_quantity], foil: params[:staged_foil_quantity],
-      proxy: params[:staged_proxy_quantity], proxy_foil: params[:staged_proxy_foil_quantity] }
+  def quantity_params
+    { regular: params[:quantity], foil: params[:foil_quantity],
+      proxy: params[:proxy_quantity], proxy_foil: params[:proxy_foil_quantity] }
   end
 
   def execute_transfer(card, to_collection)

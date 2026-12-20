@@ -44,7 +44,8 @@
 
       <p class="text-xs text-grey-text/70">
         <% if card[:edhrec_rank] %>
-          EDHREC #<%= number_with_delimiter(card[:edhrec_rank]) %>
+          EDHREC #
+          <%= number_with_delimiter(card[:edhrec_rank]) %>
         <% else %>
           Unranked
         <% end %>
@@ -58,7 +59,12 @@
       <div class="flex flex-wrap gap-1 mt-1">
         <%# Only present once the deck has cards to measure against - see PreconCoOccurrence. %>
         <% if card[:cooccurrence].to_f.positive? %>
-          <span class="px-1.5 py-0.5 text-[10px] rounded bg-accent-50/20 text-accent-50">
+          <span
+            class="
+              px-1.5 py-0.5 text-[10px] rounded text-accent-50 border
+              border-accent-50
+            "
+          >
             Pairs with your deck
           </span>
         <% end %>
@@ -67,8 +73,8 @@
         <% if card[:combo_count].to_i.positive? %>
           <span
             class="
-              px-1.5 py-0.5 text-[10px] rounded bg-accent-50/20
-              text-accent-50
+              px-1.5 py-0.5 text-[10px] rounded text-accent-50 border
+              border-accent-50
             "
             title="<%= card[:combo_results].to_a.join(" / ") %>"
           >

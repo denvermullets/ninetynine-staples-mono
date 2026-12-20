@@ -28,13 +28,7 @@ module DeckRules
       end
 
       def infinite_combos
-        @context[:infinite_combos] ||=
-          @deck.deck_combos
-               .included_combos
-               .joins(:combo)
-               .where("combos.results ILIKE '%Infinite%'")
-               .includes(combo: :combo_cards)
-               .to_a
+        @context[:infinite_combos] ||= @deck.deck_combos.included_infinite.to_a
       end
     end
   end

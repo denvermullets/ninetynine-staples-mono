@@ -1,4 +1,6 @@
 class CollectionMagicCard < ApplicationRecord
+  include ResetsDeckBracket
+
   BOARD_TYPES = %w[mainboard sideboard commander].freeze
 
   belongs_to :collection

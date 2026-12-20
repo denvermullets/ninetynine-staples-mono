@@ -3,166 +3,98 @@ require 'rails_helper'
 RSpec.describe DeckBuilder::UpdateQuantity, type: :service do
   let(:user) { create(:user) }
   let(:deck) { create(:collection, user: user, collection_type: 'deck') }
-  let(:source_collection) { create(:collection, user: user) }
-  let(:magic_card) { create(:magic_card, normal_price: 5.0, foil_price: 10.0) }
+  let(:binder) { create(:collection, user: user) }
+  let(:magic_card) { create(:magic_card) }
 
-  context 'when updating a staged card from a collection' do
-    let!(:source_card) do
-      create(:collection_magic_card,
-             collection: source_collection,
-             magic_card: magic_card,
-             quantity: 4,
-             foil_quantity: 2,
-             staged: false,
-             needed: false)
+  def deck_row(**attrs)
+    create(:collection_magic_card, collection: deck, magic_card: magic_card,
+                                   quantity: 0, foil_quantity: 0, **attrs)
+  end
+
+  def update(card, **quantities)
+    described_class.call(deck: deck, card_id: card.id, quantities: quantities)
+  end
+
+  def held(card) = card.reload.display_quantity_breakdown
+
+  context 'with a card staged from a collection' do
+    let!(:source) do
+      create(:collection_magic_card, collection: binder, magic_card: magic_card,
+                                     quantity: 4, foil_quantity: 2, proxy_quantity: 1)
+    end
+    let!(:card) { deck_row(staged: true, source_collection_id: binder.id, staged_quantity: 1) }
+
+    it 'sets each finish' do
+      expect(update(card, regular: 4, foil: 1, proxy: 1)).to include(success: true)
+      expect(held(card)).to eq(regular: 4, foil: 1, proxy: 1)
     end
 
-    let!(:staged_card) do
-      create(:collection_magic_card,
-             collection: deck,
-             magic_card: magic_card,
-             source_collection_id: source_collection.id,
-             staged: true,
-             staged_quantity: 1,
-             staged_foil_quantity: 0,
-             staged_proxy_quantity: 0,
-             staged_proxy_foil_quantity: 0,
-             quantity: 0,
-             foil_quantity: 0)
+    it 'refuses more than the source has, without covering one finish with another' do
+      expect(update(card, regular: 5)).to eq(success: false, error: 'Only 4 regular available')
+      expect(update(card, foil: 3)).to eq(success: false, error: 'Only 2 foil available')
+      expect(held(card)).to eq(regular: 1)
     end
 
-    subject do
-      described_class.call(
-        deck: deck,
-        collection_magic_card_id: staged_card.id,
-        quantity: 3,
-        foil_quantity: 1
-      )
-    end
+    it 'refuses when the source is gone, but still lets the row be removed' do
+      source.destroy!
 
-    it 'returns success' do
-      expect(subject[:success]).to be true
-    end
-
-    it 'updates staged quantities' do
-      subject
-      staged_card.reload
-      expect(staged_card.staged_quantity).to eq(3)
-      expect(staged_card.staged_foil_quantity).to eq(1)
-    end
-
-    context 'when exceeding available quantity' do
-      subject do
-        described_class.call(
-          deck: deck,
-          collection_magic_card_id: staged_card.id,
-          quantity: 10,
-          foil_quantity: 0
-        )
-      end
-
-      it 'returns an error' do
-        expect(subject[:success]).to be false
-        expect(subject[:error]).to include('available')
-      end
-    end
-
-    context 'when the source only makes up the count with proxies' do
-      before { source_card.update!(quantity: 1, foil_quantity: 0, proxy_quantity: 3) }
-
-      subject do
-        described_class.call(deck: deck, collection_magic_card_id: staged_card.id, quantity: 3, foil_quantity: 0)
-      end
-
-      it 'refuses, since Finalize would not cover a regular copy with a proxy' do
-        expect(subject).to eq(success: false, error: 'Only 1 copies available')
-        expect(staged_card.reload.staged_quantity).to eq(1)
-      end
+      expect(update(card, regular: 2)).to eq(success: false, error: 'Source collection card not found')
+      expect(update(card, regular: 0)).to include(success: true, removed: true)
     end
   end
 
-  context 'when updating a finalized card' do
-    let!(:owned_card) do
-      create(:collection_magic_card,
-             collection: deck,
-             magic_card: magic_card,
-             staged: false,
-             needed: false,
-             quantity: 2,
-             foil_quantity: 1)
+  context 'with a planned card' do
+    let!(:card) { deck_row(staged: true, staged_quantity: 0, staged_proxy_quantity: 1) }
+
+    it 'takes a proxy from 1 to 2 without adding a regular copy' do
+      update(card, regular: 0, foil: 0, proxy: 2, proxy_foil: 0)
+      expect(held(card)).to eq(proxy: 2)
     end
 
-    def update_to(quantity, foil_quantity)
-      described_class.call(
-        deck: deck,
-        collection_magic_card_id: owned_card.id,
-        quantity: quantity,
-        foil_quantity: foil_quantity
-      )
+    it 'has no source to run out of' do
+      update(card, regular: 30)
+      expect(held(card)).to eq(regular: 30)
     end
 
-    it 'refuses, since the copies have to come from or go to a real location' do
-      result = update_to(4, 2)
-
-      expect(result[:success]).to be false
-      expect(result[:error]).to include('collection view')
-    end
-
-    it 'leaves the quantities alone' do
-      update_to(4, 2)
-      owned_card.reload
-      expect(owned_card.quantity).to eq(2)
-      expect(owned_card.foil_quantity).to eq(1)
-    end
-
-    it 'does not delete the card when set to zero' do
-      expect { update_to(0, 0) }.not_to(change { CollectionMagicCard.count })
+    it 'refuses negative quantities' do
+      expect(update(card, regular: -1)).to eq(success: false, error: 'Quantities cannot be negative')
     end
   end
 
-  context 'when updating a needed card' do
-    let!(:needed_card) do
-      create(:collection_magic_card,
-             collection: deck,
-             magic_card: magic_card,
-             staged: false,
-             needed: true,
-             quantity: 1,
-             foil_quantity: 0)
+  context 'with a needed card' do
+    let!(:card) { deck_row(needed: true, quantity: 1) }
+
+    it 'sets each finish' do
+      update(card, regular: 2, proxy_foil: 1)
+      expect(held(card)).to eq(regular: 2, proxy_foil: 1)
     end
 
-    def update_to(quantity, foil_quantity)
-      described_class.call(
-        deck: deck,
-        collection_magic_card_id: needed_card.id,
-        quantity: quantity,
-        foil_quantity: foil_quantity
-      )
-    end
+    it 'removes only that row when everything is zero' do
+      owned = deck_row(quantity: 2, card_uuid: card.card_uuid)
 
-    it 'updates the card quantities directly' do
-      update_to(3, 0)
-      expect(needed_card.reload.quantity).to eq(3)
-    end
-
-    it 'deletes the card when both quantities are zero' do
-      result = update_to(0, 0)
-
-      expect(result[:success]).to be true
-      expect(CollectionMagicCard.exists?(needed_card.id)).to be false
+      expect(update(card, regular: 0)).to include(success: true, removed: true)
+      expect(CollectionMagicCard.exists?(card.id)).to be false
+      expect(owned.reload.quantity).to eq(2)
     end
   end
 
-  context 'when card does not exist' do
-    it 'returns an error' do
-      result = described_class.call(
-        deck: deck,
-        collection_magic_card_id: -1,
-        quantity: 1,
-        foil_quantity: 0
-      )
-      expect(result[:success]).to be false
-      expect(result[:error]).to eq('Card not found')
+  context 'with a finalized card' do
+    let!(:card) { deck_row(quantity: 2) }
+
+    it 'sets each finish and brings the deck totals along' do
+      expect(update(card, regular: 4, foil: 1)).to include(success: true)
+      expect(held(card)).to eq(regular: 4, foil: 1)
+      expect(deck.reload).to have_attributes(total_quantity: 4, total_foil_quantity: 1)
     end
+
+    it 'removes the row when everything is zero' do
+      expect(update(card, regular: 0)).to include(success: true, removed: true)
+      expect(CollectionMagicCard.exists?(card.id)).to be false
+    end
+  end
+
+  it 'returns an error when the card is not in the deck' do
+    result = described_class.call(deck: deck, card_id: -1, quantities: { regular: 1 })
+    expect(result).to eq(success: false, error: 'Card not found')
   end
 end

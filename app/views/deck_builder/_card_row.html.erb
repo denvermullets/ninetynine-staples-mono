@@ -27,8 +27,8 @@
         <% if card.display_foil? %>
           <span
             class="
-              px-1.5 py-0.5 text-xs font-bold rounded bg-accent-50/20
-              text-accent-50 border border-accent-50/30
+              px-1.5 py-0.5 text-xs font-bold rounded text-accent-50 border
+              border-accent-50
             "
           >
             F
@@ -38,8 +38,8 @@
         <% if card.display_proxy? %>
           <span
             class="
-              px-1.5 py-0.5 text-xs font-bold rounded bg-accent-400/20
-              text-accent-400 border border-accent-400/30
+              px-1.5 py-0.5 text-xs font-bold rounded text-accent-400 border
+              border-accent-400
             "
           >
             P
@@ -49,12 +49,12 @@
         <% if card.magic_card.game_changer.present? %>
           <span
             class="
-              px-1.5 py-0.5 text-xs font-bold rounded bg-yellow-500/20
-              text-yellow-400 border border-yellow-500/30
+              px-1.5 py-0.5 text-xs font-bold rounded text-yellow-400 border
+              border-yellow-400
             "
-            title="Game Changer"
+            title="<%= game_changer_title(card.magic_card.game_changer) %>"
           >
-            &#9733;
+            <%= render 'shared/game_changer_icon', category: card.magic_card.game_changer.category %>
           </span>
         <% end %>
 

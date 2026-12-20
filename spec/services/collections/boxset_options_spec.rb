@@ -19,6 +19,15 @@ RSpec.describe Collections::BoxsetOptions, type: :service do
     end
   end
 
+  context 'when a boxset has no keyrune_code' do
+    let(:boxset) { create(:boxset, keyrune_code: nil) }
+
+    it 'falls back to the default icon' do
+      result = described_class.call(collections: user.collections, collection_id: collection.id)
+      expect(result.first[:keyrune_code]).to eq('default')
+    end
+  end
+
   context 'across all collections' do
     it 'returns boxsets from all user collections' do
       result = described_class.call(collections: user.collections)
