@@ -1,46 +1,63 @@
 module DeckRules
   module Evaluators
+    # Counts the deck as it is being built, so staged copies count, and so does the commander: a second copy
+    # of it in the 99 is still a duplicate. Basic lands and cards whose own text lifts the limit are exempt.
     class MaxCopiesPerCard < Base
-      def evaluate
-        copies_by_card = card_copy_counts
-        max_copies = copies_by_card.values.max || 0
-        offending = copies_by_card.select { |_, count| count > @rule.value }.map { |name, count| "#{name} (#{count})" }
+      ANY_NUMBER = /deck can have any number of cards named/i
+      UP_TO = /deck can have up to (\w+) cards named/i
+      NUMBER_WORDS = %w[zero one two three four five six seven eight nine ten eleven twelve].freeze
 
+      def evaluate
         {
-          passed: max_copies <= @rule.value,
-          actual: max_copies,
+          passed: offenders.empty?,
+          actual: card_copy_counts.values.max || 0,
           limit: @rule.value,
           rule_name: @rule.name,
           rule_type: @rule.rule_type,
-          offending_cards: offending
+          offending_cards: offenders.map { |name, count| offender_label(name, count) }
         }
       end
 
       def violation_message
-        copies_by_card = card_copy_counts
-        offenders = copies_by_card.select { |_, count| count > @rule.value }
-        offenders.map { |name, count| "#{name} has #{count} copies (limit: #{@rule.value})" }.join(', ')
+        "Only #{@rule.value} #{'copy'.pluralize(@rule.value)} of a card allowed"
       end
 
       private
 
+      def offenders
+        card_copy_counts.select { |name, count| count > limit_for(name) }
+      end
+
+      def offender_label(name, count)
+        limit = limit_for(name)
+        limit == @rule.value ? "#{name} (#{count})" : "#{name} (#{count}, limit #{limit})"
+      end
+
+      def limit_for(name) = [@rule.value, card_copy_limits[name]].compact.max
+
+      # { card name => the higher limit its own text gives it }
+      def card_copy_limits = @context[:card_copy_limits] || {}
+
       def card_copy_counts
         @context[:card_copy_counts] ||= begin
-          counts_by_oracle = deck_cards
-                             .where.not(collection_magic_cards: { board_type: 'commander' })
-                             .where.not(magic_cards: { name: BASIC_LAND_NAMES })
-                             .group('magic_cards.scryfall_oracle_id')
-                             .sum('collection_magic_cards.quantity + collection_magic_cards.foil_quantity + ' \
-                                  'collection_magic_cards.proxy_quantity + collection_magic_cards.proxy_foil_quantity')
-
-          # Map oracle_ids to card names for offending_cards output
-          oracle_ids = counts_by_oracle.keys
-          names_map = MagicCard.where(scryfall_oracle_id: oracle_ids, card_side: [nil, 'a'])
-                               .pluck(:scryfall_oracle_id, :name)
-                               .to_h
-
-          counts_by_oracle.transform_keys { |oracle_id| names_map[oracle_id] || oracle_id }
+          copies = limited_copies.group_by { |row| row.magic_card.scryfall_oracle_id }.values
+          @context[:card_copy_limits] = copies.to_h { |rows| [card_name(rows), printed_limit(rows)] }.compact
+          copies.to_h { |rows| [card_name(rows), rows.sum(&:decklist_quantity)] }
         end
+      end
+
+      def limited_copies
+        @deck.collection_magic_cards.includes(:magic_card).reject do |row|
+          card = row.magic_card
+          card.basic_land? || BASIC_LAND_NAMES.include?(card.name) || card.text.to_s.match?(ANY_NUMBER)
+        end
+      end
+
+      def card_name(rows) = rows.first.magic_card.name
+
+      def printed_limit(rows)
+        word = rows.first.magic_card.text.to_s[UP_TO, 1]
+        NUMBER_WORDS.index(word.downcase) if word
       end
     end
   end
