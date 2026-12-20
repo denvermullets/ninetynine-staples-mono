@@ -8,7 +8,8 @@ module Collections
     def call
       boxset_ids = load_collection_boxset_ids
       Boxset.where(id: boxset_ids).map do |boxset|
-        { id: boxset.id, name: boxset.name, code: boxset.code, keyrune_code: boxset.keyrune_code.downcase }
+        keyrune = boxset.keyrune_code&.downcase || 'default'
+        { id: boxset.id, name: boxset.name, code: boxset.code, keyrune_code: keyrune }
       end
     end
 
