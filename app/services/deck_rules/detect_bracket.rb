@@ -1,4 +1,6 @@
 module DeckRules
+  # The lowest bracket whose rules the deck passes. When the brackets right above it have the same limits, the
+  # rules can't tell them apart, so the highest of them is assumed.
   class DetectBracket < Service
     # brackets and context let a caller with many decks pass in what it loaded for all of them at once
     def initialize(deck:, brackets: nil, context: {})
@@ -12,7 +14,8 @@ module DeckRules
       brackets = @brackets || Bracket.enabled.ordered.includes(:deck_rules)
       return { detected_bracket: nil, details: [] } if brackets.empty?
 
-      detected = brackets.detect { |bracket| bracket_passes?(bracket) }
+      lowest = brackets.detect { |bracket| bracket_passes?(bracket) }
+      detected = highest_with_same_limits(brackets, lowest) if lowest
 
       {
         detected_bracket: detected,
@@ -33,8 +36,18 @@ module DeckRules
       counts.slice(*GameChanger::CATEGORIES.keys, nil)
     end
 
+    def highest_with_same_limits(brackets, lowest)
+      brackets.drop_while { |bracket| bracket != lowest }
+              .take_while { |bracket| limits(bracket) == limits(lowest) }
+              .last
+    end
+
+    def limits(bracket) = enabled_rules(bracket).map { |rule| [rule.rule_type, rule.value] }.uniq.sort
+
+    def enabled_rules(bracket) = bracket.deck_rules.select(&:enabled)
+
     def bracket_passes?(bracket)
-      rules = bracket.deck_rules.select(&:enabled)
+      rules = enabled_rules(bracket)
       return true if rules.empty?
 
       rules.all? do |rule|
