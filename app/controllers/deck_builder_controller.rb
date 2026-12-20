@@ -86,9 +86,10 @@ class DeckBuilderController < ApplicationController
     end
 
     @deck_combos = DeckBuilder::LoadCombosPage.call(deck: @deck, oracle_id: params[:card])
+    @combo_brackets = DeckRules::ComboBrackets.call(deck: @deck, deck_combos: @deck_combos)
     @filtered_card = find_filtered_card(params[:card])
-    @included_count = @deck_combos.count { |dc| dc.combo_type == 'included' }
-    @missing_count = @deck_combos.count { |dc| dc.combo_type == 'almost_included' }
+    @included_count, @missing_count = @deck_combos.map(&:combo_type).tally.values_at('included', 'almost_included')
+                                                  .map(&:to_i)
     @commander_names = @deck.commanders.map { |c| c.magic_card.name }.join(' & ')
   end
 

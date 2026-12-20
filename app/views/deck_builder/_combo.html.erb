@@ -1,0 +1,154 @@
+<%# locals: deck_combo, open, raises_to (the higher Bracket finishing it would move the deck to, or nil) %>
+<% combo = deck_combo.combo
+  complete = deck_combo.combo_type == 'included'
+  missing_names = deck_combo.deck_combo_missing_cards.map(&:card_name)
+  results = combo_lines(combo.results, separator: /,\s+(?=[A-Z])|\n/)
+  prerequisites = combo_lines(combo.prerequisites)
+  steps = combo_lines(combo.steps) %>
+
+<div
+  data-deck-combos-target="combo"
+  data-combo-type="<%= deck_combo.combo_type %>"
+  class="border rounded-lg border-highlight bg-foreground"
+>
+  <button
+    type="button"
+    data-action="click->deck-combos#toggle"
+    aria-expanded="<%= open %>"
+    class="group flex items-start w-full gap-4 p-4 text-left cursor-pointer"
+  >
+    <span
+      class="
+        flex flex-col flex-1 min-w-0 gap-1 md:flex-row md:justify-between
+        md:gap-8
+      "
+    >
+      <span class="min-w-0">
+        <span class="block text-base font-semibold text-nine-white">
+          <%= combo.combo_cards.map(&:card_name).join(' + ') %>
+        </span>
+
+        <% if results.any? %>
+          <span class="block mt-1 text-sm text-grey-text">
+            <%= results.join(' · ') %>
+          </span>
+        <% end %>
+      </span>
+
+      <span
+        class="
+          text-sm md:max-w-xs md:text-right md:shrink-0 md:leading-6
+          <%= complete ? 'text-accent-50' : 'text-amber-500' %>
+        "
+      >
+        <%= complete ? 'Complete' : "Missing #{missing_names.join(' and ')}" %>
+
+        <% if raises_to %>
+          <span class="block <%= bracket_text_class(raises_to.level) %>">
+            Would raise this deck to Bracket <%= raises_to.level %>
+          </span>
+        <% end %>
+      </span>
+    </span>
+
+    <svg
+      class="
+        w-5 h-5 mt-0.5 transition-transform duration-200 text-grey-text
+        shrink-0 group-hover:text-nine-white group-aria-expanded:rotate-180
+      "
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M19 9l-7 7-7-7"
+      />
+    </svg>
+  </button>
+
+  <div data-combo-body class="<%= 'hidden' unless open %>">
+    <div class="flex flex-col gap-6 p-4 border-t border-highlight lg:flex-row lg:gap-8">
+      <div class="flex flex-wrap content-start gap-4 lg:max-w-1/2 lg:shrink-0">
+        <% combo.combo_cards.each do |combo_card| %>
+          <% image = MagicCard.where(scryfall_oracle_id: combo_card.oracle_id, card_side: [nil, 'a'])
+                              .where.not(image_medium: [nil, '']).first %>
+
+          <div class="flex flex-col items-center gap-2">
+            <% if image %>
+              <%= image_tag image.image_large.presence || image.image_medium,
+                alt: combo_card.card_name,
+                loading: 'lazy',
+                data: { action: 'click->deck-combos#toggleCard' },
+                class: 'w-24 md:w-56 h-auto rounded-lg transition-all duration-200 cursor-pointer' %>
+            <% else %>
+              <div
+                class="
+                  flex items-center justify-center w-24 px-2 text-xs text-center
+                  border rounded-lg md:w-56 aspect-[5/7] bg-background
+                  border-highlight text-grey-text
+                "
+              >
+                No image
+              </div>
+            <% end %>
+
+            <div class="text-sm leading-tight text-center max-w-24 md:max-w-56">
+              <p class="text-nine-white"><%= combo_card.card_name %></p>
+
+              <% if missing_names.include?(combo_card.card_name) %>
+                <p class="mt-1 text-amber-500">Not in this deck</p>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="flex-1 min-w-0 max-w-3xl space-y-6">
+        <% if prerequisites.any? %>
+          <div>
+            <h2 class="mb-2 text-sm font-semibold text-nine-white">
+              Before you start
+            </h2>
+
+            <ul
+              class="
+                pl-5 space-y-1 text-sm leading-relaxed list-disc
+                text-grey-text
+              "
+            >
+              <% prerequisites.each do |prerequisite| %>
+                <li><%= combo_text(prerequisite) %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <% if steps.any? %>
+          <div>
+            <h2 class="mb-2 text-sm font-semibold text-nine-white">Steps</h2>
+
+            <ol
+              class="
+                pl-5 space-y-2 text-base leading-relaxed list-decimal
+                text-nine-white marker:text-grey-text
+              "
+            >
+              <% steps.each do |step| %>
+                <li class="pl-1"><%= combo_text(step) %></li>
+              <% end %>
+            </ol>
+          </div>
+        <% end %>
+
+        <% if combo.permalink.present? %>
+          <%= link_to 'View on Commander Spellbook', combo.permalink,
+            target: '_blank', rel: 'noopener noreferrer',
+            class: 'inline-block text-sm text-accent-50 hover:underline' %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
