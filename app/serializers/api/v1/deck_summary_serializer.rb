@@ -1,7 +1,7 @@
 # A deck as the client's deck picker shows it: no card list, just enough to pick one. The deck show
 # endpoint nests the same object under `deck`.
 #
-# Serialize a page of decks with .many - card counts, commanders and covers load in a fixed number of
+# Serialize a page of decks with .many - card counts, commanders, brackets and covers load in a fixed number of
 # queries however many decks there are. new(deck) is for one deck.
 class Api::V1::DeckSummarySerializer
   COLOR_ORDER = Api::V1::CardSerializer::COLOR_ORDER
@@ -14,10 +14,12 @@ class Api::V1::DeckSummarySerializer
     ids = decks.map(&:id)
     counts = CollectionMagicCard.decklist_counts(ids)
     commanders = load_commanders(ids)
+    brackets = Decks::DetectedBrackets.call(collections: decks)
     ActiveRecord::Associations::Preloader.new(records: decks, associations: :cover_card).call
 
     decks.map do |deck|
-      new(deck, card_count: counts.fetch(deck.id, 0), commanders: commanders.fetch(deck.id, [])).summary_json
+      new(deck, card_count: counts.fetch(deck.id, 0), commanders: commanders.fetch(deck.id, []),
+                detected_bracket: brackets[deck.id]).summary_json
     end
   end
 
@@ -48,10 +50,11 @@ class Api::V1::DeckSummarySerializer
     url.presence unless url.to_s.include?(PLACEHOLDER_IMAGE)
   end
 
-  def initialize(deck, card_count: nil, commanders: nil)
+  def initialize(deck, card_count: nil, commanders: nil, detected_bracket: nil)
     @deck = deck
     @card_count = card_count
     @commanders = commanders
+    @detected_bracket = detected_bracket
   end
 
   def as_json(*)
@@ -68,6 +71,7 @@ class Api::V1::DeckSummarySerializer
       is_public: @deck.publicly_listed?,
       visibility: @deck.visibility,
       bracket_level: @deck.bracket_level,
+      detected_bracket_level: @detected_bracket&.level,
       card_count: @card_count,
       commanders: @commanders.map { |card| self.class.commander_json(card) },
       color_identity: self.class.color_identity(@commanders),

@@ -289,6 +289,7 @@ Rails.application.routes.draw do
         get :combos, to: 'deck_combos#show'
       end
       post 'combos', to: 'combos#create'
+      post 'bracket', to: 'brackets#create'
       resources :precon_decks, only: %i[index show]
       post 'cards/batch', to: 'cards#batch'
       get 'cards/search', to: 'cards#search'

@@ -9,7 +9,9 @@ class Api::V1::DecksController < Api::V1::BaseController
   # 404, same as a deck that doesn't exist. Answers 304 to a client whose copy is still current
   def show
     deck = visible_decks.find(params[:id])
-    return unless stale?(**deck_cache_validators(deck, deck.collection_magic_cards))
+    # detecting a bracket never touches the deck's updated_at, and an admin's rule change can move it
+    bracket = Decks::DetectedBrackets.call(collections: [deck])[deck.id]
+    return unless stale?(**deck_cache_validators(deck, deck.collection_magic_cards, extra: bracket&.level))
 
     render json: Api::V1::DeckSerializer.new(deck, rulings: params[:include] == 'rulings')
   end

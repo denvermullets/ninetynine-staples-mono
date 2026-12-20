@@ -90,6 +90,20 @@ RSpec.describe 'API v1 decks', type: :request do
                                              }])
     end
 
+    it 'sends the detected bracket beside the declared one, for commander decks only' do
+      create(:bracket, level: 1).tap { |bracket| create(:deck_rule, bracket: bracket, value: 0) }
+      create(:bracket, level: 4)
+      deck = create(:collection, user: api_user, collection_type: 'commander_deck', bracket_level: 2)
+      add_card(deck, create(:magic_card, scryfall_oracle_id: create(:game_changer).oracle_id))
+      other = create(:collection, user: api_user, collection_type: 'deck')
+
+      get '/api/v1/decks', headers: api_headers
+
+      by_id = data.index_by { |summary| summary['id'] }
+      expect(by_id[deck.id]).to include('bracket_level' => 2, 'detected_bracket_level' => 4)
+      expect(by_id[other.id]).to include('detected_bracket_level' => nil)
+    end
+
     it 'unions the identity of partner commanders' do
       deck = create(:collection, user: api_user, collection_type: 'commander_deck')
       add_card(deck, commander_card('Thrasios', identity: %w[G U]), board_type: 'commander')
@@ -288,6 +302,21 @@ RSpec.describe 'API v1 decks', type: :request do
       row.update!(quantity: 2)
       get "/api/v1/decks/#{deck.id}", headers: api_headers.merge('If-None-Match' => etag)
       expect(response).to have_http_status(:ok)
+    end
+
+    it 'changes the ETag when the detected bracket moves' do
+      create(:bracket, level: 1).tap { |bracket| create(:deck_rule, bracket: bracket, value: 0) }
+      create(:bracket, level: 4)
+      card = create(:magic_card, scryfall_oracle_id: SecureRandom.uuid)
+      add_card(deck, card)
+      get "/api/v1/decks/#{deck.id}", headers: api_headers
+      etag = response.headers['ETag']
+
+      create(:game_changer, oracle_id: card.scryfall_oracle_id)
+      get "/api/v1/decks/#{deck.id}", headers: api_headers.merge('If-None-Match' => etag)
+
+      expect(response).to have_http_status(:ok)
+      expect(json_body['deck']['detected_bracket_level']).to eq(4)
     end
 
     it 'changes the ETag when a row is removed' do

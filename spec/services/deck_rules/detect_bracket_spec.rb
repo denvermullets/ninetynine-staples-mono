@@ -35,12 +35,26 @@ RSpec.describe DeckRules::DetectBracket do
       end
 
       context 'when deck has no game changers' do
-        it 'detects bracket 1' do
+        it 'detects bracket 2, the higher of the two with the same limits' do
           result = described_class.call(deck: deck)
 
-          expect(result[:detected_bracket]).to eq(bracket_one)
+          expect(result[:detected_bracket]).to eq(bracket_two)
           expect(result[:game_changer_count]).to eq(0)
         end
+      end
+
+      it 'stays at bracket 1 when bracket 2 allows more' do
+        rule_b_two.update!(value: 1)
+
+        expect(described_class.call(deck: deck)[:detected_bracket]).to eq(bracket_one)
+      end
+
+      it 'ignores disabled rules and brackets when comparing limits' do
+        create(:deck_rule, bracket: bracket_two, rule_type: 'max_deck_size', value: 100, enabled: false)
+        expect(described_class.call(deck: deck)[:detected_bracket]).to eq(bracket_two)
+
+        bracket_two.update!(enabled: false)
+        expect(described_class.call(deck: deck)[:detected_bracket]).to eq(bracket_one)
       end
 
       context 'when deck has 1 game changer' do
@@ -91,7 +105,7 @@ RSpec.describe DeckRules::DetectBracket do
           result = described_class.call(deck: deck)
 
           expect(result[:game_changer_count]).to eq(0)
-          expect(result[:detected_bracket]).to eq(bracket_one)
+          expect(result[:detected_bracket]).to eq(bracket_two)
         end
       end
     end

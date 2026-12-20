@@ -17,7 +17,8 @@ RSpec.describe 'API v1 schemas', type: :request do
      'POST /api/v1/rooms/:id/start', 'POST /api/v1/rooms/:id/close',
      'POST /api/v1/rooms/:id/game_record', 'GET /api/v1/game_records',
      'GET /api/v1/game_records/:room_id', 'DELETE /api/v1/rooms/:id/members/:user_id',
-     'GET /api/v1/decks/:deck_id/combos', 'POST /api/v1/combos']
+     'GET /api/v1/decks/:deck_id/combos', 'POST /api/v1/combos',
+     'POST /api/v1/bracket']
   end
 
   def color(name)
@@ -201,6 +202,15 @@ RSpec.describe 'API v1 schemas', type: :request do
 
       expect(json_body['combos']).to be_present
       expect(json_body).to match_api_schema(:combo_list)
+    end
+
+    it 'POST /bracket matches bracket_estimate.json' do
+      create(:bracket, level: 1)
+      allow(CommanderSpellbook::FindCombos).to receive(:call).and_return(included: [], almost_included: [])
+      post_json '/api/v1/bracket', { cards: [{ name: bear.name, oracle_id: bear.scryfall_oracle_id, quantity: 1 }] }
+
+      expect(json_body['detected_bracket_level']).to eq(1)
+      expect(json_body).to match_api_schema(:bracket_estimate)
     end
 
     it 'GET /tokens is a page of card.json' do

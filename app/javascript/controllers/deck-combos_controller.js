@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus";
 
 export default class extends Controller {
-  static targets = ["combo", "filterBtn", "cardImage"];
+  static targets = ["combo", "filterBtn", "empty"];
   static values = { filter: { type: String, default: "all" } };
 
   filter(event) {
@@ -11,18 +11,15 @@ export default class extends Controller {
     this.updateFilterButtons();
   }
 
+  // the chevron turns off the button's aria-expanded
   toggle(event) {
-    const comboEl = event.currentTarget.closest("[data-combo-type]");
-    const body = comboEl.querySelector("[data-combo-body]");
-    const chevron = event.currentTarget.querySelector("[data-chevron]");
+    const button = event.currentTarget;
+    const body = button
+      .closest("[data-combo-type]")
+      .querySelector("[data-combo-body]");
 
-    if (body.classList.contains("hidden")) {
-      body.classList.remove("hidden");
-      chevron?.classList.add("rotate-180");
-    } else {
-      body.classList.add("hidden");
-      chevron?.classList.remove("rotate-180");
-    }
+    const closed = body.classList.toggle("hidden");
+    button.setAttribute("aria-expanded", String(!closed));
   }
 
   toggleCard(event) {
@@ -52,33 +49,26 @@ export default class extends Controller {
   }
 
   applyFilter() {
+    const type = { complete: "included", missing: "almost_included" }[
+      this.filterValue
+    ];
+    let visible = 0;
+
     this.comboTargets.forEach((el) => {
-      const type = el.dataset.comboType;
-      if (this.filterValue === "all") {
-        el.classList.remove("hidden");
-      } else if (this.filterValue === "complete" && type === "included") {
-        el.classList.remove("hidden");
-      } else if (
-        this.filterValue === "missing" &&
-        type === "almost_included"
-      ) {
-        el.classList.remove("hidden");
-      } else {
-        el.classList.add("hidden");
-      }
+      const show = !type || el.dataset.comboType === type;
+      el.classList.toggle("hidden", !show);
+      if (show) visible += 1;
     });
+
+    this.emptyTarget.classList.toggle("hidden", visible > 0);
   }
 
   updateFilterButtons() {
     this.filterBtnTargets.forEach((btn) => {
-      const isActive = btn.dataset.filter === this.filterValue;
-      if (isActive) {
-        btn.classList.add("bg-accent-50/20", "text-accent-50", "border-accent-50/50");
-        btn.classList.remove("text-grey-text", "border-highlight");
-      } else {
-        btn.classList.remove("bg-accent-50/20", "text-accent-50", "border-accent-50/50");
-        btn.classList.add("text-grey-text", "border-highlight");
-      }
+      btn.setAttribute(
+        "aria-pressed",
+        String(btn.dataset.filter === this.filterValue),
+      );
     });
   }
 }
