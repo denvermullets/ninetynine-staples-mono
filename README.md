@@ -1,151 +1,89 @@
 # Ninetynine Staples
 
-A Magic: The Gathering collection and deck management platform built with Rails 8 and Stimulus.js.
+Ninetynine Staples is a web app for Magic: The Gathering players to track the cards they own, build Commander decks from them, trade with other players, and follow what their collection is worth.
 
-## Overview
+The name comes from Commander, the format it focuses on: a 100-card deck is one commander plus 99 other cards, and "staples" are the cards that show up in deck after deck.
 
-Ninetynine Staples helps MTG players track their card collections, build decks, and monitor Commander game statistics. The name references the 99-card Commander format and the concept of "staples" (commonly played cards).
+## The problem
+
+A long-time player can own thousands of cards spread across binders, boxes and decks. Most tools handle one part of that: a price tracker, a deck builder or a trade list. Ninetynine Staples keeps them on one inventory, so it can answer questions that cross those lines:
+
+- Which decks could I build from cards I already own?
+- Which binder is this card in, or is it already in another deck?
+- What changed in value this week, and what is worth selling?
+- Who has the cards I want, and what could I offer for them?
 
 ## Features
 
-### Collection Management
-- Create and manage multiple card collections
-- Track card quantities (regular, foil, proxies)
-- Record purchase prices and monitor collection value over time
-- Bulk import cards via card scanner
-- Public/private collection visibility
+### Collection
+- Multiple collections per user, each public, unlisted (link only) or private
+- Separate counts for regular, foil and proxy (stand-in) copies
+- Add cards by browsing sets, bulk editing, CSV import, or scanning with a phone camera
+- CSV export that can be imported back in
+- Advanced search by color, type, rules text, price, ownership and more
 
-### Deck Building
-- Build decks from your collections or add new cards
-- Mainboard and sideboard support
-- Deck staging system for cards in progress
-- Swap card printings and sources between collections
+### Value and analytics
+- Daily price updates, with price history per card and value history per collection
+- Dashboards for set completion, colors, rarity, card roles and top cards
+- Price movers: what went up or down, by day or week
+- Sell list: owned cards that Card Kingdom is buying, with cash and store credit payouts
+- In-app price alerts for a single card or a whole collection
 
-### Commander Game Tracker
-- Log games with detailed statistics (wins, turn count, win conditions)
-- Track performance by deck, opponent, and bracket level
-- Fun and performance ratings
-- Dashboard with comprehensive stats and visualizations
+### Deck building
+- Build from owned cards, with a view of which collection each copy comes from
+- Plan a deck with cards you don't own yet, then finalize it when ready
+- Card suggestions, and replacements that fill the same role in the deck
+- Combo detection through Commander Spellbook
+- Automatic bracket (power level) detection, with rules admins can edit
+- Side-by-side deck comparison, including pasted decklists
+- Official preconstructed decks, importable into a collection
 
-### Preconstructed Decks
-- Browse official precons from Magic sets
-- View deck composition and import into your collection
+### Commander discovery
+- Commanders ranked by how much of a deck the user's collection could already fill
+- Filters for popularity, so lesser-known commanders are easy to find
+- One click to start a new deck from a commander
 
-### Card Database
-- Full card metadata from Scryfall API
-- Price tracking and history
-- Format legality information
+### Trading and community
+- Want lists, including import from a pasted decklist
+- Matching between want lists and other players' trade lists
+- Trade proposals with counter-offers, price totals for each side and a full timeline
+- Following other players, and in-app notifications
 
-## Tech Stack
+Trades are a record of an agreement. The app does not handle payment or shipping, or move cards between collections.
 
-**Backend**
-- Ruby on Rails 8.1
-- PostgreSQL
-- Solid Queue (background jobs)
+### Game tracking
+- Log Commander games with result, turn count, win condition and opponents
+- Win rates by deck, opponent and bracket
 
-**Frontend**
-- Stimulus.js
-- Turbo Rails
-- Tailwind CSS 4
+## How it works
 
-**Testing**
-- RSpec
-- Factory Bot
-- Capybara
+The app is a single Rails application (a monolith). It renders its pages on the server and uses small amounts of JavaScript for interactivity. Card data is copied into the app's own database on a schedule, so browsing and search don't depend on outside services.
 
-## Getting Started
+| Area | Technology |
+| --- | --- |
+| Application | Ruby on Rails 8.1 |
+| Interface | Hotwire (Turbo and Stimulus), Tailwind CSS 4 |
+| Data | PostgreSQL |
+| Background jobs | Solid Queue, backed by PostgreSQL |
+| Quality checks | RSpec tests, RuboCop linting, and security scans on every pull request |
 
-### Prerequisites
-- Ruby 3.x
-- PostgreSQL
-- Node.js
+### Where the data comes from
 
-### Installation
+| Source | What it provides | Refreshed |
+| --- | --- | --- |
+| [MTGJSON](https://mtgjson.com) | Prices (TCGplayer retail, Card Kingdom buylist) | Daily |
+| [MTGJSON](https://mtgjson.com) | Sets, cards and preconstructed decks | Weekly |
+| [Scryfall](https://scryfall.com) | Community tags describing what each card does | Daily |
+| [Commander Spellbook](https://commanderspellbook.com) | Card combos | On request |
 
-1. Clone the repository
-```bash
-git clone https://github.com/denvermullets/ninetynine-staples-mono.git
-cd ninetynine-staples-mono
-```
+## Documentation
 
-2. Install dependencies
-```bash
-bundle install
-npm install
-```
-
-3. Setup the database
-
-**Important:** Solid Queue loads schema first instead of migrations, so run:
-```bash
-rails db:prepare
-```
-
-Then run migrations:
-```bash
-rails db:migrate:primary
-```
-
-To rollback:
-```bash
-rails db:rollback:primary
-```
-
-4. Start the server
-```bash
-bin/dev
-```
-
-5. Start background jobs (separate terminal)
-```bash
-bin/jobs
-```
-
-The application will be available at `http://localhost:3000`.
-
-### Development seeds
-
-`bin/rails db:seed` (development only, never production) creates three bot users for the game client's `bin/net-bot`: `net-bot-1`..`net-bot-3`, each with an API token and a Commander precon imported as a deck (so Commander precons must be ingested first; without them the users and tokens are still created). It is idempotent. Raw tokens are never stored, so each is printed once, on the run that issues it. To get a new one, run `User.find_by(username: 'net-bot-1').api_tokens.revoke_all!` in the console and seed again. Logic: `DevSeeds::NetBots`.
-
-### Background Jobs
-
-The app uses Solid Queue for background processing (card data syncing, price updates, value history recording). Jobs are managed through Mission Control at `/jobs`.
-
-## Project Structure
-
-```
-app/
-  controllers/     # Request handlers organized by feature
-  models/          # Domain models (User, Collection, MagicCard, etc.)
-  views/           # ERB templates
-  javascript/
-    controllers/   # Stimulus controllers for interactivity
-  jobs/            # Background job processors
-  services/        # Business logic (deck building, search, etc.)
-
-config/
-  database.yml     # Multi-database configuration
-  routes.rb        # Application routing
-
-db/
-  schema.rb        # Primary database schema
-  queue_schema.rb  # Job queue schema
-```
-
-## Key Models
-
-- **User** - Account with collections, decks, and game records
-- **Collection** - Container for cards with type variations (bulk, deck, commander)
-- **MagicCard** - Card metadata from Scryfall
-- **CollectionMagicCard** - Card ownership with quantities and prices
-- **TrackedDeck** - Commander deck with statistics
-- **CommanderGame** - Game record with win conditions and ratings
-- **PreconDeck** - Official preconstructed deck listings
-
-## External Integrations
-
-- **Scryfall API** - Card data and pricing information
+See the [development guide](docs/development.md) for local setup, background jobs and code layout.
 
 ## License
 
-This project is for personal use.
+Copyright © 2024-2026 denvermullets. Licensed under the [GNU Affero General Public License v3.0](LICENSE) only (`AGPL-3.0-only`).
+
+You are free to use, change and share the code. If you distribute it, or let people use a modified version over a network, you must offer them its source under the same license.
+
+Ninetynine Staples is unofficial Fan Content permitted under the [Fan Content Policy](https://company.wizards.com/en/legal/fancontentpolicy). Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC. Those materials are not covered by the AGPL.
