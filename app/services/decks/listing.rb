@@ -9,6 +9,7 @@ module Decks
   # Game tracker stats ride along only when the viewer may see that user's tracker (their own, or one
   # made public); otherwise game_stats is empty and the sorts built on it aren't offered. Those sorts
   # run in Ruby over the loaded page: decks with no data keep recently-updated order at the end.
+  # The bracket sorts work the same way, on the detected bracket each deck card shows.
   class Listing < Service
     SORT_OPTIONS = {
       'updated_desc' => { label: 'Recently Updated', order: { updated_at: :desc } },
@@ -18,7 +19,9 @@ module Decks
       'name_asc' => { label: 'Name (A-Z)', order: { name: :asc } },
       'name_desc' => { label: 'Name (Z-A)', order: { name: :desc } },
       'value_desc' => { label: 'Value (High-Low)', order: { total_value: :desc } },
-      'value_asc' => { label: 'Value (Low-High)', order: { total_value: :asc } }
+      'value_asc' => { label: 'Value (Low-High)', order: { total_value: :asc } },
+      'bracket_desc' => { label: 'Bracket (High-Low)', order: { updated_at: :desc } },
+      'bracket_asc' => { label: 'Bracket (Low-High)', order: { updated_at: :desc } }
     }.freeze
 
     GAME_SORT_OPTIONS = {
@@ -27,6 +30,8 @@ module Decks
     }.freeze
 
     GAME_METRICS = { 'win_rate_desc' => :win_rate, 'fun_desc' => :avg_fun }.freeze
+
+    BRACKET_DIRECTIONS = { 'bracket_desc' => -1, 'bracket_asc' => 1 }.freeze
 
     BUILDING_SELECT_SQL = <<~SQL.squish
       collections.*,
@@ -53,14 +58,15 @@ module Decks
     def call
       decks = sorted(visible).to_a
       game_stats = @show_games ? GameStats.call(collections: decks) : {}
-      decks = sorted_by_games(decks, game_stats)
+      detected_brackets = DetectedBrackets.call(collections: decks)
+      decks = sorted_by_bracket(sorted_by_games(decks, game_stats), detected_brackets)
       color_identities = Collections::ColorIdentities.call(collections: decks)
-      groups = Grouping.call(decks: decks, by: @group_by, color_identities: color_identities)
+      groups = Grouping.call(decks: decks, by: @group_by, color_identities: color_identities,
+                             detected_brackets: detected_brackets, brackets_descending: @sort == 'bracket_desc')
 
       Result.new(user: @user, is_owner: @is_owner, sort: @sort, sort_options: @sort_options,
                  group_by: @group_by, decks: decks, color_identities: color_identities,
-                 game_stats: game_stats, detected_brackets: DetectedBrackets.call(collections: decks),
-                 groups: groups)
+                 game_stats: game_stats, detected_brackets: detected_brackets, groups: groups)
     end
 
     private
@@ -91,6 +97,16 @@ module Decks
       rated.each_with_index
            .sort_by { |deck, i| [-value.call(deck), -game_stats[deck.id].games, i] }
            .map(&:first) + unrated
+    end
+
+    def sorted_by_bracket(decks, detected_brackets)
+      direction = BRACKET_DIRECTIONS[@sort]
+      return decks unless direction
+
+      bracketed, unbracketed = decks.partition { |deck| detected_brackets.key?(deck.id) }
+      bracketed.each_with_index
+               .sort_by { |deck, i| [direction * detected_brackets[deck.id].level, i] }
+               .map(&:first) + unbracketed
     end
   end
 end

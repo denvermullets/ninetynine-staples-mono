@@ -31,6 +31,7 @@
         <%= select_tag :group_by,
             options_for_select(Decks::Grouping::OPTIONS.map { |k, v| [v, k] }, @listing.group_by),
             class: 'border text-grey-text text-sm rounded-lg bg-background border-highlight focus:border-accent-50 focus:ring-accent-50 px-3 py-2 cursor-pointer',
+            autocomplete: 'off',
             onchange: 'this.form.requestSubmit()' %>
       </div>
 
@@ -40,6 +41,7 @@
         <%= select_tag :sort,
             options_for_select(@listing.sort_options.map { |k, v| [v[:label], k] }, @listing.sort),
             class: 'border text-grey-text text-sm rounded-lg bg-background border-highlight focus:border-accent-50 focus:ring-accent-50 px-3 py-2 cursor-pointer',
+            autocomplete: 'off',
             onchange: 'this.form.requestSubmit()' %>
       </div>
     <% end %>
