@@ -1,4 +1,6 @@
 class DeckCombo < ApplicationRecord
+  include ResetsDeckBracket
+
   belongs_to :collection
   belongs_to :combo
   has_many :deck_combo_missing_cards, dependent: :destroy

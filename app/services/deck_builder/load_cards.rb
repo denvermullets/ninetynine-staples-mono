@@ -26,12 +26,20 @@ module DeckBuilder
         grouped_cards: GroupCards.call(cards: cards_to_group, grouping: @grouping, sort_by: @sort_by,
                                        card_tags: card_tags(cards_to_group)),
         stats: build_stats(cards_to_group, staged, needed, owned),
-        bracket_result: DeckRules::DetectBracket.call(deck: @deck),
+        bracket_result: detect_bracket,
         violations_result: DeckRules::Evaluate.call(deck: @deck)
       }
     end
 
     private
+
+    # worked out here on every load anyway, so the decks index gets to reuse it
+    def detect_bracket
+      result = DeckRules::DetectBracket.call(deck: @deck)
+      level = result[:detected_bracket]&.level
+      Collection.where(id: @deck.id).save_detected_bracket(level) if @deck.commander_deck?
+      result
+    end
 
     def card_tags(cards)
       mode = GroupCards::TAG_GROUPINGS[@grouping]

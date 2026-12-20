@@ -1,4 +1,6 @@
 class DeckRule < ApplicationRecord
+  include ResetsDetectedBrackets
+
   # rule type => the game changer category it caps, e.g. 'max_fast_mana_game_changers' => 'fast_mana'
   GAME_CHANGER_CATEGORY_RULES = GameChanger::CATEGORIES.keys.index_by { |key| "max_#{key}_game_changers" }.freeze
   RULE_TYPES = ['max_game_changers', *GAME_CHANGER_CATEGORY_RULES.keys,

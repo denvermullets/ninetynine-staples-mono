@@ -1,4 +1,6 @@
 class GameChanger < ApplicationRecord
+  include ResetsDetectedBrackets
+
   # The official categories. Each card sits in exactly one, even where it arguably fits two.
   CATEGORIES = {
     'disruption' => 'Disruption',

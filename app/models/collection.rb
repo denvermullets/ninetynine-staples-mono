@@ -33,6 +33,17 @@ class Collection < ApplicationRecord
     type == 'deck' || type&.end_with?('_deck')
   end
 
+  # detected_bracket_level is what DeckRules::DetectBracket last said, nil when it has to be asked again.
+  # (bracket_level is the owner's own call.) Both go straight to the database: a loaded deck may hold an
+  # old level, and neither should bump updated_at, which the decks index sorts by.
+  def self.save_detected_bracket(level)
+    where('collections.detected_bracket_level IS DISTINCT FROM ?', level).update_all(detected_bracket_level: level)
+  end
+
+  def self.clear_detected_brackets
+    where.not(detected_bracket_level: nil).update_all(detected_bracket_level: nil)
+  end
+
   # Helper methods for proxy tracking
   def total_estimated_value
     total_value + proxy_total_value

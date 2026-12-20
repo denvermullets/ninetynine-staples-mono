@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_120100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -172,6 +172,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_120100) do
     t.datetime "combos_checked_at"
     t.integer "bracket_level"
     t.string "visibility", default: "public", null: false
+    t.integer "detected_bracket_level"
     t.index ["bracket_level"], name: "index_collections_on_bracket_level"
     t.index ["cover_card_id"], name: "index_collections_on_cover_card_id"
     t.index ["user_id"], name: "index_collections_on_user_id"
