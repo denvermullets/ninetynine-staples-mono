@@ -299,6 +299,11 @@
         Edit
       </button>
 
+      <%= link_to 'Change log',
+      collection_changes_path(collection),
+      data: { turbo_frame: '_top', action: 'click->context-menu#close' },
+      class: 'block w-full px-4 py-2 text-left text-sm text-grey-text hover:bg-background hover:text-white transition' %>
+
       <%= link_to 'Export CSV',
       collection_export_path(collection),
       data: { turbo: false, action: 'click->context-menu#close' },

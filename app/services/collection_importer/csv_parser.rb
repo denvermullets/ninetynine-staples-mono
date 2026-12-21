@@ -23,13 +23,15 @@ module CollectionImporter
       @header_map = build_header_map(rows.headers)
       validate_headers!(@header_map)
 
+      # the rows are a job each, but one import to the change log
+      batch_id = SecureRandom.uuid
       rows_queued = 0
       rows.each do |row|
         row_data = extract_row_data(row)
 
         next if row_data[:scryfall_id].blank? || !any_copies?(row_data)
 
-        ImportCollectionRowJob.perform_later(@collection.id, row_data, skip_existing: @skip_existing)
+        ImportCollectionRowJob.perform_later(@collection.id, row_data, skip_existing: @skip_existing, batch_id:)
         rows_queued += 1
       end
 

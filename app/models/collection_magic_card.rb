@@ -1,5 +1,6 @@
 class CollectionMagicCard < ApplicationRecord
   include ResetsDeckBracket
+  include LogsCardChanges
 
   BOARD_TYPES = %w[mainboard sideboard commander].freeze
 

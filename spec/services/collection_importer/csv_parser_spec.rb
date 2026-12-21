@@ -70,9 +70,9 @@ RSpec.describe CollectionImporter::CsvParser, type: :service do
 
       it 'maps modifier to finish for foil detection' do
         expect(ImportCollectionRowJob).to receive(:perform_later)
-          .with(collection.id, hash_including(finish: 'Normal'), skip_existing: false)
+          .with(collection.id, hash_including(finish: 'Normal'), skip_existing: false, batch_id: an_instance_of(String))
         expect(ImportCollectionRowJob).to receive(:perform_later)
-          .with(collection.id, hash_including(finish: 'Foil'), skip_existing: false)
+          .with(collection.id, hash_including(finish: 'Foil'), skip_existing: false, batch_id: an_instance_of(String))
 
         described_class.call(csv_data: csv_data, collection: collection, user: user)
       end
@@ -120,9 +120,9 @@ RSpec.describe CollectionImporter::CsvParser, type: :service do
       it 'queues every count, including a row with no normal copies' do
         expect(ImportCollectionRowJob).to receive(:perform_later)
           .with(collection.id, hash_including(quantity: 0, foil_quantity: 0, proxy_quantity: 2, proxy_foil_quantity: 1),
-                skip_existing: false)
+                skip_existing: false, batch_id: an_instance_of(String))
         expect(ImportCollectionRowJob).to receive(:perform_later)
-          .with(collection.id, hash_including(foil_quantity: 1), skip_existing: false)
+          .with(collection.id, hash_including(foil_quantity: 1), skip_existing: false, batch_id: an_instance_of(String))
 
         described_class.call(csv_data: csv_data, collection: collection, user: user)
       end
@@ -130,7 +130,7 @@ RSpec.describe CollectionImporter::CsvParser, type: :service do
       it 'zeroes proxies and drops proxy-only rows when skipping proxies' do
         expect(ImportCollectionRowJob).to receive(:perform_later)
           .with(collection.id, hash_including(foil_quantity: 1, proxy_quantity: 0, proxy_foil_quantity: 0),
-                skip_existing: false).once
+                skip_existing: false, batch_id: an_instance_of(String)).once
 
         result = described_class.call(csv_data: csv_data, collection: collection, user: user, skip_proxies: true)
         expect(result[:rows_queued]).to eq(1)

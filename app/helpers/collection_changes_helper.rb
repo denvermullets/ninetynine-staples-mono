@@ -1,0 +1,110 @@
+# Wording for a collection's change log.
+module CollectionChangesHelper
+  CHANGE_LABELS = { 'added' => 'Added', 'removed' => 'Removed', 'changed' => 'Changed', 'created' => 'Created',
+                    'edited' => 'Edited', 'tagged' => 'Tagged', 'untagged' => 'Untagged' }.freeze
+  CHANGE_COLORS = { 'added' => 'text-accent-50', 'removed' => 'text-accent-100' }.freeze
+  EDIT_LABELS = { 'collection_type' => 'type', 'bracket_level' => 'bracket' }.freeze
+
+  def change_label(change)
+    CHANGE_LABELS.fetch(change.action)
+  end
+
+  def change_color(change)
+    CHANGE_COLORS.fetch(change.action, 'text-grey-text')
+  end
+
+  def change_subject(change)
+    return change.card_name if change.card?
+
+    change.details['tag'] || change.collection.name
+  end
+
+  # what happened, a phrase at a time: ["+2 regular", "staged", "from Trade Binder"]
+  def change_phrases(change)
+    return edit_phrases(change.details) unless change.card?
+
+    details = change.details
+    [*copies_phrases(details['copies']), status_phrase(details['status']), board_phrase(details['board']),
+     arrow_phrase(details['printing']), source_phrase(details['source']), *trade_phrases(details['trade']),
+     related_phrase(change)].compact
+  end
+
+  # the heading over an entry with more than one change
+  def change_entry_title(entry)
+    first = entry.changes.first
+    case first.reason
+    when 'import' then 'Imported from CSV'
+    when 'precon' then 'Imported a precon'
+    when 'merge' then "Merged in #{first.related_name}"
+    when 'finalize' then first.details.key?('status') ? 'Finalized' : "Moved to #{first.related_name}"
+    else 'Several changes'
+    end
+  end
+
+  def change_log_back_path(collection)
+    return deck_builder_path(collection) if Collection.deck_type?(collection.collection_type)
+
+    collection_show_path(collection.user.username, collection.id)
+  end
+
+  private
+
+  def copies_phrases(copies)
+    copies.to_h.map do |finish, (before, after)|
+      "#{after > before ? '+' : '−'}#{(after - before).abs} #{finish.tr('_', ' ')}"
+    end
+  end
+
+  def status_phrase(status)
+    return unless status
+
+    before, after = status
+    return after if before.nil?
+
+    before == 'staged' && after == 'owned' ? 'finalized' : "#{before} → #{after}"
+  end
+
+  def board_phrase(board)
+    return unless board
+
+    board.last == 'commander' ? 'set as commander' : "moved to #{board.last}"
+  end
+
+  def source_phrase(source)
+    "source #{arrow_phrase(source.map { |name| name || 'planned' })}" if source
+  end
+
+  def trade_phrases(trade)
+    trade.to_h.map { |finish, (before, after)| "#{finish} copies for trade #{before} → #{after}" }
+  end
+
+  def arrow_phrase(pair)
+    pair&.join(' → ')
+  end
+
+  def related_phrase(change)
+    return if change.related_name.blank?
+
+    net = change.details['copies'].to_h.values.sum { |before, after| after - before }
+    direction = net.negative? ? 'to' : 'from'
+    related = change.related_collection
+    name = change.related_name
+    name = link_to(related.name, change_log_back_path(related), class: 'hover:text-accent-50') if related
+    safe_join([direction, ' ', name])
+  end
+
+  # a description can run to paragraphs, so the log only says that it changed
+  def edit_phrases(details)
+    details.except('tag').map do |column, (before, after)|
+      next 'description updated' if column == 'description'
+
+      "#{EDIT_LABELS.fetch(column, column)} #{edit_value(column, before)} → #{edit_value(column, after)}"
+    end
+  end
+
+  def edit_value(column, value)
+    return 'none' if value.blank?
+
+    column == 'collection_type' ? value.humanize.downcase : value
+  end
+end

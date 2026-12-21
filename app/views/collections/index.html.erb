@@ -223,6 +223,8 @@
             <%= link_to 'Edit', edit_collection_modal_collection_path(@collection),
                 class: 'px-2 py-0.5 text-xs transition border rounded-md border-highlight text-grey-text hover:bg-foreground hover:text-nine-white cursor-pointer',
                 data: { turbo_frame: 'collection_modal' } %>
+            <%= link_to 'Change log', collection_changes_path(@collection),
+                class: 'px-2 py-0.5 text-xs transition border rounded-md border-highlight text-grey-text hover:bg-foreground hover:text-nine-white' %>
           <% end %>
 
           <% if @collection_type == 'deck' && current_user&.id == @user.id %>

@@ -55,7 +55,10 @@ module DeckBuilder
       validate_quantities(staged, source)
     end
 
+    # finalizing takes the copies out of the source, so it has to be the deck owner's own
     def find_source_card(staged)
+      return unless staged.source_collection.user_id == @deck.user_id
+
       CollectionMagicCard.find_by(
         collection_id: staged.source_collection_id, magic_card_id: staged.magic_card_id, staged: false, needed: false
       )
@@ -75,8 +78,8 @@ module DeckBuilder
         collection_id: staged_card.source_collection_id, magic_card_id: staged_card.magic_card_id,
         staged: false, needed: false
       )
-      reduce_source(source, staged_card)
-      finalize_deck_card(staged_card)
+      ChangeLog.track(reason: 'finalize', related: @deck) { reduce_source(source, staged_card) }
+      ChangeLog.track(reason: 'finalize', related: source.collection) { finalize_deck_card(staged_card) }
       Collections::UpdateTotals.call(collection: source.collection)
     end
 

@@ -6,7 +6,6 @@
 >
   <%= form_with(model: @collection, local: true, data: { turbo: false }, class: "bg-foreground w-full border border-highlight p-6 rounded-2xl text-grey-text") do |f| %>
     <h2 class="mb-4 text-2xl font-semibold">Create a New Collection</h2>
-    <%= f.hidden_field :user_id, value: current_user.id %>
 
     <% if @collection.errors.any? %>
       <div class="mb-4 p-4 border border-accent-100 rounded-lg bg-accent-100/10">

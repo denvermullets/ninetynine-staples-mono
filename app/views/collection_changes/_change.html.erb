@@ -1,0 +1,15 @@
+<%# locals: change %>
+
+<p class="text-sm leading-6 break-words text-grey-text">
+  <span class="font-medium <%= change_color(change) %>">
+    <%= change_label(change) %>
+  </span>
+
+  <%= change_subject(change) %>
+
+  <% phrases = change_phrases(change) %>
+
+  <% if phrases.any? %>
+    <span class="text-grey-text/70">· <%= safe_join(phrases, ' · ') %></span>
+  <% end %>
+</p>

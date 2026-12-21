@@ -1,6 +1,10 @@
 class CollectionMagicCardsController < ApplicationController
   include WantsFilledToast
   include MobileCardLocations
+  include OwnCollectionParams
+
+  before_action :authenticate_user!
+  before_action -> { require_own_collections(:collection_id, :from_collection_id, :to_collection_id) }
 
   NOTHING_ADDED = 'Enter how many copies to add.'.freeze
 
@@ -15,23 +19,9 @@ class CollectionMagicCardsController < ApplicationController
   end
 
   def quantity
-    collection = load_collection_record
+    record = load_collection_record.first
 
-    if collection.any?
-      render json: {
-        quantity: collection.first.quantity,
-        foil_quantity: collection.first.foil_quantity,
-        proxy_quantity: collection.first.proxy_quantity,
-        proxy_foil_quantity: collection.first.proxy_foil_quantity
-      }
-    else
-      render json: {
-        quantity: 0,
-        foil_quantity: 0,
-        proxy_quantity: 0,
-        proxy_foil_quantity: 0
-      }
-    end
+    render json: CollectionRecord::BulkApply::AMOUNT_KEYS.index_with { |key| record&.public_send(key).to_i }
   end
 
   def transfer

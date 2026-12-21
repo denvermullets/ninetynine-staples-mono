@@ -25,8 +25,10 @@ module CollectionRecord
         return { success: false, error: 'Card not found in source collection' } unless from_card
         return { success: false, error: 'Not enough cards to transfer' } unless sufficient_quantity?(from_card)
 
-        update_source_collection(from_card)
-        update_destination_collection(from_card.card_uuid)
+        ChangeLog.track(reason: 'transfer', related: @to_collection) { update_source_collection(from_card) }
+        ChangeLog.track(reason: 'transfer', related: @from_collection) do
+          update_destination_collection(from_card.card_uuid)
+        end
 
         success_response
       end

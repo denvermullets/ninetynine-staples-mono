@@ -1,9 +1,11 @@
 class CardScannerController < ApplicationController
   include CardScannerSerialization
   include WantsFilledToast
+  include OwnCollectionParams
 
   before_action :authenticate_user!
   before_action :load_collections, only: [:show]
+  before_action -> { require_own_collections(:collection_id) }, only: [:add_to_collection]
 
   def show
     return unless @collections.empty?

@@ -1,4 +1,6 @@
 class Collection < ApplicationRecord
+  include LogsCollectionChanges
+
   validates :name, presence: true
   validates :bracket_level, numericality: { only_integer: true, in: 1..5 }, allow_nil: true
 
@@ -9,7 +11,7 @@ class Collection < ApplicationRecord
   has_many :magic_cards, through: :collection_magic_cards
   has_many :sourced_deck_cards, class_name: 'CollectionMagicCard', foreign_key: :source_collection_id
   has_many :collection_tags, dependent: :destroy
-  has_many :tags, through: :collection_tags
+  has_many :tags, through: :collection_tags, after_add: :log_tag_added, after_remove: :log_tag_removed
   has_many :tracked_decks, dependent: :nullify
   has_many :deck_combos, dependent: :destroy
   has_many :combos, through: :deck_combos

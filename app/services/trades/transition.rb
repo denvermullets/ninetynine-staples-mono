@@ -113,7 +113,7 @@ module Trades
 
       @trade.update!(status: 'completed')
       record('completed', user: nil)
-      release_traded_copies
+      ChangeLog.track(reason: 'trade') { release_traded_copies }
     end
 
     def notify_counterparty
