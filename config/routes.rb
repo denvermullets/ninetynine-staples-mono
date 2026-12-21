@@ -117,6 +117,7 @@ Rails.application.routes.draw do
       get :edit_collection_modal
       get :confirm_destroy
     end
+    resource :merge, only: %i[new create], controller: 'collection_merges'
   end
   # a username can contain dots, which Rails would otherwise read as the start of a format
   constraints username: %r{[^/]+} do

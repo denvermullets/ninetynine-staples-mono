@@ -10,14 +10,11 @@ module Commanders
   # CardAnalysis::CommanderSynergy gives: instantiating a printing and its boxset for every candidate
   # in order to display 50 of them is most of the request.
   class Discovery < Service
-    SORTS = %w[buildable hipster rank mana_value].freeze
-
-    # Bands are cut where CardAnalysis::ObscurityScore's curve turns, not on round numbers: it peaks
-    # around rank 2,500 with the useful shoulder running roughly 800-8,000, so "known" is the band
-    # that scores well and "obscure" is where cards start being unplayed because they are bad.
-    # nil rank is its own bucket - unranked means too new for anyone to have an opinion, not obscure.
-    RANK_BANDS = { 'all' => nil, 'staples' => (1..800), 'known' => (801..8000),
-                   'obscure' => (8001..) }.freeze
+    # Rank runs both ways rather than being cut into bands: a fixed "obscure starts at 8,000" hid
+    # everything between the staples and the cutoff, and what counts as obscure depends on what the
+    # collection holds. Scrolling least-played-first over everything you own answers the question
+    # without the page having to guess where the line is.
+    SORTS = %w[buildable hipster rank rank_desc mana_value].freeze
 
     EMPTY_THEME = { role_weights: {}, subtypes: [] }.freeze
 
@@ -36,11 +33,10 @@ module Commanders
 
     # rubocop:disable Metrics/ParameterLists -- each is a real axis of the page's filter bar and
     # collapsing them into an options hash would only hide that from the controller.
-    def initialize(collection_ids:, sort: 'buildable', band: 'all', colors: nil, code: nil,
-                   owned_only: false, min_completeness: 0.0)
+    def initialize(collection_ids:, sort: 'buildable', colors: nil, code: nil, owned_only: false,
+                   min_completeness: 0.0)
       @collection_ids = Array(collection_ids).compact
       @sort = SORTS.include?(sort) ? sort : 'buildable'
-      @band = RANK_BANDS.key?(band) ? band : 'all'
       @colors = colors
       @code = code.presence
       @owned_only = owned_only
@@ -59,7 +55,7 @@ module Commanders
     private
 
     def candidates
-      @candidates ||= Candidates.call(band: RANK_BANDS[@band], colors: @colors, code: @code,
+      @candidates ||= Candidates.call(colors: @colors, code: @code,
                                       owned_collection_ids: @owned_only ? @collection_ids : nil)
     end
 
@@ -125,6 +121,9 @@ module Commanders
     # ascending put every unranked card first - which is Universes Beyond crossovers and joke
     # commanders, since nobody has an opinion on them yet. ObscurityScore already scores a nil rank
     # at NEUTRAL, so they land mid-pack instead of leading the page.
+    #
+    # Unranked goes last in both rank directions, for the same reason: no rank is no opinion yet, not
+    # the least played card in the format.
     def sort(entries)
       entries.sort_by { |entry| sort_key(entry) }
     end
@@ -132,10 +131,16 @@ module Commanders
     def sort_key(entry)
       case @sort
       when 'hipster' then [-(blend(entry) * entry[:obscurity]), entry[:name]]
-      when 'rank' then [entry[:edhrec_rank] || Float::INFINITY, entry[:name]]
+      when 'rank', 'rank_desc' then [rank_key(entry[:edhrec_rank]), entry[:name]]
       when 'mana_value' then [entry[:mana_value] || 0, entry[:name]]
       else [-blend(entry), -entry[:obscurity], entry[:name]]
       end
+    end
+
+    def rank_key(rank)
+      return Float::INFINITY if rank.nil?
+
+      @sort == 'rank_desc' ? -rank : rank
     end
 
     def blend(entry)

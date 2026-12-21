@@ -1,0 +1,11 @@
+<%# locals: collection, username, is_owner %>
+<%# A non-deck collection on the overview. MergeCollectionsJob redraws one with it, so no current_user here. %>
+<%= render partial: 'shared/collection_card', locals: {
+  collection: collection,
+  link_path: collection_show_path(username: username, collection_id: collection.id),
+  is_owner: is_owner,
+  edit_url: edit_collection_modal_collection_path(collection),
+  merge_url: is_owner ? new_collection_merge_path(collection) : nil,
+  destroy_url: is_owner ? confirm_destroy_collection_path(collection) : nil,
+  frame_id: 'collection_modal'
+} %>

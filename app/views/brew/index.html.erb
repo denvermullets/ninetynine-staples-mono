@@ -15,7 +15,7 @@
     <div class="flex flex-wrap items-center gap-3">
       <%= render partial: "shared/collection_picker", locals: {
         collections: @scope[:collections], selected: @scope[:collection],
-        path: ->(id) { collection_brew_path(@scope[:user].username, collection_id: id, sort: @sort, band: @band, floor: @floor) } } %>
+        path: ->(id) { collection_brew_path(@scope[:user].username, collection_id: id, sort: @sort, floor: @floor, colors: @colors && Commanders::ColorMask.letters(@colors)) } } %>
 
       <%= link_to "Collection Stats", collections_stats_path(@scope[:user].username, collection_id: @scope[:collection]&.id),
         class: "px-4 py-2 border rounded-lg border-highlight text-grey-text hover:bg-foreground hover:border-accent-50 hover:text-accent-50 cursor-pointer" %>
@@ -28,7 +28,7 @@
     <%= turbo_frame_tag 'brew_commanders', data: { turbo_action: 'advance' } do %>
       <div class="flex flex-col space-y-4">
         <%= render partial: 'brew/filters', locals: {
-          sort: @sort, band: @band, floor: @floor, owned_only: @owned_only,
+          sort: @sort, floor: @floor, owned_only: @owned_only, colors: @colors,
           matched: @matched, total: @total,
           username: @scope[:user].username, collection_id: @scope[:collection]&.id } %>
 

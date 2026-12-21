@@ -45,18 +45,27 @@ RSpec.describe 'Brew', type: :request do
   end
 
   # Every filter is whitelisted against a frozen constant with a fallback, so a hand-edited URL
-  # cannot reach the sort or the band with anything the services do not understand. Asserted on the
+  # cannot reach the sort or the floor with anything the services do not understand. Asserted on the
   # controller rather than through a request, because reading the answer off the page would mean
   # rendering it.
   describe 'filter whitelisting' do
-    it 'falls back to the default sort, band and floor when handed nonsense' do
+    it 'falls back to the default sort and floor when handed nonsense' do
       controller = BrewController.new
-      controller.params = ActionController::Parameters.new(sort: 'nonsense', band: 'nonsense',
-                                                           floor: 'nonsense')
+      controller.params = ActionController::Parameters.new(sort: 'nonsense', floor: 'nonsense')
       controller.send(:read_view_options)
 
-      expect(controller.instance_values.values_at('sort', 'band', 'floor'))
-        .to eq(%w[buildable all all])
+      expect(controller.instance_values.values_at('sort', 'floor')).to eq(%w[buildable all])
+    end
+
+    it 'reads colors as an identity mask, and as no filter at all when handed nonsense' do
+      picked = ['BG', 'C', 'nonsense', nil].index_with do |colors|
+        controller = BrewController.new
+        controller.params = ActionController::Parameters.new(colors: colors)
+        controller.send(:read_view_options)
+        controller.instance_values['colors']
+      end
+
+      expect(picked).to eq('BG' => 20, 'C' => 0, 'nonsense' => nil, nil => nil)
     end
 
     it 'only offers floors the discovery service can be handed' do

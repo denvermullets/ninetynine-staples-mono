@@ -10,6 +10,9 @@ module BrewHelper
       'the bulk rare nobody runs for a reason.'
     when 'rank'
       'Straight EDHREC order, most played first. Useful as a sanity check on the other sorts.'
+    when 'rank_desc'
+      'EDHREC order backwards, least played first - the deep cuts. Some of this is unplayed for a ' \
+      'reason. Commanders with no rank yet come last.'
     when 'mana_value'
       'Cheapest commanders first.'
     else
@@ -18,12 +21,28 @@ module BrewHelper
     end
   end
 
-  def brew_band_text(band)
-    case band
-    when 'staples' then 'The commanders everybody knows.'
-    when 'known' then 'Played, but not the default answer - where the good brews live.'
-    when 'obscure' then 'Rank 8,000 and beyond. Some of this is unplayed for a reason.'
-    else ''
+  # The colors param after clicking one pip: a colour joins or leaves the current pick, and dropping
+  # the last one clears the filter rather than leaving it on colourless. Colourless is a pick of its
+  # own - it is already inside every other identity, so combining it with a colour would do nothing.
+  def brew_color_toggle(colors, letter)
+    return (colors == Commanders::ColorMask::COLORLESS ? nil : 'C') if letter == 'C'
+
+    toggled = colors.to_i ^ Commanders::ColorMask::BITS.fetch(letter)
+    toggled.zero? ? nil : Commanders::ColorMask.letters(toggled)
+  end
+
+  def brew_color_picked?(colors, letter)
+    return false if colors.nil?
+    return colors == Commanders::ColorMask::COLORLESS if letter == 'C'
+
+    colors.anybits?(Commanders::ColorMask::BITS.fetch(letter))
+  end
+
+  def brew_color_text(colors)
+    case colors
+    when nil then ''
+    when Commanders::ColorMask::COLORLESS then 'Colorless commanders only.'
+    else 'Commanders whose color identity fits inside the colors you picked, colorless included.'
     end
   end
 

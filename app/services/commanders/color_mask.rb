@@ -53,5 +53,14 @@ module Commanders
 
       BITS.filter_map { |letter, bit| letter if mask & bit == bit }.join
     end
+
+    # The way back from .letters, for a value out of a URL. "BG" -> 20, "C" -> 0, and nil when there
+    # is no colour in it at all - nil is "any identity", which is not the same thing as colourless.
+    def self.parse(letters)
+      found = letters.to_s.scan(/[WUBRG]/).uniq
+      return found.sum { |letter| BITS.fetch(letter) } if found.any?
+
+      COLORLESS if letters.to_s == 'C'
+    end
   end
 end

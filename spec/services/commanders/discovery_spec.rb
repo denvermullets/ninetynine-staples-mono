@@ -157,19 +157,18 @@ RSpec.describe Commanders::Discovery, type: :service do
       expect(names(discover(sort: 'rank')).first).to eq('Staple')
     end
 
+    it 'puts the least played commander first on rank_desc, and unranked after every ranked one' do
+      commander(name: 'Fresh', colors: ['B'], rank: nil)
+
+      expect(names(discover(sort: 'rank_desc'))).to eq(%w[Sleeper Staple Fresh])
+    end
+
     it 'falls back to the default sort when handed something it does not know' do
       expect(names(discover(sort: 'nonsense'))).to eq(names(discover(sort: 'buildable')))
     end
   end
 
   describe 'filters' do
-    it 'narrows to a rank band' do
-      commander(name: 'Staple', colors: ['B'], rank: 50)
-      commander(name: 'Sleeper', colors: ['B'], rank: 20_000)
-
-      expect(names(discover(band: 'obscure'))).to eq(['Sleeper'])
-    end
-
     # Subset, not intersection: picking mono-black means "commanders I could sleeve up in black or
     # inside it". A Golgari commander is not a mono-black brew.
     it 'narrows to commanders that fit inside the chosen colours' do
@@ -177,6 +176,14 @@ RSpec.describe Commanders::Discovery, type: :service do
       commander(name: 'Golgari', colors: %w[B G])
 
       expect(names(discover(colors: bits('B')))).to eq(['Mono Black'])
+    end
+
+    # Mask 0 is a real pick, not an absent one.
+    it 'narrows to colourless commanders alone' do
+      commander(name: 'Mono Black', colors: ['B'])
+      commander(name: 'Colourless')
+
+      expect(names(discover(colors: Commanders::ColorMask::COLORLESS))).to eq(['Colourless'])
     end
 
     it 'narrows to commanders the collection actually holds a copy of' do
