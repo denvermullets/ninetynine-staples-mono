@@ -1,0 +1,100 @@
+<%# locals: collection, others %>
+<%= turbo_frame_tag 'collection_modal' do %>
+  <dialog
+    id="merge-collection-dialog"
+    class="
+      p-0 border rounded-lg bg-foreground border-highlight
+      backdrop:bg-black/50 fixed top-1/2 left-1/2 -translate-x-1/2
+      -translate-y-1/2 m-0
+    "
+    data-controller="modal"
+    data-action="click->modal#closeOnBackdrop keydown.esc->modal#close"
+  >
+    <div class="w-96 max-w-full p-6" data-modal-target="content">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-nine-white">Merge Collections</h3>
+
+        <button
+          type="button"
+          data-action="click->modal#close"
+          aria-label="Close"
+          class="text-grey-text hover:text-nine-white cursor-pointer"
+        >
+          <svg
+            class="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <% if others.empty? %>
+        <p class="text-sm text-grey-text">
+          You need another collection to merge
+          <span class="font-medium text-nine-white break-words"><%= collection.name %></span>
+          with. Decks can't be merged.
+        </p>
+      <% else %>
+        <%= form_with url: collection_merge_path(collection), method: :post, class: "space-y-4" do |f| %>
+          <div>
+            <%= f.label :other_collection_id, "Merge \"#{collection.name}\" with",
+                class: "block text-sm font-medium text-grey-text mb-1 break-words" %>
+
+            <%= f.select :other_collection_id,
+                options_for_select(others.map { |c| ["#{c.name} (#{pluralize(c.total_cards, 'card')})", c.id] }),
+                { prompt: "Select a collection..." },
+                required: true,
+                class: "w-full rounded-md bg-background border-highlight text-white focus:border-accent-50 focus:ring-accent-50 cursor-pointer" %>
+          </div>
+
+          <fieldset class="space-y-2">
+            <legend class="text-sm font-medium text-grey-text mb-1">
+              Which one stays?
+            </legend>
+
+            <label class="flex items-start gap-2 text-sm text-grey-text cursor-pointer">
+              <%= f.radio_button :keep, 'other', checked: true, class: "mt-0.5 shrink-0 text-accent-50 focus:ring-accent-50 cursor-pointer" %>
+              <span>The collection selected above</span>
+            </label>
+
+            <label class="flex items-start gap-2 text-sm text-grey-text cursor-pointer">
+              <%= f.radio_button :keep, 'this', class: "mt-0.5 shrink-0 text-accent-50 focus:ring-accent-50 cursor-pointer" %>
+              <span class="min-w-0 break-words"><%= collection.name %></span>
+            </label>
+          </fieldset>
+
+          <p class="text-xs text-grey-text">
+            The other one's cards move into the one that stays, taking on its
+            visibility, and the emptied collection is deleted. This cannot be
+            undone.
+          </p>
+
+          <div class="flex justify-end gap-3 pt-2">
+            <button
+              type="button"
+              data-action="click->modal#close"
+              class="
+                px-4 py-2 text-sm transition border rounded-md
+                border-highlight text-grey-text hover:bg-foreground
+                hover:text-accent-100 hover:border-accent-100 cursor-pointer
+              "
+            >
+              Cancel
+            </button>
+
+            <%= f.submit "Merge",
+                class: "px-4 py-2 text-sm transition rounded-md bg-accent-50 text-foreground border border-accent-50 hover:bg-foreground hover:text-accent-50 cursor-pointer" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </dialog>
+<% end %>

@@ -6,6 +6,7 @@
     - is_owner: Boolean for edit permissions
   Optional locals:
     - edit_url: URL for edit modal (required if is_owner)
+    - merge_url: URL for the merge modal, non-deck collections only
     - destroy_url: URL for the delete confirmation modal
     - frame_id: Turbo frame ID for modal (default: 'collection_modal')
     - show_proxy_value: Boolean to show proxy value (default: false)
@@ -30,6 +31,9 @@
   <% if show_menu %>
     data-controller="context-menu"
     data-context-menu-edit-url-value="<%= edit_url %>"
+    <% if local_assigns[:merge_url] %>
+      data-context-menu-merge-url-value="<%= merge_url %>"
+    <% end %>
     <% if local_assigns[:destroy_url] %>
       data-context-menu-destroy-url-value="<%= destroy_url %>"
     <% end %>
@@ -299,6 +303,19 @@
       collection_export_path(collection),
       data: { turbo: false, action: 'click->context-menu#close' },
       class: 'block w-full px-4 py-2 text-left text-sm text-grey-text hover:bg-background hover:text-white transition' %>
+
+      <% if local_assigns[:merge_url] %>
+        <button
+          type="button"
+          data-action="click->context-menu#merge"
+          class="
+            w-full px-4 py-2 text-left text-sm text-grey-text
+            hover:bg-background hover:text-white transition cursor-pointer
+          "
+        >
+          Merge
+        </button>
+      <% end %>
 
       <% if local_assigns[:destroy_url] %>
         <hr class="border-highlight my-1">

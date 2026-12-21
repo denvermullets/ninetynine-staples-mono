@@ -16,6 +16,7 @@ export default class extends Controller {
     findReplacementsUrl: String,
     tagsUrl: String,
     changeCardTypeUrl: String,
+    mergeUrl: String,
     destroyUrl: String,
     frameId: { type: String, default: "deck_modal" },
   };
@@ -351,6 +352,20 @@ export default class extends Controller {
     if (!url) return;
 
     Turbo.visit(this.urlWithViewState(url));
+  }
+
+  merge(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    this.menuTarget.classList.add("hidden");
+
+    const url = this.mergeUrlValue;
+    if (!url) return;
+
+    const frame = document.querySelector(`turbo-frame#${this.frameIdValue}`);
+    if (frame) {
+      frame.src = url;
+    }
   }
 
   confirmDestroy(event) {

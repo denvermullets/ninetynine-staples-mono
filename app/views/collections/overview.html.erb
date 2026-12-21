@@ -61,14 +61,8 @@
         "
       >
         <% @regular_collections.each do |collection| %>
-          <%= render partial: 'shared/collection_card', locals: {
-            collection: collection,
-            link_path: collection_show_path(username: @user.username, collection_id: collection.id),
-            is_owner: @is_owner,
-            edit_url: edit_collection_modal_collection_path(collection),
-            destroy_url: @is_owner ? confirm_destroy_collection_path(collection) : nil,
-            frame_id: 'collection_modal'
-          } %>
+          <%= render partial: 'collections/overview_card',
+            locals: { collection: collection, username: @user.username, is_owner: @is_owner } %>
         <% end %>
       </div>
     </div>
