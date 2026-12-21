@@ -10,8 +10,7 @@ module Commanders
   # answered without knowing anything about the collection, so answering them in SQL means the
   # scoring pass never sees the rows.
   class Candidates < Service
-    def initialize(band: nil, colors: nil, code: nil, owned_collection_ids: nil)
-      @band = band
+    def initialize(colors: nil, code: nil, owned_collection_ids: nil)
       @colors = colors
       @code = code
       @owned_collection_ids = owned_collection_ids
@@ -43,7 +42,6 @@ module Commanders
     # chosen - a set filter has to pick the printing in that set, not the newest one overall.
     def representative_ids
       scope = MagicCard.where(can_be_commander: true, card_side: [nil, 'a'])
-      scope = scope.where(edhrec_rank: @band) if @band
       scope = scope.where(boxset: Boxset.where(code: @code)) if @code.present?
       scope = scope.where(scryfall_oracle_id: owned_oracle_ids) if @owned_collection_ids
 

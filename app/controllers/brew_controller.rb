@@ -48,9 +48,9 @@ class BrewController < ApplicationController
 
   def read_view_options
     @sort = requested(params[:sort], Commanders::Discovery::SORTS, 'buildable')
-    @band = requested(params[:band], Commanders::Discovery::RANK_BANDS.keys, 'all')
     @floor = requested(params[:floor], FLOORS.keys, 'all')
     @owned_only = params[:owned_only] == 'true'
+    @colors = Commanders::ColorMask.parse(params[:colors])
   end
 
   def requested(value, allowed, fallback)
@@ -59,7 +59,7 @@ class BrewController < ApplicationController
 
   def load_commanders
     result = Commanders::Discovery.call(
-      collection_ids: @scope[:collection_ids], sort: @sort, band: @band,
+      collection_ids: @scope[:collection_ids], sort: @sort, colors: @colors,
       owned_only: @owned_only, min_completeness: FLOORS.fetch(@floor)
     )
 

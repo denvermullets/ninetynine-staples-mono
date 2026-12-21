@@ -1,31 +1,42 @@
-<%# locals: sort, band, floor, owned_only, matched, total, username, collection_id %>
+<%# locals: sort, floor, owned_only, colors, matched, total, username, collection_id %>
 <%#
   Links inside the brew_commanders frame, so Turbo swaps the grid and the toggles together and the
   active state is worked out on the server.
 
   Four independent axes, so every toggle carries the other three's current values. Dropping them
-  would quietly reset the sort every time somebody changed the rank band, which is exactly when they
+  would quietly reset the sort every time somebody changed the floor, which is exactly when they
   care about it least - the same rule collection_proxies/_filter_toggle follows for its two.
 %>
 
-<% carry = { username: username, sort: sort, band: band, floor: floor,
-             owned_only: owned_only ? "true" : nil, collection_id: collection_id } %>
+<% carry = { username: username, sort: sort, floor: floor,
+             owned_only: owned_only ? "true" : nil,
+             colors: colors && Commanders::ColorMask.letters(colors), collection_id: collection_id } %>
 
 <div class="flex flex-col gap-2">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div class="flex flex-wrap items-center gap-2">
       <% { "buildable" => "Most buildable", "hipster" => "Hipster",
-           "rank" => "EDHREC rank", "mana_value" => "Mana value" }.each do |key, label| %>
+           "rank" => "Most played", "rank_desc" => "Least played",
+           "mana_value" => "Mana value" }.each do |key, label| %>
         <%= link_to label, collection_brew_path(**carry.merge(sort: key)),
           class: "px-3 py-1.5 text-sm rounded-md transition cursor-pointer #{key == sort ? "bg-highlight text-nine-white" : "bg-background text-grey-text hover:bg-menu"}" %>
       <% end %>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
-      <% { "all" => "Any rank", "staples" => "Staples",
-           "known" => "Known", "obscure" => "Obscure" }.each do |key, label| %>
-        <%= link_to label, collection_brew_path(**carry.merge(band: key)),
-          class: "px-3 py-1.5 text-sm rounded-md transition cursor-pointer #{key == band ? "bg-highlight text-nine-white" : "bg-background text-grey-text hover:bg-menu"}" %>
+    <div
+      class="flex items-center gap-1"
+      role="group"
+      aria-label="Color identity"
+    >
+      <% { "W" => "White", "U" => "Blue", "B" => "Black", "R" => "Red",
+           "G" => "Green", "C" => "Colorless" }.each do |letter, name| %>
+        <% picked = brew_color_picked?(colors, letter) %>
+
+        <%= link_to collection_brew_path(**carry.merge(colors: brew_color_toggle(colors, letter))),
+          title: name, aria: { label: name, current: picked ? "true" : nil },
+          class: "flex items-center justify-center p-1 border-2 rounded-full transition cursor-pointer #{picked ? "border-accent-50" : "border-transparent opacity-50 hover:opacity-100"}" do %>
+          <i class="no-tailwind ms ms-cost ml-0 ms-<%= letter.downcase %>"></i>
+        <% end %>
       <% end %>
     </div>
   </div>
@@ -45,12 +56,13 @@
     </div>
 
     <p class="text-sm text-grey-text/70">
-      <%= number_with_delimiter(matched) %> of <%= number_with_delimiter(total) %> commanders
+      <%= number_with_delimiter(matched) %> of
+      <%= number_with_delimiter(total) %> commanders
     </p>
   </div>
 
   <p class="text-xs text-grey-text/50">
     <%= brew_sort_text(sort) %>
-    <%= brew_band_text(band) %>
+    <%= brew_color_text(colors) %>
   </p>
 </div>
