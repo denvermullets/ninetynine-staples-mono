@@ -12,8 +12,8 @@ module DeckBuilder
       return { success: false, error: 'No available copies found' } unless source
 
       ActiveRecord::Base.transaction do
-        reduce_source(source)
-        update_deck_card
+        ChangeLog.track(reason: 'transfer', related: @deck) { reduce_source(source) }
+        ChangeLog.track(reason: 'transfer', related: source.collection) { update_deck_card }
         update_collection_totals(source.collection)
         update_collection_totals(@deck)
       end

@@ -2,7 +2,7 @@ class CollectionsController < ApplicationController
   include CollectionSorting
   include DecksIndexStream
 
-  before_action :authenticate_user!, only: %i[edit_collection_modal update confirm_destroy destroy]
+  before_action :authenticate_user!, only: %i[new create edit_collection_modal update confirm_destroy destroy]
   before_action :set_collection, only: %i[edit_collection_modal update confirm_destroy destroy]
   before_action :ensure_owner, only: %i[edit_collection_modal update confirm_destroy destroy]
   before_action :set_user_and_ownership, only: %i[show show_decks overview]
@@ -14,7 +14,7 @@ class CollectionsController < ApplicationController
   end
 
   def create
-    @collection = Collection.new(collection_params)
+    @collection = current_user.collections.new(collection_params)
     unless @collection.save
       render :new, status: :unprocessable_entity
       return
@@ -153,7 +153,7 @@ class CollectionsController < ApplicationController
 
   def collection_params
     if params[:collection].present?
-      params.require(:collection).permit(:description, :name, :collection_type, :user_id, :visibility, :cover_card_id)
+      params.require(:collection).permit(:description, :name, :collection_type, :visibility, :cover_card_id)
     else
       params.permit(:description, :name, :collection_type, :visibility, :cover_card_id)
     end

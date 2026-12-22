@@ -21,7 +21,7 @@ class PreconDeckImporter < Service
 
     ActiveRecord::Base.transaction do
       cards_to_import.includes(:magic_card).find_each do |pdc|
-        add_card_to_collection(pdc)
+        ChangeLog.track(reason: 'precon') { add_card_to_collection(pdc) }
         cards_count += 1
       end
     end

@@ -48,8 +48,10 @@ module Collections
     end
 
     def merge
-      fold_shared_printings
-      move_remaining_rows
+      ChangeLog.track(reason: 'merge', related: @absorbed) do
+        fold_shared_printings
+        move_remaining_rows
+      end
       CollectionMagicCard.where(source_collection_id: @absorbed.id).update_all(source_collection_id: @kept.id)
       move_price_alerts
       @kept.update!(collection_history: Collection.aggregate_history([@kept, @absorbed]),
@@ -83,8 +85,17 @@ module Collections
     end
 
     def move_remaining_rows
-      CollectionMagicCard.where(collection_id: @absorbed.id)
-                         .update_all(collection_id: @kept.id, updated_at: Time.current)
+      rows = CollectionMagicCard.where(collection_id: @absorbed.id)
+      log_moved_rows(rows)
+      rows.update_all(collection_id: @kept.id, updated_at: Time.current)
+    end
+
+    # update_all skips the callback that logs a card arriving
+    def log_moved_rows(rows)
+      rows.includes(:magic_card).find_in_batches do |batch|
+        changes = batch.filter_map { |row| row.change_log_attributes(nil, row.attributes) }
+        CollectionChange.insert_all!(changes.map { |change| change.merge(collection_id: @kept.id) }) if changes.any?
+      end
     end
 
     # an alert the kept collection already has would notify twice, so it goes with the absorbed one

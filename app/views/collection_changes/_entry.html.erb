@@ -1,0 +1,31 @@
+<%# locals: entry, collection %>
+<%# everything one action did: a lone change is its own line, several sit under a heading %>
+
+<div class="flex flex-col gap-2 px-4 py-4 sm:flex-row sm:gap-6 sm:px-6">
+  <time
+    class="text-xs shrink-0 text-grey-text/50 sm:w-36 sm:leading-6"
+    datetime="<%= entry.created_at.iso8601 %>"
+    title="<%= l(entry.created_at, format: :long) %>"
+  >
+    <%= time_ago_in_words(entry.created_at) %> ago
+  </time>
+
+  <div class="flex flex-col min-w-0 gap-2">
+    <% if entry.size > 1 %>
+      <p class="font-semibold text-grey-text">
+        <%= change_entry_title(entry) %>
+
+        <span class="text-sm font-normal text-grey-text/70">
+          · <%= pluralize(number_with_delimiter(entry.size), 'change') %>
+        </span>
+      </p>
+    <% end %>
+
+    <%= render partial: 'collection_changes/change', collection: entry.changes, as: :change %>
+
+    <% if entry.hidden.positive? %>
+      <%= link_to "See all #{number_with_delimiter(entry.size)}", collection_changes_path(collection, batch: entry.batch_id),
+        class: 'text-sm text-accent-50 hover:underline' %>
+    <% end %>
+  </div>
+</div>

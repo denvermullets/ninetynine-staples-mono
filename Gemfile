@@ -17,7 +17,7 @@ gem "solid_cable"
 gem "solid_queue", "~> 1.7.2"
 gem "sprockets-rails"
 gem "stimulus-rails"
-gem "tailwindcss-rails", "~> 4.7.0"
+gem "tailwindcss-rails", "~> 4.7.1"
 gem "turbo-rails"
 gem "tzinfo-data", platforms: %i[windows jruby]
 

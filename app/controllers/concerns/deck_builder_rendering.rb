@@ -1,15 +1,8 @@
 module DeckBuilderRendering
   extend ActiveSupport::Concern
+  include DeckBuilderLocals
 
   private
-
-  def deck_cards_locals
-    {
-      grouped_cards: @grouped_cards, view_mode: @view_mode,
-      is_owner: @is_owner, deck: @deck,
-      combo_card_oracle_ids: @combo_card_oracle_ids, sort_by: @sort_by
-    }
-  end
 
   def render_card_action_response(result, success_message:, flash_type: 'success')
     return render_error_toast(result[:error]) unless result[:success]
@@ -65,6 +58,7 @@ module DeckBuilderRendering
       turbo_stream.update('deck-description', @deck.description),
       turbo_stream.replace('deck-tags', partial: 'deck_tags_wrapper', locals: { deck: @deck }),
       turbo_stream.update('deck_modal', ''),
+      change_log_stream,
       turbo_stream.append('toasts', partial: 'shared/toast', locals: { message: 'Deck updated successfully' })
     ]
   end
@@ -78,24 +72,11 @@ module DeckBuilderRendering
     ]
   end
 
-  def combo_actions_locals
-    {
-      deck: @deck, is_owner: @is_owner,
-      combos_checked_at: @combos_checked_at,
-      combo_card_oracle_ids: @combo_card_oracle_ids,
-      deck_cards_changed: @deck_cards_changed
-    }
+  def change_log_stream
+    turbo_stream.replace('change_log', partial: 'collection_changes/lazy_frame', locals: { collection: @deck })
   end
 
-  def bracket_locals
-    { bracket_result: @bracket_result, deck: @deck, is_owner: @is_owner,
-      combo_count: @combo_count || 0 }
-  end
-
-  def violations_locals
-    { violations_result: @violations_result }
-  end
-
+  # no message means only the view changed (sorting, grouping), so there is nothing new in the log
   def deck_update_streams(message)
     [
       turbo_stream.update('deck_cards', partial: 'deck_cards', locals: deck_cards_locals),
@@ -103,6 +84,7 @@ module DeckBuilderRendering
       turbo_stream.update('deck_stats', partial: 'deck_stats', locals: { stats: @stats }),
       turbo_stream.update('deck_bracket', partial: 'deck_bracket', locals: bracket_locals),
       turbo_stream.update('deck_violations', partial: 'violations', locals: violations_locals),
+      (change_log_stream if message),
       turbo_stream.update('combo_actions', partial: 'combo_actions', locals: combo_actions_locals),
       (turbo_stream.append('toasts', partial: 'shared/toast', locals: { message: message }) if message)
     ]

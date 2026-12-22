@@ -1,0 +1,29 @@
+<%# The change log of one collection or deck, newest first - or with ?batch, one entry of it in full. %>
+
+<div class="flex flex-col flex-auto h-auto pb-12 space-y-8 page-shell bg-dark-100">
+  <div class="flex flex-wrap items-end justify-between gap-4">
+    <%= render partial: 'shared/page_header', locals: {
+      header: 'History',
+      subtext: @collection.name } %>
+
+    <% if @changes %>
+      <%= link_to 'All changes', collection_changes_path(@collection),
+        class: 'text-sm text-grey-text/70 hover:text-grey-text' %>
+    <% else %>
+      <%= link_to "Back to #{@collection.name}", change_log_back_path(@collection),
+        class: 'text-sm text-grey-text/70 hover:text-grey-text' %>
+    <% end %>
+  </div>
+
+  <div class="border rounded-3xl bg-foreground border-highlight">
+    <%= render partial: 'collection_changes/list', locals: {
+      collection: @collection, entries: @entries, changes: @changes, pagy: @pagy } %>
+  </div>
+
+  <% if @pagy.last > 1 %>
+    <div class="flex flex-row items-center justify-between w-full space-x-4">
+      <%== @pagy.info_tag %>
+      <%== @pagy.series_nav %>
+    </div>
+  <% end %>
+</div>

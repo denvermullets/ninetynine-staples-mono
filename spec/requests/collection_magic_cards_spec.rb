@@ -6,6 +6,8 @@ RSpec.describe 'CollectionMagicCards', type: :request do
   let(:magic_card) { create(:magic_card) }
 
   describe 'GET /collection_magic_cards/quantity' do
+    before { post login_path, params: { email: user.email, password: 'password123' } }
+
     let!(:first_printing) do
       create(:collection_magic_card, collection: collection, magic_card: magic_card,
                                      card_uuid: 'uuid-one', quantity: 2, foil_quantity: 1)

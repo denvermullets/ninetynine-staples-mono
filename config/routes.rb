@@ -118,6 +118,8 @@ Rails.application.routes.draw do
       get :confirm_destroy
     end
     resource :merge, only: %i[new create], controller: 'collection_merges'
+    # everything that has happened to it, the owner's own
+    resources :changes, only: :index, controller: 'collection_changes'
   end
   # a username can contain dots, which Rails would otherwise read as the start of a format
   constraints username: %r{[^/]+} do

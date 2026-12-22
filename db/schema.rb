@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -109,6 +109,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_150000) do
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "collection_changes", force: :cascade do |t|
+    t.bigint "collection_id", null: false
+    t.uuid "batch_id", null: false
+    t.string "action", null: false
+    t.string "reason"
+    t.bigint "magic_card_id"
+    t.string "card_name"
+    t.bigint "related_collection_id"
+    t.string "related_name"
+    t.jsonb "details", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.index ["collection_id", "batch_id", "id"], name: "index_collection_changes_on_collection_id_and_batch_id_and_id"
+    t.index ["magic_card_id"], name: "index_collection_changes_on_magic_card_id"
+    t.index ["related_collection_id"], name: "index_collection_changes_on_related_collection_id"
   end
 
   create_table "collection_magic_cards", force: :cascade do |t|
@@ -855,6 +871,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_150000) do
   add_foreign_key "card_oracle_tags", "oracle_tags"
   add_foreign_key "card_oracle_tags", "users"
   add_foreign_key "card_tokens", "magic_cards", column: "token_id", on_delete: :cascade
+  add_foreign_key "collection_changes", "collections", column: "related_collection_id", on_delete: :nullify
+  add_foreign_key "collection_changes", "collections", on_delete: :cascade
+  add_foreign_key "collection_changes", "magic_cards", on_delete: :nullify
   add_foreign_key "collection_magic_cards", "collections"
   add_foreign_key "collection_magic_cards", "collections", column: "source_collection_id"
   add_foreign_key "collection_magic_cards", "magic_cards"
