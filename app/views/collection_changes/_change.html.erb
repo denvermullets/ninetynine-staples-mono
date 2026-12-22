@@ -5,7 +5,16 @@
     <%= change_label(change) %>
   </span>
 
-  <%= change_subject(change) %>
+  <%= tag.span change_subject(change), data: card_hover_data(change.magic_card) %>
+
+  <% if change.printing_swap? %>
+    <% before, after = change.details['printing'] %>
+    <%= render partial: 'collection_changes/printing', locals: { card: change.previous_card, logged_as: before } %>
+    →
+    <%= render partial: 'collection_changes/printing', locals: { card: change.magic_card, logged_as: after } %>
+  <% else %>
+    <%= render partial: 'collection_changes/printing', locals: { card: change.magic_card, logged_as: nil } %>
+  <% end %>
 
   <% phrases = change_phrases(change) %>
 

@@ -6,6 +6,8 @@ module CollectionChangesHelper
   EDIT_LABELS = { 'collection_type' => 'type', 'bracket_level' => 'bracket' }.freeze
 
   def change_label(change)
+    return 'Swapped' if change.printing_swap?
+
     CHANGE_LABELS.fetch(change.action)
   end
 
@@ -25,8 +27,17 @@ module CollectionChangesHelper
 
     details = change.details
     [*copies_phrases(details['copies']), status_phrase(details['status']), board_phrase(details['board']),
-     arrow_phrase(details['printing']), source_phrase(details['source']), *trade_phrases(details['trade']),
+     source_phrase(details['source']), *trade_phrases(details['trade']),
      related_phrase(change)].compact
+  end
+
+  # shows the card's image while the pointer is over the element these are on
+  def card_hover_data(card)
+    image = card&.image_large || card&.image_medium
+    return {} if image.blank?
+
+    { controller: 'card-hover', card_hover_image_value: image, card_hover_name_value: card.name,
+      action: 'mouseenter->card-hover#show mouseleave->card-hover#hide mousemove->card-hover#move' }
   end
 
   # the heading over an entry with more than one change
@@ -89,7 +100,10 @@ module CollectionChangesHelper
     direction = net.negative? ? 'to' : 'from'
     related = change.related_collection
     name = change.related_name
-    name = link_to(related.name, change_log_back_path(related), class: 'hover:text-accent-50') if related
+    if related
+      name = link_to(related.name, change_log_back_path(related), class: 'hover:text-accent-50',
+                                                                  data: { turbo_frame: '_top' })
+    end
     safe_join([direction, ' ', name])
   end
 

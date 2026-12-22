@@ -223,8 +223,10 @@
             <%= link_to 'Edit', edit_collection_modal_collection_path(@collection),
                 class: 'px-2 py-0.5 text-xs transition border rounded-md border-highlight text-grey-text hover:bg-foreground hover:text-nine-white cursor-pointer',
                 data: { turbo_frame: 'collection_modal' } %>
-            <%= link_to 'Change log', collection_changes_path(@collection),
-                class: 'px-2 py-0.5 text-xs transition border rounded-md border-highlight text-grey-text hover:bg-foreground hover:text-nine-white' %>
+            <% unless Collection.deck_type?(@collection.collection_type) %>
+              <%= link_to 'Show history', collection_changes_path(@collection),
+                  class: 'px-2 py-0.5 text-xs transition border rounded-md border-highlight text-grey-text hover:bg-foreground hover:text-nine-white' %>
+            <% end %>
           <% end %>
 
           <% if @collection_type == 'deck' && current_user&.id == @user.id %>
@@ -323,6 +325,10 @@
         </div>
       <% end %>
     </div>
+
+    <% if @collection.present? && current_user&.id == @user.id && Collection.deck_type?(@collection.collection_type) %>
+      <%= render partial: 'collection_changes/section', locals: { collection: @collection } %>
+    <% end %>
   </div>
 
   <%= turbo_frame_tag "collection_modal" %>

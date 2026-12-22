@@ -1,0 +1,17 @@
+<%# locals: collection %>
+<%# the history at the bottom of a deck's page, closed until asked for. Owner only, as the log is %>
+
+<details class="border rounded-xl border-highlight bg-foreground">
+  <summary
+    class="
+      px-4 py-3 font-semibold cursor-pointer text-grey-text
+      hover:text-nine-white sm:px-6
+    "
+  >
+    History
+  </summary>
+
+  <div class="border-t border-highlight">
+    <%= render partial: 'collection_changes/lazy_frame', locals: { collection: collection } %>
+  </div>
+</details>

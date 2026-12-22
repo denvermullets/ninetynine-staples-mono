@@ -33,7 +33,8 @@ module CollectionChanges
       ranked = @changes.where(batch_id: batch_ids)
                        .select('id, ROW_NUMBER() OVER (PARTITION BY batch_id ORDER BY id) AS position')
       CollectionChange.where("id IN (SELECT id FROM (#{ranked.to_sql}) ranked WHERE position <= ?)", PREVIEW)
-                      .includes(:related_collection).order(:id)
+                      .includes(:related_collection, magic_card: :boxset).order(:id)
+                      .tap { |changes| PreviousPrintings.call(changes: changes) }
     end
   end
 end

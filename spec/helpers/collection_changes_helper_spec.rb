@@ -7,11 +7,11 @@ RSpec.describe CollectionChangesHelper, type: :helper do
     helper.change_phrases(CollectionChange.new(collection: binder, action: 'changed', **attributes))
   end
 
-  it 'spells out copies, status, board and printing' do
+  it 'spells out copies, status, and board' do
     details = { 'copies' => { 'regular' => [2, 0], 'proxy_foil' => [0, 1] }, 'status' => %w[staged owned],
-                'board' => %w[mainboard commander], 'printing' => ['MH2 #1', 'M21 #2'] }
+                'board' => %w[mainboard commander] }
 
-    expect(phrases(details:)).to eq(['−2 regular', '+1 proxy foil', 'finalized', 'set as commander', 'MH2 #1 → M21 #2'])
+    expect(phrases(details:)).to eq(['−2 regular', '+1 proxy foil', 'finalized', 'set as commander'])
   end
 
   it 'says which way the copies went, and links a collection that still exists' do

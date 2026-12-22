@@ -374,6 +374,12 @@
       <%= turbo_frame_tag 'deck_tokens' do %>
         <%= render partial: 'deck_tokens', locals: { tokens: @deck_tokens } %>
       <% end %>
+
+      <% if @is_owner %>
+        <div class="mt-4">
+          <%= render partial: 'collection_changes/section', locals: { collection: @deck } %>
+        </div>
+      <% end %>
     </div>
   </div>
 </div>

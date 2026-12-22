@@ -1,0 +1,16 @@
+<%# locals: card, logged_as %>
+<%# which version of a card: its set and number, or the logged label once the card is gone %>
+
+<% if card %>
+  <%= tag.span class: 'text-grey-text/70', data: card_hover_data(card) do %>
+    <% if card.boxset&.keyrune_code.present? %>
+      <i
+        class="drop-shadow-nine ss ss-grad ss-<%= card.boxset.keyrune_code.downcase %> ss-<%= card.rarity&.downcase || 'common' %> ss-fw"
+        aria-hidden="true"
+      ></i>
+    <% end %>
+    <%= card.boxset&.name %> (<%= card.boxset&.code %>) #<%= card.card_number %>
+  <% end %>
+<% elsif logged_as.present? %>
+  <span class="text-grey-text/70"><%= logged_as %></span>
+<% end %>

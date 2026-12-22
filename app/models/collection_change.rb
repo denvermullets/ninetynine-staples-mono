@@ -17,7 +17,14 @@ class CollectionChange < ApplicationRecord
   validates :action, inclusion: { in: CARD_ACTIONS + COLLECTION_ACTIONS }
   validates :reason, inclusion: { in: REASONS }, allow_nil: true
 
+  # the printing a swap replaced, once CollectionChanges::PreviousPrintings has looked it up
+  attr_accessor :previous_card
+
   def card?
     CARD_ACTIONS.include?(action)
+  end
+
+  def printing_swap?
+    details.key?('printing')
   end
 end

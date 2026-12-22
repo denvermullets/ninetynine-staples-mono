@@ -1,0 +1,20 @@
+<%# locals: collection, entries, changes, pagy %>
+<%# the log itself: its entries, or with changes, one entry in full %>
+
+<% if pagy.count.zero? %>
+  <div class="p-12 text-center text-grey-text">
+    <p class="text-xl font-semibold">Nothing logged yet</p>
+
+    <p class="mt-2 text-sm text-grey-text/70">
+      Cards added, removed or changed from now on will show up here.
+    </p>
+  </div>
+<% elsif changes %>
+  <div class="flex flex-col gap-2 px-4 py-4 sm:px-6">
+    <%= render partial: 'collection_changes/change', collection: changes, as: :change %>
+  </div>
+<% else %>
+  <div class="flex flex-col divide-y divide-highlight">
+    <%= render partial: 'collection_changes/entry', collection: entries, as: :entry, locals: { collection: collection } %>
+  </div>
+<% end %>

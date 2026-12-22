@@ -1,0 +1,26 @@
+<%# locals: collection, entries, changes, pagy %>
+<%# what the section on a deck's page loads: paging and "See all" swap it in place %>
+
+<%= turbo_frame_tag 'change_log' do %>
+  <% if changes %>
+    <div class="px-4 pt-4 sm:px-6">
+      <%= link_to 'All changes', collection_changes_path(collection),
+        class: 'text-sm text-grey-text/70 hover:text-grey-text' %>
+    </div>
+  <% end %>
+
+  <%= render partial: 'collection_changes/list', locals: {
+    collection: collection, entries: entries, changes: changes, pagy: pagy } %>
+
+  <% if pagy.last > 1 %>
+    <div
+      class="
+        flex flex-row flex-wrap items-center justify-between gap-4 px-4 py-4
+        border-t border-highlight sm:px-6
+      "
+    >
+      <%== pagy.info_tag %>
+      <%== pagy.series_nav %>
+    </div>
+  <% end %>
+<% end %>

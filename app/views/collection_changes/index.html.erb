@@ -3,7 +3,7 @@
 <div class="flex flex-col flex-auto h-auto pb-12 space-y-8 page-shell bg-dark-100">
   <div class="flex flex-wrap items-end justify-between gap-4">
     <%= render partial: 'shared/page_header', locals: {
-      header: 'Change log',
+      header: 'History',
       subtext: @collection.name } %>
 
     <% if @changes %>
@@ -15,38 +15,10 @@
     <% end %>
   </div>
 
-  <% if @pagy.count.zero? %>
-    <div
-      class="
-        p-12 text-center border rounded-3xl bg-foreground border-highlight
-        text-grey-text
-      "
-    >
-      <p class="text-xl font-semibold">Nothing logged yet</p>
-
-      <p class="mt-2 text-sm text-grey-text/70">
-        Cards added, removed or changed from now on will show up here.
-      </p>
-    </div>
-  <% elsif @changes %>
-    <div
-      class="
-        flex flex-col gap-2 px-4 py-4 border rounded-3xl bg-foreground
-        border-highlight sm:px-6
-      "
-    >
-      <%= render partial: 'collection_changes/change', collection: @changes, as: :change %>
-    </div>
-  <% else %>
-    <div
-      class="
-        flex flex-col border divide-y rounded-3xl bg-foreground
-        border-highlight divide-highlight
-      "
-    >
-      <%= render partial: 'collection_changes/entry', collection: @entries, as: :entry, locals: { collection: @collection } %>
-    </div>
-  <% end %>
+  <div class="border rounded-3xl bg-foreground border-highlight">
+    <%= render partial: 'collection_changes/list', locals: {
+      collection: @collection, entries: @entries, changes: @changes, pagy: @pagy } %>
+  </div>
 
   <% if @pagy.last > 1 %>
     <div class="flex flex-row items-center justify-between w-full space-x-4">
