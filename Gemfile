@@ -5,12 +5,12 @@ gem "bootsnap", require: false
 gem 'dotenv-rails'
 gem "httparty"
 gem "importmap-rails"
-gem "json", "<= 3.3.1"
+gem "json", "<= 3.3.2"
 gem "mission_control-jobs"
 gem "pagy"
 gem "pg", "~> 1.7.1"
 gem "pry"
-gem "puma", ">= 8.2.0"
+gem "puma", ">= 8.2.1"
 gem "rack-attack"
 gem "rails", "~> 8.1.4.1"
 gem "solid_cable"
@@ -32,7 +32,7 @@ group :development, :test do
   gem 'faker'
   # validates /api/v1 responses against spec/support/schemas
   gem 'json_schemer', '~> 2.5'
-  gem "rspec-rails", "~> 8.1.0"
+  gem "rspec-rails", "~> 8.1.1"
   gem "rubocop"
   gem "selenium-webdriver"
 end
