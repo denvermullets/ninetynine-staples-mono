@@ -42,6 +42,13 @@ RSpec.describe CardIngestion::AttributeMapper, type: :service do
       expect(result[:is_reserved]).to be true
     end
 
+    it 'maps promo types, and none as an empty list' do
+      surge = described_class.call(boxset: boxset, card_data: card_data.merge('promoTypes' => %w[surgefoil]))
+
+      expect(surge[:promo_types]).to eq(%w[surgefoil])
+      expect(described_class.call(boxset: boxset, card_data: card_data)[:promo_types]).to eq([])
+    end
+
     describe 'flavor_name' do
       def flavor_name(extra)
         described_class.call(boxset: boxset, card_data: card_data.merge(extra))[:flavor_name]

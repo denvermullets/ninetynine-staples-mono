@@ -140,6 +140,18 @@ RSpec.describe 'API v1 precon decks', type: :request do
       expect(json_body['tokens'].first).to include('is_token' => true, 'faces' => a_kind_of(Array))
     end
 
+    it 'sends a finish for foil cards' do
+      with_commander
+      add_card(deck, create(:magic_card, name: 'Shiny'), is_foil: true)
+      add_card(deck, create(:magic_card, name: 'Surge', promo_types: %w[surgefoil]), is_foil: true)
+
+      get "/api/v1/precon_decks/#{deck.id}", headers: api_headers
+
+      expect(entry('Heroes')).not_to have_key('finish')
+      expect(entry('Shiny')['finish']).to eq('foil')
+      expect(entry('Surge')['finish']).to eq('surge')
+    end
+
     it 'is a 404 for a precon that is not a Commander deck' do
       brawl = precon(deck_type: 'Brawl Deck')
 

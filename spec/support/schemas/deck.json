@@ -20,6 +20,7 @@
         "properties": {
           "board": { "enum": ["commander", "mainboard", "sideboard"], "description": "Precons have no sideboard; mtgjson's mainBoard is lowercased." },
           "quantity": { "type": "integer", "minimum": 1 },
+          "finish": { "enum": ["foil", "etched", "surge"], "description": "How the deck's copy is foiled. Left out for a plain card." },
           "card": { "$ref": "card.json" }
         }
       }

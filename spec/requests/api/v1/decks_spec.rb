@@ -271,6 +271,18 @@ RSpec.describe 'API v1 decks', type: :request do
       expect(json_body['deck']['card_count']).to eq(5)
     end
 
+    it 'sends a finish for foil copies only, owned, proxy or staged' do
+      add_card(deck, create(:magic_card, name: 'Plain'), quantity: 1)
+      add_card(deck, create(:magic_card, name: 'Foil'), quantity: 1, foil_quantity: 1)
+      add_card(deck, create(:magic_card, name: 'Proxy'), quantity: 0, proxy_foil_quantity: 1)
+      add_pending_move(deck, create(:magic_card, name: 'Moving'), staged_foil_quantity: 1)
+
+      get "/api/v1/decks/#{deck.id}", headers: api_headers
+
+      expect(entry('Plain')).not_to have_key('finish')
+      expect(%w[Foil Proxy Moving].map { |name| entry(name)['finish'] }).to eq(%w[foil foil foil])
+    end
+
     it 'leaves out rows with no copies' do
       add_card(deck, create(:magic_card, name: 'Empty'), quantity: 0)
 
@@ -317,6 +329,16 @@ RSpec.describe 'API v1 decks', type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(json_body['deck']['detected_bracket_level']).to eq(4)
+    end
+
+    it 'changes the ETag when the payload version moves, so clients drop copies cached before it' do
+      get "/api/v1/decks/#{deck.id}", headers: api_headers
+      etag = response.headers['ETag']
+      stub_const('Api::V1::BaseController::DECK_PAYLOAD_VERSION', 999)
+
+      get "/api/v1/decks/#{deck.id}", headers: api_headers.merge('If-None-Match' => etag)
+
+      expect(response).to have_http_status(:ok)
     end
 
     it 'changes the ETag when a row is removed' do

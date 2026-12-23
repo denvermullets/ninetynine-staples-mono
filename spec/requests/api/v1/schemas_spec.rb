@@ -64,7 +64,7 @@ RSpec.describe 'API v1 schemas', type: :request do
   let(:deck) do
     create(:collection, user: api_user, collection_type: 'commander_deck', bracket_level: 3).tap do |deck|
       create(:collection_magic_card, collection: deck, magic_card: commander, board_type: 'commander')
-      create(:collection_magic_card, collection: deck, magic_card: bear, quantity: 2)
+      create(:collection_magic_card, collection: deck, magic_card: bear, quantity: 2, foil_quantity: 1)
       create(:collection_magic_card, collection: deck, magic_card: bear, board_type: 'sideboard')
     end
   end

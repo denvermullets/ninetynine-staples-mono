@@ -2,6 +2,10 @@
 # the Godot client authenticates with a bearer token, and every failure renders the same
 # envelope: { "error": { "code": "...", "message": "..." } }
 class Api::V1::BaseController < ActionController::API
+  # part of every deck's ETag. Bump it when the serializers send something new, or clients keep the copy they
+  # cached before it for as long as the deck itself doesn't change
+  DECK_PAYLOAD_VERSION = 2
+
   include Api::TokenAuthentication
 
   DEFAULT_PER_PAGE = 25
@@ -65,7 +69,8 @@ class Api::V1::BaseController < ActionController::API
                 Arel.sql('COUNT(*)'))
     stamps = [deck.updated_at, rows_changed, cards_changed]
 
-    { etag: [deck.class.name, deck.id, *stamps.map { |t| t&.utc&.iso8601(6) }, row_count, params[:include], extra],
+    { etag: [DECK_PAYLOAD_VERSION, deck.class.name, deck.id, *stamps.map { |t| t&.utc&.iso8601(6) }, row_count,
+             params[:include], extra],
       last_modified: stamps.compact.max }
   end
 end
