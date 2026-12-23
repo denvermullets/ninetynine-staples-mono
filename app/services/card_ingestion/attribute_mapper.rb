@@ -32,6 +32,7 @@ module CardIngestion
         other_face_uuid: @card_data.key?('otherFaceIds') ? @card_data['otherFaceIds'].join(',') : nil,
         layout: @card_data['layout'],
         security_stamp: @card_data['securityStamp'],
+        promo_types: @card_data['promoTypes'] || [],
         can_be_commander: @card_data.dig('leadershipSkills', 'commander') || false,
         can_be_brawl_commander: @card_data.dig('leadershipSkills', 'brawl') || false,
         can_be_oathbreaker_commander: @card_data.dig('leadershipSkills', 'oathbreaker') || false

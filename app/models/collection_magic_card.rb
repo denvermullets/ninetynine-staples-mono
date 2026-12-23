@@ -153,6 +153,12 @@ class CollectionMagicCard < ApplicationRecord
     staged? ? total_staged : quantity.to_i + foil_quantity.to_i + proxy_quantity + proxy_foil_quantity
   end
 
+  # whether any of decklist_quantity's copies is a foil, real or proxy
+  def decklist_foil?
+    foils = staged? ? staged_foil_quantity + staged_proxy_foil_quantity : foil_quantity.to_i + proxy_foil_quantity
+    foils.positive?
+  end
+
   def display_quantity
     staged? ? total_staged : (total_regular + total_foil)
   end
