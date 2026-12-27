@@ -107,7 +107,7 @@
         <% @deck_collections.each do |collection| %>
           <%= render partial: 'shared/collection_card', locals: {
             collection: collection,
-            link_path: deck_show_path(username: @user.username, collection_id: collection.id),
+            link_path: collection.digital_deck? ? deck_builder_path(collection) : deck_show_path(username: @user.username, collection_id: collection.id),
             is_owner: @is_owner,
             edit_url: edit_collection_modal_collection_path(collection),
             destroy_url: @is_owner ? confirm_destroy_collection_path(collection) : nil,

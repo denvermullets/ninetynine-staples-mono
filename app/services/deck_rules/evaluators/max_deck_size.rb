@@ -21,8 +21,11 @@ module DeckRules
       private
 
       def deck_card_count
-        @context[:deck_card_count] ||=
-          @deck.collection_magic_cards.sum(:quantity) +
+        @context[:deck_card_count] ||= @deck.digital_deck? ? @deck.listed_card_count : owned_and_needed_count
+      end
+
+      def owned_and_needed_count
+        @deck.collection_magic_cards.sum(:quantity) +
           @deck.collection_magic_cards.sum(:foil_quantity) +
           @deck.collection_magic_cards.sum(:proxy_quantity) +
           @deck.collection_magic_cards.sum(:proxy_foil_quantity)

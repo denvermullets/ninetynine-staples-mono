@@ -2,7 +2,7 @@ class CollectionImportsController < ApplicationController
   before_action :authenticate_user!
 
   def new
-    @collections = current_user.collections.order(:name)
+    @collections = current_user.collections.physical.order(:name)
   end
 
   def create
@@ -41,7 +41,7 @@ class CollectionImportsController < ApplicationController
                      collection_type: 'collection'
                    )
                  elsif params[:collection_id].present?
-                   current_user.collections.find_by(id: params[:collection_id])
+                   current_user.collections.physical.find_by(id: params[:collection_id])
                  end
 
     raise ArgumentError, 'Please select or create a collection.' if collection.nil?

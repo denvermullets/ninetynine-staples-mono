@@ -1,0 +1,43 @@
+<%#
+  The whole-list import on a digital deck. After an import that could not match every line it comes back
+  with only those lines in the box, ready to fix and paste again.
+  Optional locals: added - what the last import did, unmatched - the lines it could not use
+%>
+<% unmatched = local_assigns[:unmatched] || [] %>
+
+<% if unmatched.any? %>
+  <div class="mb-4 p-3 border rounded-lg border-accent-100 text-sm">
+    <p class="text-grey-text"><%= added %>.</p>
+
+    <p class="mt-1 text-accent-100">
+      <%= pluralize(unmatched.size, 'line') %> didn't match a card. Fix the
+      names below and import them again, or go back to the deck.
+    </p>
+  </div>
+<% else %>
+  <p class="mb-3 text-sm text-grey-text">
+    Paste a decklist from Moxfield, Archidekt or anywhere else, one card per
+    line. Cards are added to what is already in the deck, and none of them count
+    toward your collection.
+  </p>
+<% end %>
+
+<%= form_with url: import_decklist_deck_builder_path(deck), method: :post do |f| %>
+  <%= f.label :decklist, 'Decklist', class: 'sr-only' %>
+
+  <%= f.text_area :decklist,
+      value: unmatched.join("\n"),
+      rows: 16,
+      required: true,
+      placeholder: "Commander\n1 Atraxa, Praetors' Voice\n\nDeck\n1 Sol Ring\n1 Counterspell",
+      class: 'w-full p-3 text-sm border rounded-lg bg-foreground border-highlight text-grey-text placeholder-grey-text/50 focus:outline-none focus:border-accent-50 resize-y' %>
+
+  <p class="mt-1 text-xs text-grey-text/75">
+    A card under a "Commander" heading becomes the commander. You can also set
+    one from the deck.
+  </p>
+
+  <%= f.submit 'Import Deck',
+      data: { turbo_submits_with: 'Importing...' },
+      class: 'mt-3 w-full px-4 py-2.5 text-sm font-medium rounded-lg bg-accent-50 text-foreground border border-accent-50 hover:bg-foreground hover:text-accent-50 transition cursor-pointer' %>
+<% end %>

@@ -233,12 +233,12 @@
               </span>
               <span class="text-grey-text/70">·</span>
             <% end %>
-            <%= collection.total_cards %> cards
+            <%= collection.listed_card_count %> cards
           </span>
 
           <div class="flex items-center gap-1.5">
             <span>
-              $<%= number_with_precision(collection.total_value || 0, precision: 2, delimiter: ',') %>
+              $<%= number_with_precision(collection.listed_value || 0, precision: 2, delimiter: ',') %>
             </span>
 
             <% if show_proxy_value && collection.proxy_total_value.to_f > 0 %>

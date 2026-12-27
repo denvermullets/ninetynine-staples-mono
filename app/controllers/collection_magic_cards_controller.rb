@@ -170,7 +170,7 @@ class CollectionMagicCardsController < ApplicationController
   def reload_card_details(card_id)
     card = MagicCard.find(card_id)
     user = current_user
-    collections = user&.collections
+    collections = user&.collections&.physical
     card_locations = user ? card.collection_magic_cards.joins(:collection).where(collections: { user_id: user.id }) : []
     editable = user ? true : false
     other_printing_locations = if params[:show_other_printings].present?

@@ -6,6 +6,7 @@
   data-controller="add-card"
   data-add-card-deck-id-value="<%= deck.id %>"
   data-add-card-card-id-value="<%= result[:card].id %>"
+  data-add-card-digital-value="<%= deck.digital_deck? %>"
 >
   <div class="flex items-start gap-3">
     <% if result[:card].image_small.present? %>
@@ -104,7 +105,7 @@
                 border-highlight text-grey-text cursor-pointer
               "
             >
-              <% if result[:card].non_foil_available? %>
+              <% if offer_regular?(result[:card], deck) %>
                 <option value="regular">Regular</option>
               <% end %>
 
@@ -112,8 +113,10 @@
                 <option value="foil">Foil</option>
               <% end %>
 
-              <option value="proxy">Proxy</option>
-              <option value="foil_proxy">Foil Proxy</option>
+              <% unless deck.digital_deck? %>
+                <option value="proxy">Proxy</option>
+                <option value="foil_proxy">Foil Proxy</option>
+              <% end %>
             </select>
 
             <button
@@ -131,7 +134,7 @@
 
           <!-- Mobile: button grid -->
           <div class="grid grid-cols-2 gap-2 md:hidden">
-            <% if result[:card].non_foil_available? %>
+            <% if offer_regular?(result[:card], deck) %>
               <button
                 type="button"
                 data-action="click->add-card#addNewWithType"
@@ -163,76 +166,79 @@
               </button>
             <% end %>
 
-            <button
-              type="button"
-              data-action="click->add-card#addNewWithType"
-              data-card-type="proxy"
-              class="
-                px-2 py-1.5 text-xs font-medium border rounded bg-accent-50
-                text-foreground border-accent-50 hover:bg-foreground
-                hover:text-accent-50 transition cursor-pointer
-              "
-            >
-              Add Proxy
-            </button>
-
-            <button
-              type="button"
-              data-action="click->add-card#addNewWithType"
-              data-card-type="foil_proxy"
-              class="
-                px-2 py-1.5 text-xs font-medium border rounded bg-accent-50
-                text-foreground border-accent-50 hover:bg-foreground
-                hover:text-accent-50 transition cursor-pointer
-              "
-            >
-              Add Foil Proxy
-            </button>
+            <% unless deck.digital_deck? %>
+              <button
+                type="button"
+                data-action="click->add-card#addNewWithType"
+                data-card-type="proxy"
+                class="
+                  px-2 py-1.5 text-xs font-medium border rounded bg-accent-50
+                  text-foreground border-accent-50 hover:bg-foreground
+                  hover:text-accent-50 transition cursor-pointer
+                "
+              >
+                Add Proxy
+              </button>
+              <button
+                type="button"
+                data-action="click->add-card#addNewWithType"
+                data-card-type="foil_proxy"
+                class="
+                  px-2 py-1.5 text-xs font-medium border rounded bg-accent-50
+                  text-foreground border-accent-50 hover:bg-foreground
+                  hover:text-accent-50 transition cursor-pointer
+                "
+              >
+                Add Foil Proxy
+              </button>
+            <% end %>
           </div>
 
-          <!-- Add as Planned button with help tooltip -->
-          <div class="flex items-center gap-2">
-            <button
-              data-add-card-target="addPlannedButton"
-              data-action="click->add-card#addPlanned"
-              class="
-                flex-1 px-2 py-1.5 text-xs border rounded
-                border-accent-400/50 text-accent-400 hover:bg-accent-400/10
-                transition cursor-pointer
-              "
-            >
-              Add as Planned
-            </button>
-
-            <div class="relative group">
-              <span
+          <% unless deck.digital_deck? %>
+            <!-- Add as Planned button with help tooltip -->
+            <div class="flex items-center gap-2">
+              <button
+                data-add-card-target="addPlannedButton"
+                data-action="click->add-card#addPlanned"
                 class="
-                  flex items-center justify-center w-5 h-5 text-xs border
-                  rounded-full cursor-help border-grey-text text-grey-text
-                  hover:border-white hover:text-white
+                  flex-1 px-2 py-1.5 text-xs border rounded
+                  border-accent-400/50 text-accent-400 hover:bg-accent-400/10
+                  transition cursor-pointer
                 "
               >
-                ?
-              </span>
+                Add as Planned
+              </button>
 
-              <div
-                class="
-                  absolute bottom-full right-0 mb-2 w-48 p-2 text-xs
-                  bg-background border border-highlight rounded shadow-lg
-                  opacity-0 invisible group-hover:opacity-100
-                  group-hover:visible transition-all z-50
-                "
-              >
-                <p class="text-grey-text">
-                  <strong>Add New:</strong> Add directly to deck as owned.
-                </p>
+              <div class="relative group">
+                <span
+                  class="
+                    flex items-center justify-center w-5 h-5 text-xs border
+                    rounded-full cursor-help border-grey-text text-grey-text
+                    hover:border-white hover:text-white
+                  "
+                >
+                  ?
+                </span>
 
-                <p class="text-grey-text mt-1">
-                  <strong>Add as Planned:</strong> Add to "needed" list.
-                </p>
+                <div
+                  class="
+                    absolute bottom-full right-0 mb-2 w-48 p-2 text-xs
+                    bg-background border border-highlight rounded shadow-lg
+                    opacity-0 invisible group-hover:opacity-100
+                    group-hover:visible transition-all z-50
+                  "
+                >
+                  <p class="text-grey-text">
+                    <strong>Add New:</strong> Add directly to deck as owned.
+                  </p>
+
+                  <p class="text-grey-text mt-1">
+                    <strong>Add as Planned:</strong> Add to "needed" list.
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
+          <% end %>
         </div>
       <% end %>
     </div>

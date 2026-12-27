@@ -1,5 +1,6 @@
 class Collection < ApplicationRecord
   include LogsCollectionChanges
+  include DigitalDeck
 
   validates :name, presence: true
   validates :bracket_level, numericality: { only_integer: true, in: 1..5 }, allow_nil: true
@@ -68,8 +69,9 @@ class Collection < ApplicationRecord
     collection_type == 'deck'
   end
 
+  # a digital deck's cards stay staged for good, so there is never anything to finalize
   def in_build_mode?
-    collection_magic_cards.staged.exists?
+    !digital_deck? && collection_magic_cards.staged.exists?
   end
 
   def staged_cards_count

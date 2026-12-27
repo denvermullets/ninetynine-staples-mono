@@ -13,7 +13,7 @@
             class="
               relative cursor-pointer rounded-2xl overflow-hidden
               <%= 'ring-2 ring-blue-400' if card.staged? && card.from_owned_collection? %>
-              <%= 'ring-2 ring-accent-400' if card.staged? && card.planned? %>
+              <%= 'ring-2 ring-accent-400' if card.planned? && !deck.digital_deck? %>
               <%= 'ring-2 ring-orange-400' if card.needed? %>
             "
           >
@@ -89,7 +89,7 @@
             <% end %>
 
             <!-- Status Badge -->
-            <% if card.staged? || card.needed? %>
+            <% if (card.staged? || card.needed?) && !deck.digital_deck? %>
               <div
                 class="
                   absolute bottom-0 left-0 right-0 px-2 py-1 text-xs

@@ -44,9 +44,9 @@ module CollectionStats
 
     def collections
       @collections ||= if owner?
-                         user.ordered_collections.to_a
+                         user.ordered_physical_collections
                        else
-                         user.collections.includes(:cover_card).publicly_listed.order(:id).to_a
+                         user.collections.physical.includes(:cover_card).publicly_listed.order(:id).to_a
                        end
     end
 
@@ -59,7 +59,7 @@ module CollectionStats
       return if @collection_id.blank?
 
       @selected ||= collections.find { |collection| collection.id == @collection_id.to_i } ||
-                    (user.collections.viewable_by_link.find_by(id: @collection_id) unless owner?)
+                    (user.collections.physical.viewable_by_link.find_by(id: @collection_id) unless owner?)
     end
 
     def requested_missing?

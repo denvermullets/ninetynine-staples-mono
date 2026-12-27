@@ -32,7 +32,7 @@ class CollectionsController < ApplicationController
     if @collection.update(collection_params)
       redirect_back fallback_location: root_path, notice: 'Collection updated successfully'
     else
-      redirect_back fallback_location: root_path, alert: 'Failed to update collection'
+      redirect_back fallback_location: root_path, alert: @collection.errors.full_messages.to_sentence
     end
   end
 
@@ -42,7 +42,7 @@ class CollectionsController < ApplicationController
 
     render partial: 'deck_builder/confirm_modal', locals: {
       title: "Delete #{kind}", confirm_text: "Delete #{kind}", frame_id: frame_id, turbo_frame: frame_id,
-      danger: true, message: destroy_confirmation_message, confirm_method: :delete,
+      danger: true, message: helpers.destroy_collection_message(@collection), confirm_method: :delete,
       confirm_url: collection_path(@collection, **decks_index_params)
     }
   end
@@ -140,12 +140,6 @@ class CollectionsController < ApplicationController
   end
 
   def set_collection = @collection = Collection.find(params[:id])
-
-  def destroy_confirmation_message
-    value = helpers.number_to_currency(@collection.total_value || 0)
-    "Are you sure? This permanently deletes \"#{@collection.name}\" and removes its " \
-      "#{@collection.total_cards} cards (#{value}) from your collection. This cannot be undone."
-  end
 
   def ensure_owner
     redirect_to root_path, alert: 'Access denied' unless @collection.user_id == current_user.id

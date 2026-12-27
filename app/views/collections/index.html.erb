@@ -197,7 +197,7 @@
                          name: col.name,
                          description: col.description,
                          card: col.display_cover_card,
-                         link: show_path,
+                         link: col.digital_deck? ? deck_builder_path(col) : show_path,
                          active: col.id == params[:collection_id].to_i,
                          collection: col,
                          is_owner: is_own_collection

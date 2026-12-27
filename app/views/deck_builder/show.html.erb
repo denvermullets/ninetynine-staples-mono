@@ -27,7 +27,7 @@
                 text-accent-400 border border-accent-400
               "
             >
-              Build Mode
+              <%= @deck.digital_deck? ? 'Digital Deck' : 'Build Mode' %>
             </span>
           <% else %>
             <span
@@ -303,7 +303,7 @@
       <!-- Card Preview (desktop only) -->
       <%
         # Show commander first if this is a commander deck, otherwise first card
-        preview_card = if @deck.commander_deck? && @deck.commanders.any?
+        preview_card = if @deck.commander_format? && @deck.commanders.any?
                          @deck.commanders.first.magic_card
                        else
                          @grouped_cards.values.flatten.first&.magic_card
@@ -341,7 +341,9 @@
     <div class="flex-1 min-w-0">
       <!-- Stats & Bracket Detection -->
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 mb-4">
-        <% if @deck.commander_deck? %>
+        <%# a digital deck gets both frames up front: setting a commander is what fills them %>
+
+        <% if @deck.commander_deck? || @deck.digital_deck? %>
           <%= turbo_frame_tag 'deck_bracket' do %>
             <%= render partial: 'deck_bracket',
                        locals: { bracket_result: @bracket_result, deck: @deck, is_owner: @is_owner,
@@ -357,7 +359,7 @@
       </div>
 
       <!-- Violations -->
-      <% if @deck.commander_deck? %>
+      <% if @deck.commander_deck? || @deck.digital_deck? %>
         <div class="mb-4">
           <%= turbo_frame_tag 'deck_violations' do %>
             <%= render partial: 'violations', locals: { violations_result: @violations_result } %>

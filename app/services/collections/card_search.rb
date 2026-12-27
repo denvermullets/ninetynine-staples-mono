@@ -46,9 +46,11 @@ module Collections
       return cards.merge(CollectionMagicCard.tradeable).merge(Collection.publicly_listed) if @tradeable
       # one picked collection has already passed CollectionsController#enforce_visibility; across
       # them all, a visitor sees only what the owner lists, never an unlisted or private shelf
-      return cards if viewer_id || @params[:collection_id].present?
+      return cards if @params[:collection_id].present?
 
-      cards.merge(Collection.publicly_listed)
+      # a digital deck's cards aren't owned, so they only show when that deck is the one picked
+      cards = cards.merge(Collection.physical)
+      viewer_id ? cards : cards.merge(Collection.publicly_listed)
     end
 
     def sorted(cards)

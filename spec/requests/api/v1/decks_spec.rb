@@ -47,6 +47,20 @@ RSpec.describe 'API v1 decks', type: :request do
       expect(data.pluck('id')).to contain_exactly(deck.id, modern.id)
     end
 
+    it 'mixes digital decks in with type=commander, with a commander or without' do
+      digital = create(:collection, user: api_user, collection_type: 'digital_deck')
+      bare = create(:collection, user: api_user, collection_type: 'digital_deck')
+      create(:collection_magic_card, collection: digital, magic_card: create(:magic_card), board_type: 'commander',
+                                     quantity: 0, staged: true, staged_quantity: 1)
+
+      get '/api/v1/decks', params: { type: 'commander' }, headers: api_headers
+
+      expect(response.parsed_body['data']).to contain_exactly(
+        include('id' => digital.id, 'collection_type' => 'digital_deck', 'card_count' => 1),
+        include('id' => bare.id, 'card_count' => 0)
+      )
+    end
+
     it 'narrows to commander decks with type=commander' do
       commander = create(:collection, user: api_user, collection_type: 'commander_deck')
       create(:collection, user: api_user, collection_type: 'deck')

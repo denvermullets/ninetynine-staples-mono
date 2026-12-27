@@ -31,9 +31,14 @@
       <%= f.label :collection_type, class: "block text-sm font-medium " %>
 
       <%= f.select :collection_type,
-          options_for_select([['Collection', 'collection'], ['Deck', 'deck'], ['Commander Deck', 'commander_deck']], @collection.collection_type || params[:collection_type] || 'collection'),
+          options_for_select([['Collection', 'collection'], ['Deck', 'deck'], ['Commander Deck', 'commander_deck'], ['Digital Deck', 'digital_deck']], @collection.collection_type || params[:collection_type] || 'collection'),
           {},
           class: "mt-1 block w-full rounded-md bg-background border-highlight focus:border-accent-50 focus:ring-accent-50" %>
+
+      <p class="mt-1 text-xs text-grey-text/75">
+        A digital deck is for brewing and playtesting. Its cards never count
+        toward your collection or its value.
+      </p>
     </div>
 
     <div class="mt-6">

@@ -79,6 +79,11 @@ class User < ApplicationRecord
     collection_magic_cards.offerable.merge(Collection.publicly_listed)
   end
 
+  # the ones that can hold real cards, for anything that adds, moves or reports on owned copies
+  def ordered_physical_collections
+    ordered_collections.reject(&:digital_deck?)
+  end
+
   def ordered_collections
     order = collection_order
     if order.present?

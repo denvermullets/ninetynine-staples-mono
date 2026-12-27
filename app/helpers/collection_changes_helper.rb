@@ -26,7 +26,7 @@ module CollectionChangesHelper
     return edit_phrases(change.details) unless change.card?
 
     details = change.details
-    [*copies_phrases(details['copies']), status_phrase(details['status']), board_phrase(details['board']),
+    [*copies_phrases(details['copies']), status_phrase(change), board_phrase(details['board']),
      source_phrase(details['source']), *trade_phrases(details['trade']),
      related_phrase(change)].compact
   end
@@ -45,6 +45,7 @@ module CollectionChangesHelper
     first = entry.changes.first
     case first.reason
     when 'import' then 'Imported from CSV'
+    when 'decklist' then 'Imported a decklist'
     when 'precon' then 'Imported a precon'
     when 'merge' then "Merged in #{first.related_name}"
     when 'finalize' then first.details.key?('status') ? 'Finalized' : "Moved to #{first.related_name}"
@@ -66,8 +67,10 @@ module CollectionChangesHelper
     end
   end
 
-  def status_phrase(status)
-    return unless status
+  # every card in a digital deck is staged, so saying so would only be noise
+  def status_phrase(change)
+    status = change.details['status']
+    return if status.nil? || change.collection.digital_deck?
 
     before, after = status
     return after if before.nil?

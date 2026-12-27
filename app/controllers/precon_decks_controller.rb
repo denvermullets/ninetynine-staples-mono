@@ -53,7 +53,7 @@ class PreconDecksController < ApplicationController
     card_preloads = [:boxset, :colors, { magic_card_color_idents: :color }]
     @precon_deck = PreconDeck.includes(precon_deck_cards: { magic_card: card_preloads })
                              .find(params[:id])
-    @collections = current_user&.ordered_collections || []
+    @collections = current_user&.ordered_physical_collections || []
   end
 
   def set_view_options
@@ -90,7 +90,7 @@ class PreconDecksController < ApplicationController
 
   def find_or_create_collection
     if params[:collection_id].present?
-      current_user.collections.find(params[:collection_id])
+      current_user.collections.physical.find(params[:collection_id])
     else
       current_user.collections.create!(
         name: params[:collection_name],

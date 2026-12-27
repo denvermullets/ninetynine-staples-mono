@@ -8,7 +8,7 @@
 class CollectionChange < ApplicationRecord
   CARD_ACTIONS = %w[added removed changed].freeze
   COLLECTION_ACTIONS = %w[created edited tagged untagged].freeze
-  REASONS = %w[transfer finalize import precon merge trade].freeze
+  REASONS = %w[transfer finalize import decklist precon merge trade].freeze
 
   belongs_to :collection
   belongs_to :magic_card, optional: true

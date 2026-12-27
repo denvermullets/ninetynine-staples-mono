@@ -96,7 +96,7 @@
       <label class="<%= label %>">
         Collection
         <%= f.select :collection_id,
-          [['All collections', nil]] + current_user.ordered_collections.map { |collection| [collection.name, collection.id] },
+          [['All collections', nil]] + current_user.ordered_physical_collections.map { |collection| [collection.name, collection.id] },
           {}, id: nil, class: input %>
       </label>
     </div>
@@ -195,7 +195,7 @@
         <label class="col-span-2 <%= label %>">
           Collection
           <%= f.select :collection_id,
-            [['All collections', nil]] + current_user.ordered_collections.map { |collection| [collection.name, collection.id] },
+            [['All collections', nil]] + current_user.ordered_physical_collections.map { |collection| [collection.name, collection.id] },
             {}, id: nil, class: input %>
         </label>
       <% end %>

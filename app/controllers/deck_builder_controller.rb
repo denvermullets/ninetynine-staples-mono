@@ -8,6 +8,7 @@ class DeckBuilderController < ApplicationController
   include DecksIndexStream
   include OwnCollectionParams
 
+  before_action :prefer_full_page, only: :show
   before_action :set_deck
   before_action :set_deck_view_defaults
   before_action :authenticate_user!, except: %i[show view_card combos violations export_modal]
@@ -68,7 +69,7 @@ class DeckBuilderController < ApplicationController
   def update_deck
     update_params = deck_params.to_h
     update_params[:tag_ids] = update_params[:tag_ids]&.reject(&:blank?) || []
-    return render_error_toast('Failed to update deck') unless @deck.update(update_params)
+    return render_error_toast(@deck.errors.full_messages.to_sentence) unless @deck.update(update_params)
 
     from_decks_index? ? render_decks_index_update : render_update_deck_success
   end
@@ -114,6 +115,12 @@ class DeckBuilderController < ApplicationController
 
   private
 
+  # The stream only redraws parts of a deck page that is already open, and the page's own controls ask for
+  # nothing else. A form's redirect accepts either, listing the stream first, and has to get the page.
+  def prefer_full_page
+    request.format = :html if request.accept.to_s.include?('text/html')
+  end
+
   def find_filtered_card(oracle_id)
     return unless oracle_id.present?
 
@@ -138,8 +145,9 @@ class DeckBuilderController < ApplicationController
                                          viewer: current_user)
     @staged_cards, @needed_cards, @owned_cards = result.values_at(:staged_cards, :needed_cards, :owned_cards)
     @grouped_cards, @stats = result.values_at(:grouped_cards, :stats)
-    @bracket_result = result[:bracket_result]
-    @violations_result = result[:violations_result]
+    # only commander decks show these, and a digital deck may not have its commander yet
+    judged = @deck.commander_format? ? result : {}
+    @bracket_result, @violations_result = judged.values_at(:bracket_result, :violations_result)
     @deck_tokens = DeckBuilder::LoadTokens.call(deck: @deck)
   end
 
