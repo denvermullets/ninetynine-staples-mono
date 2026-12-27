@@ -14,6 +14,9 @@
 # The scope toggle ("My Collection") is how ownership is expressed here. Builder#apply_having
 # would drop them silently, so they come back in `unsupported` for the panel to report instead.
 #
+# A digital deck takes nothing out of a collection, so its search leaves ownership out altogether: one
+# newest-printing row per card, whatever the scope.
+#
 module DeckBuilder
   class Search < Service
     CARD_TYPES = %i[regular foil proxy proxy_foil].freeze
@@ -51,6 +54,7 @@ module DeckBuilder
 
     def results
       return [] unless searchable?
+      return build_latest_results(@limit) if @deck.digital_deck?
 
       @scope == 'owned' ? search_owned_only : search_all_cards
     end
@@ -135,10 +139,7 @@ module DeckBuilder
     end
 
     def already_in_deck?(cmc)
-      row = { magic_card_id: cmc.magic_card_id }
-      # a digital deck's rows don't record where a card was found
-      row[:source_collection_id] = cmc.collection_id unless @deck.digital_deck?
-      @deck.collection_magic_cards.exists?(row)
+      @deck.collection_magic_cards.exists?(magic_card_id: cmc.magic_card_id, source_collection_id: cmc.collection_id)
     end
 
     def build_latest_results(limit)
@@ -162,13 +163,16 @@ module DeckBuilder
     end
 
     def build_latest_result(card)
+      return { type: :latest, card: card, already_in_deck: any_printing_in_deck?(card) } if @deck.digital_deck?
+
       deck_card = @deck.collection_magic_cards.find_by(magic_card_id: card.id)
-      {
-        type: :latest,
-        card: card,
-        already_in_deck: deck_card.present?,
-        deck_card_planned: !@deck.digital_deck? && deck_card&.planned?
-      }
+      { type: :latest, card: card, already_in_deck: deck_card.present?, deck_card_planned: deck_card&.planned? }
+    end
+
+    # an imported list rarely holds the newest printing, which is the one shown here
+    def any_printing_in_deck?(card)
+      @deck_card_names ||= @deck.collection_magic_cards.joins(:magic_card).pluck('magic_cards.name').to_set
+      @deck_card_names.include?(card.name)
     end
 
     # viewer_id lets otag: see the tags this user added - the panel only ever searches their own

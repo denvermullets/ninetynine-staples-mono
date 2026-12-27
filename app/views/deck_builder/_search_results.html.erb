@@ -12,8 +12,11 @@
 <% if search.unsupported.present? %>
   <p class="mb-2 text-xs text-red-400">
     <%= search.unsupported.map { |key| "#{key}:" }.join(", ") %>
-    <%= search.unsupported.one? ? "does not work here" : "do not work here" %> —
-    use the My Collection tab to limit this search to cards you own.
+    <%= search.unsupported.one? ? "does not work here" : "do not work here" %>
+
+    <% unless deck.digital_deck? %>
+      — use the My Collection tab to limit this search to cards you own.
+    <% end %>
   </p>
 <% end %>
 
