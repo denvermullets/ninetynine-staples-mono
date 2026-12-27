@@ -39,6 +39,7 @@ module Decks
         SELECT 1 FROM collection_magic_cards
         WHERE collection_magic_cards.collection_id = collections.id
         AND collection_magic_cards.staged = true
+        AND collections.collection_type <> 'digital_deck'
       ) AS is_building
     SQL
 

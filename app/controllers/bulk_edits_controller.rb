@@ -12,7 +12,7 @@ class BulkEditsController < ApplicationController
   def load_table
     return handle_empty_params if unscoped_request?
 
-    @collections = current_user.ordered_collections
+    @collections = current_user.ordered_physical_collections
     @boxset = determine_boxset
     load_cards
 
@@ -34,7 +34,7 @@ class BulkEditsController < ApplicationController
   private
 
   def setup_index_defaults
-    @collections = current_user.ordered_collections
+    @collections = current_user.ordered_physical_collections
     @options = build_boxset_options
     @default_code = set_default_boxset
     @boxset = nil

@@ -86,7 +86,7 @@ module Decks
     end
 
     def by_format
-      @decks.group_by(&:collection_type)
+      @decks.group_by { |deck| deck.listed_as_commander_deck? ? 'commander_deck' : deck.collection_type }
             .sort_by { |type, _| [type == 'commander_deck' ? 0 : 1, type.to_s] }
             .map do |type, decks|
               Group.new(key: "format-#{type}", label: format_label(type), decks: decks)

@@ -33,7 +33,7 @@
           <span class="text-grey-text/70">Linked deck:</span>
 
           <%= link_to @tracked_deck.collection.name,
-              deck_show_path(@tracked_deck.user.username, @tracked_deck.collection_id),
+              @tracked_deck.collection.digital_deck? ? deck_builder_path(@tracked_deck.collection) : deck_show_path(@tracked_deck.user.username, @tracked_deck.collection_id),
               class: 'text-accent-50 hover:text-accent-100' %>
         </p>
       <% else %>

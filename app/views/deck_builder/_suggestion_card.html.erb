@@ -137,17 +137,19 @@
           >
             Add
           </button>
-          <button
-            data-add-card-target="addPlannedButton"
-            data-action="click->add-card#addPlanned"
-            class="
-              flex-1 px-2 py-1 text-xs border rounded border-accent-400/50
-              text-accent-400 hover:bg-accent-400/10 transition
-              cursor-pointer
-            "
-          >
-            Add as needed
-          </button>
+          <% unless deck.digital_deck? %>
+            <button
+              data-add-card-target="addPlannedButton"
+              data-action="click->add-card#addPlanned"
+              class="
+                flex-1 px-2 py-1 text-xs border rounded border-accent-400/50
+                text-accent-400 hover:bg-accent-400/10 transition
+                cursor-pointer
+              "
+            >
+              Add as needed
+            </button>
+          <% end %>
         <% end %>
       </div>
     </div>

@@ -1,7 +1,7 @@
 module DeckRules
   # -> { deck_combo_id => Bracket }, for the unfinished combos that would move the deck to a higher bracket
   # than the one it is detected at now. Each is judged on its own, by the rules DetectBracket uses, as if its
-  # missing cards were in the deck. Commander decks only.
+  # missing cards were in the deck. Commander decks only, digital ones included.
   class ComboBrackets < Service
     def initialize(deck:, deck_combos:)
       @deck = deck
@@ -9,7 +9,7 @@ module DeckRules
     end
 
     def call
-      return {} if @deck_combos.empty? || !@deck.commander_deck?
+      return {} if @deck_combos.empty? || !@deck.commander_format?
 
       current = detect
       return {} unless current

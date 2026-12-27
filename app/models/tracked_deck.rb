@@ -74,7 +74,7 @@ class TrackedDeck < ApplicationRecord
   private
 
   def collection_must_be_own_commander_deck
-    return if collection&.user_id == user_id && collection&.commander_deck?
+    return if collection&.user_id == user_id && collection&.listed_as_commander_deck?
 
     errors.add(:collection, 'must be one of your commander decks')
   end

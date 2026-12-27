@@ -42,8 +42,15 @@ module DeckRules
       end
     end
 
+    # rules are written for commander decks or for plain ones, and a digital deck is either
+    def rules_deck_type
+      return @deck.collection_type unless @deck.digital_deck?
+
+      @deck.commander_format? ? 'commander_deck' : 'deck'
+    end
+
     def resolve_rules(target_bracket)
-      deck_type = @deck.collection_type
+      deck_type = rules_deck_type
       bracket_rules = if target_bracket
                         DeckRule.enabled.for_bracket(target_bracket).applicable_to(deck_type)
                       else

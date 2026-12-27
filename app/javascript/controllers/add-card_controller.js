@@ -16,6 +16,7 @@ export default class extends Controller {
     cardId: Number,
     collectionId: Number,
     cardType: String,
+    digital: Boolean,
   };
 
   connect() {
@@ -88,7 +89,7 @@ export default class extends Controller {
       const currentValue = select.value;
       select.innerHTML = "";
 
-      if (nonFoilAvailable) {
+      if (nonFoilAvailable || (this.digitalValue && !foilAvailable)) {
         const option = document.createElement("option");
         option.value = "regular";
         option.textContent = "Regular";
@@ -100,16 +101,18 @@ export default class extends Controller {
         option.textContent = "Foil";
         select.appendChild(option);
       }
-      // Proxy options are always available
-      const proxyOption = document.createElement("option");
-      proxyOption.value = "proxy";
-      proxyOption.textContent = "Proxy";
-      select.appendChild(proxyOption);
+      // Any card can be proxied, but a digital deck has no real copies to stand in for
+      if (!this.digitalValue) {
+        const proxyOption = document.createElement("option");
+        proxyOption.value = "proxy";
+        proxyOption.textContent = "Proxy";
+        select.appendChild(proxyOption);
 
-      const foilProxyOption = document.createElement("option");
-      foilProxyOption.value = "foil_proxy";
-      foilProxyOption.textContent = "Foil Proxy";
-      select.appendChild(foilProxyOption);
+        const foilProxyOption = document.createElement("option");
+        foilProxyOption.value = "foil_proxy";
+        foilProxyOption.textContent = "Foil Proxy";
+        select.appendChild(foilProxyOption);
+      }
 
       // Try to restore previous selection, or select first available
       if ([...select.options].some((opt) => opt.value === currentValue)) {
@@ -130,7 +133,8 @@ export default class extends Controller {
     const foilBtn = this.element.querySelector('button[data-card-type="foil"]');
 
     if (regularBtn) {
-      regularBtn.classList.toggle("hidden", !nonFoilAvailable);
+      const offered = nonFoilAvailable || (this.digitalValue && !foilAvailable);
+      regularBtn.classList.toggle("hidden", !offered);
     }
     if (foilBtn) {
       foilBtn.classList.toggle("hidden", !foilAvailable);

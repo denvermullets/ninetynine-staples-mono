@@ -14,7 +14,7 @@ module Collections
         collections: ordered_collections,
         collections_value: user_collections.sum(:total_value),
         collection_history: build_collection_history,
-        boxset_options: BoxsetOptions.call(collections: @user.collections_listed_to(@current_user),
+        boxset_options: BoxsetOptions.call(collections: @user.collections_listed_to(@current_user).physical,
                                            collection_id: @collection_id)
       }
     end

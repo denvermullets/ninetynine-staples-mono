@@ -135,10 +135,10 @@ module DeckBuilder
     end
 
     def already_in_deck?(cmc)
-      @deck.collection_magic_cards.exists?(
-        magic_card_id: cmc.magic_card_id,
-        source_collection_id: cmc.collection_id
-      )
+      row = { magic_card_id: cmc.magic_card_id }
+      # a digital deck's rows don't record where a card was found
+      row[:source_collection_id] = cmc.collection_id unless @deck.digital_deck?
+      @deck.collection_magic_cards.exists?(row)
     end
 
     def build_latest_results(limit)
@@ -167,7 +167,7 @@ module DeckBuilder
         type: :latest,
         card: card,
         already_in_deck: deck_card.present?,
-        deck_card_planned: deck_card&.planned?
+        deck_card_planned: !@deck.digital_deck? && deck_card&.planned?
       }
     end
 

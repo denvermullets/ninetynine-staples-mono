@@ -37,7 +37,7 @@ module DeckBuilder
     def detect_bracket
       result = DeckRules::DetectBracket.call(deck: @deck)
       level = result[:detected_bracket]&.level
-      Collection.where(id: @deck.id).save_detected_bracket(level) if @deck.commander_deck?
+      Collection.where(id: @deck.id).save_detected_bracket(level) if @deck.commander_format?
       result
     end
 
@@ -60,7 +60,7 @@ module DeckBuilder
       {
         total: cards.sum(&:display_quantity),
         staged: staged_owned.sum(&:total_staged),
-        planned: planned.sum(&:total_staged),
+        planned: planned_count(planned),
         needed: needed.sum(&:display_quantity),
         owned: owned.sum(&:display_quantity),
         value: calculate_deck_value(cards),
@@ -68,6 +68,9 @@ module DeckBuilder
         proxy_value: calculate_proxy_value(cards)
       }
     end
+
+    # every card in a digital deck is planned, so there the count would only repeat the total
+    def planned_count(planned) = @deck.digital_deck? ? 0 : planned.sum(&:total_staged)
 
     def calculate_deck_value(cards)
       cards.sum(&:display_value)

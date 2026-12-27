@@ -197,6 +197,7 @@ Rails.application.routes.draw do
       get :export_modal
       get :bulk_import
       get :bulk_import_search
+      post :import_decklist
       get :combos
       post :refresh_combos
       get :violations

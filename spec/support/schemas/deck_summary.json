@@ -9,7 +9,7 @@
   "properties": {
     "id": { "type": "integer" },
     "name": { "type": "string" },
-    "collection_type": { "type": "string", "pattern": "^(.+_)?deck$", "description": "deck, commander_deck, or another *_deck type." },
+    "collection_type": { "type": "string", "pattern": "^(.+_)?deck$", "description": "deck, commander_deck, digital_deck (a brew whose cards the owner does not own), or another *_deck type." },
     "is_public": { "type": "boolean", "description": "true only when visibility is public. Kept for older clients." },
     "visibility": { "enum": ["public", "unlisted", "private"], "description": "public is listed on the owner's pages; unlisted opens by id but is listed nowhere; private is the owner's only." },
     "bracket_level": { "type": ["integer", "null"], "minimum": 1, "maximum": 5, "description": "The owner's own call. null when they haven't set one." },

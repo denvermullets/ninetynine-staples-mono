@@ -26,7 +26,7 @@
 <% else %>
   <div class="border rounded-xl bg-foreground border-highlight sm:p-4">
     <% if view_mode == 'card' %>
-      <%= render partial: 'deck_cards_visual', locals: { grouped_cards: grouped_cards, is_owner: is_owner } %>
+      <%= render partial: 'deck_cards_visual', locals: { grouped_cards: grouped_cards, is_owner: is_owner, deck: deck } %>
     <% else %>
       <%= render partial: 'deck_cards_list', locals: { grouped_cards: grouped_cards, is_owner: is_owner, deck: deck, combo_card_oracle_ids: combo_card_oracle_ids, sort_by: sort_by } %>
     <% end %>

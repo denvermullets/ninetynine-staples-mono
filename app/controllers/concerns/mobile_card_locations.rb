@@ -13,7 +13,7 @@ module MobileCardLocations
                           .where(collections: { user_id: current_user.id })
                           .preload(:collection).order('collections.name'),
       other_printing_locations: card.other_printing_locations(current_user),
-      collections: current_user.ordered_collections
+      collections: current_user.ordered_physical_collections
     }
   end
 

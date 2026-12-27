@@ -14,12 +14,20 @@ module DeckBuilder
       'proxy_foil' => :proxy_foil_quantity
     }.freeze
 
+    # a digital deck has no real cards to stand in for, so a proxy is just the finish it copies
+    DIGITAL_FINISHES = { 'proxy' => 'regular', 'proxy_foil' => 'foil', 'foil_proxy' => 'foil' }.freeze
+
     def initialize(deck:, magic_card_id:, source_collection_id: nil, card_type: 'regular', quantity: 1)
       @deck = deck
       @magic_card = MagicCard.find(magic_card_id)
       @source_collection_id = source_collection_id.presence
       @card_type = card_type.to_s
       @quantity = [quantity.to_i, 0].max
+      return unless deck.digital_deck?
+
+      # nothing is taken out of a collection, whichever one the card was found in
+      @source_collection_id = nil
+      @card_type = DIGITAL_FINISHES.fetch(@card_type, @card_type)
     end
 
     def call

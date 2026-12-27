@@ -1,12 +1,15 @@
 module Decks
-  # -> { collection_id => Bracket }, the detected bracket for a page of decks. Commander decks only.
+  # -> { collection_id => Bracket }, the detected bracket for a page of decks. Commander decks only,
+  # digital ones included.
   #
   # Read from the level saved on the deck. Decks without one go through DeckRules::DetectBracket, so the
   # answer always agrees with the deck builder, and the result is saved for next time. The lookups its
   # rules would repeat for every deck are loaded here once and handed over as context.
   class DetectedBrackets < Service
     def initialize(collections:)
-      @decks = collections.select(&:commander_deck?)
+      digital = collections.select(&:digital_deck?)
+      with_commander = digital.any? ? Collection.commander_format.where(id: digital.map(&:id)).ids : []
+      @decks = collections.select { |deck| deck.commander_deck? || with_commander.include?(deck.id) }
     end
 
     def call

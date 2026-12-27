@@ -63,7 +63,8 @@
               options_for_select([
                 ['Collection', 'collection'],
                 ['Standard Deck', 'deck'],
-                ['Commander Deck', 'commander_deck']
+                ['Commander Deck', 'commander_deck'],
+                ['Digital Deck', 'digital_deck']
               ], collection.collection_type),
               {},
               class: "w-full rounded-md bg-background border-highlight text-white focus:border-accent-50 focus:ring-accent-50" %>
@@ -87,7 +88,7 @@
               class: "w-full rounded-md bg-background border-highlight text-white focus:border-accent-50 focus:ring-accent-50" %>
         </div>
 
-        <% if collection.commander_deck? %>
+        <% if collection.commander_format? %>
           <div>
             <%= f.label :bracket_level, "Bracket", class: "block text-sm font-medium text-grey-text mb-1" %>
 

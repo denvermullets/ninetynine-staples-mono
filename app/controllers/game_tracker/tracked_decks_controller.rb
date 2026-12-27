@@ -58,7 +58,7 @@ module GameTracker
       commander = MagicCard.find_by(id: params[:commander_id])
       collections = if commander
                       current_user.collections
-                                  .where(collection_type: 'commander_deck')
+                                  .commander_decks
                                   .joins(collection_magic_cards: :magic_card)
                                   .where(collection_magic_cards: { board_type: 'commander' })
                                   .where(magic_cards: { scryfall_oracle_id: commander.scryfall_oracle_id })

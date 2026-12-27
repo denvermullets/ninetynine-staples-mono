@@ -1,0 +1,18 @@
+<%# bulk_import for a digital deck: the whole list at once, with no copies to pick %>
+<div class="flex flex-col min-h-screen bg-background">
+  <div class="px-4 py-4 border-b border-highlight bg-foreground">
+    <div class="flex items-center gap-4">
+      <%= link_to 'Back', deck_builder_path(@deck, **deck_view_state),
+          class: 'text-accent-50 hover:text-accent-400 transition text-sm' %>
+
+      <div>
+        <h1 class="text-xl font-semibold text-white">Import Decklist</h1>
+        <p class="text-sm text-grey-text"><%= @deck.name %></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="decklist_import" class="flex-1 px-4 py-6 max-w-2xl mx-auto w-full">
+    <%= render partial: 'deck_builder/decklist_import', locals: { deck: @deck } %>
+  </div>
+</div>

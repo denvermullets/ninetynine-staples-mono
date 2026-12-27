@@ -12,6 +12,7 @@ module DeckBuilder
     def call
       return error_result('Invalid card type') unless CARD_TYPES.include?(@card_type)
       return error_result('No quantity specified') if @quantity.zero?
+      return add_to_digital_deck if @deck.digital_deck?
 
       ActiveRecord::Base.transaction do
         card = find_or_create_owned_card
@@ -26,6 +27,11 @@ module DeckBuilder
     end
 
     private
+
+    # the other decks take a new card as owned; a digital deck never owns any
+    def add_to_digital_deck
+      AddCard.call(deck: @deck, magic_card_id: @magic_card.id, card_type: @card_type, quantity: @quantity)
+    end
 
     def find_or_create_owned_card
       existing = @deck.collection_magic_cards.find_by(

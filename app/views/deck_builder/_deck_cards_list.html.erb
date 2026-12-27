@@ -41,6 +41,8 @@
             is_staged_owned = card.staged? && card.from_owned_collection?
             is_staged_planned = card.staged? && card.planned?
             is_needed = card.needed?
+            # every card in a digital deck is planned, so there it goes unmarked
+            show_planned = is_staged_planned && !deck.digital_deck?
             is_finalized = !card.staged? && !card.needed?
             has_badges = card.source_issue || card.display_foil? || card.display_proxy? ||
                          card.magic_card.game_changer.present? || card.magic_card.card_side == 'b'
@@ -70,7 +72,9 @@
               data-context-menu-edit-quantity-url-value="<%= edit_quantity_modal_deck_builder_path(deck, card_id: card.id) %>"
               <% if is_staged_planned %>
                 data-context-menu-swap-printing-url-value="<%= swap_printing_modal_deck_builder_path(deck, card_id: card.id) %>"
-                data-context-menu-swap-source-url-value="<%= swap_source_modal_deck_builder_path(deck, card_id: card.id) %>"
+                <% if show_planned %>
+                  data-context-menu-swap-source-url-value="<%= swap_source_modal_deck_builder_path(deck, card_id: card.id) %>"
+                <% end %>
               <% end %>
               <% if is_staged_owned %>
                 data-context-menu-swap-printing-url-value="<%= swap_printing_modal_deck_builder_path(deck, card_id: card.id) %>"
@@ -103,7 +107,7 @@
                 'text-red-400'
                 elsif card.staged? && card.from_owned_collection?
                 'text-blue-400'
-                elsif card.staged? && card.planned?
+                elsif show_planned
                 'text-accent-400'
                 elsif card.needed?
                 'text-orange-400'
@@ -122,7 +126,7 @@
                 <span class="text-xs font-normal opacity-75">
                   (from <%= card.source_collection.name.truncate(15) %>)
                 </span>
-              <% elsif card.staged? && card.planned? %>
+              <% elsif show_planned %>
                 <span class="text-xs font-normal opacity-75">(planned)</span>
               <% elsif card.needed? %>
                 <span class="text-xs font-normal opacity-75">(need)</span>
@@ -329,17 +333,19 @@
                   >
                     Swap Printing
                   </button>
-                  <button
-                    type="button"
-                    data-action="click->context-menu#swapSource"
-                    class="
-                      block w-full px-4 py-2 text-left text-sm
-                      text-grey-text hover:bg-background hover:text-white
-                      transition cursor-pointer whitespace-nowrap
-                    "
-                  >
-                    Source from Collection
-                  </button>
+                  <% if show_planned %>
+                    <button
+                      type="button"
+                      data-action="click->context-menu#swapSource"
+                      class="
+                        block w-full px-4 py-2 text-left text-sm
+                        text-grey-text hover:bg-background hover:text-white
+                        transition cursor-pointer whitespace-nowrap
+                      "
+                    >
+                      Source from Collection
+                    </button>
+                  <% end %>
                 <% end %>
                 <% if is_staged_owned %>
                   <button
