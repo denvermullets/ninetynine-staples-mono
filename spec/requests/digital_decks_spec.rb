@@ -69,6 +69,20 @@ RSpec.describe 'Digital decks', type: :request do
     expect(response.body).not_to match(/proxy|Add as Planned/i)
   end
 
+  it 'can add more of a card the deck already has' do
+    row
+    get search_deck_builder_path(deck, q: 'Sol Ring')
+
+    expect(response.body).to include('Already in deck', 'click->add-card#addNew')
+  end
+
+  it "doesn't point to the My Collection tab it doesn't have" do
+    get search_deck_builder_path(deck, q: 'Sol Ring qty>=1')
+
+    expect(response.body).to include('does not work here')
+    expect(response.body).not_to include('My Collection')
+  end
+
   it 'offers no proxies when changing a quantity' do
     get edit_quantity_modal_deck_builder_path(deck, card_id: row.id)
 

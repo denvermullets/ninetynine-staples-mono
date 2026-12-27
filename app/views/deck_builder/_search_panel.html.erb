@@ -10,54 +10,59 @@
   >
     <h2 class="mb-4 text-lg font-semibold text-white">Add Cards</h2>
 
-    <!-- Search Scope Toggle -->
-    <div class="flex mb-3 gap-2">
-      <button
-        data-deck-search-target="scopeAll"
-        data-action="click->deck-search#setScope"
-        data-scope="all"
-        class="
-          flex-1 px-3 py-1.5 text-xs border rounded-lg border-highlight
-          text-grey-text hover:bg-foreground hover:text-accent-50
-          hover:border-accent-50 transition cursor-pointer
-        "
-      >
-        All Cards
-      </button>
-
-      <button
-        data-deck-search-target="scopeOwned"
-        data-action="click->deck-search#setScope"
-        data-scope="owned"
-        class="
-          flex-1 px-3 py-1.5 text-xs border rounded-lg border-highlight
-          text-grey-text hover:bg-foreground hover:text-accent-50
-          hover:border-accent-50 transition cursor-pointer
-        "
-      >
-        My Collection
-      </button>
-
-      <%#
-        Only offered once the deck has a commander - there is nothing to derive suggestions from
-        without one, and the action returns the same empty state either way.
-      %>
-
-      <% if deck_has_commander? %>
+    <%# a digital deck ignores what you own, so until it has a commander there is only one way to search %>
+    <% if !deck.digital_deck? || deck_has_commander? %>
+      <!-- Search Scope Toggle -->
+      <div class="flex mb-3 gap-2">
         <button
-          data-deck-search-target="scopeSuggestions"
+          data-deck-search-target="scopeAll"
           data-action="click->deck-search#setScope"
-          data-scope="suggestions"
+          data-scope="all"
           class="
             flex-1 px-3 py-1.5 text-xs border rounded-lg border-highlight
             text-grey-text hover:bg-foreground hover:text-accent-50
             hover:border-accent-50 transition cursor-pointer
           "
         >
-          Suggestions
+          All Cards
         </button>
-      <% end %>
-    </div>
+
+        <% unless deck.digital_deck? %>
+          <button
+            data-deck-search-target="scopeOwned"
+            data-action="click->deck-search#setScope"
+            data-scope="owned"
+            class="
+              flex-1 px-3 py-1.5 text-xs border rounded-lg border-highlight
+              text-grey-text hover:bg-foreground hover:text-accent-50
+              hover:border-accent-50 transition cursor-pointer
+            "
+          >
+            My Collection
+          </button>
+        <% end %>
+
+        <%#
+          Only offered once the deck has a commander - there is nothing to derive suggestions from
+          without one, and the action returns the same empty state either way.
+        %>
+
+        <% if deck_has_commander? %>
+          <button
+            data-deck-search-target="scopeSuggestions"
+            data-action="click->deck-search#setScope"
+            data-scope="suggestions"
+            class="
+              flex-1 px-3 py-1.5 text-xs border rounded-lg border-highlight
+              text-grey-text hover:bg-foreground hover:text-accent-50
+              hover:border-accent-50 transition cursor-pointer
+            "
+          >
+            Suggestions
+          </button>
+        <% end %>
+      </div>
+    <% end %>
 
     <!-- Search Form -->
     <div data-deck-search-target="searchPane">

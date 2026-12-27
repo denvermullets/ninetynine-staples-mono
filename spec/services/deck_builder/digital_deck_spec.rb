@@ -63,13 +63,32 @@ RSpec.describe 'DeckBuilder on a digital deck', type: :service do
     expect(deck.collection_magic_cards).to be_empty
   end
 
-  it 'marks search results already in the deck, wherever they were found' do
-    add_from_binder
-    results = DeckBuilder::Search.call(query: 'Sol Ring', user: user, deck: deck).results
+  describe 'searching for cards to add' do
+    def search(query, **)
+      DeckBuilder::Search.call(query: query, user: user, deck: deck, **).results
+    end
 
-    expect(results.pluck(:type)).to contain_exactly(:owned, :latest)
-    expect(results).to all(include(already_in_deck: true))
-    expect(results.pluck(:deck_card_planned).compact).to eq([false])
+    it 'lists each card once, owned or not' do
+      unowned = create(:magic_card, name: 'Sol Talisman')
+
+      expect(search('Sol')).to contain_exactly(
+        { type: :latest, card: card, already_in_deck: false },
+        { type: :latest, card: unowned, already_in_deck: false }
+      )
+    end
+
+    it 'ignores a scope limited to owned cards' do
+      unowned = create(:magic_card, name: 'Sol Talisman')
+
+      expect(search('Sol Talisman', scope: 'owned').pluck(:card)).to eq([unowned])
+    end
+
+    it 'marks a card the deck holds in another printing' do
+      add_from_binder
+      newer = create(:magic_card, name: 'Sol Ring', boxset: create(:boxset, release_date: 1.year.from_now))
+
+      expect(search('Sol Ring')).to eq([{ type: :latest, card: newer, already_in_deck: true }])
+    end
   end
 
   it 'totals its cards without calling them planned' do
