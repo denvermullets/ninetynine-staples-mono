@@ -108,7 +108,7 @@
                 elsif card.staged? && card.from_owned_collection?
                 'text-blue-400'
                 elsif show_planned
-                'text-accent-400'
+                card.owned_elsewhere ? 'text-cyan-400' : 'text-accent-400'
                 elsif card.needed?
                 'text-orange-400'
                 elsif combo_card_oracle_ids&.dig(card.magic_card.scryfall_oracle_id) == :included
@@ -127,7 +127,9 @@
                   (from <%= card.source_collection.name.truncate(15) %>)
                 </span>
               <% elsif show_planned %>
-                <span class="text-xs font-normal opacity-75">(planned)</span>
+                <span class="text-xs font-normal opacity-75">
+                  (<%= card.owned_elsewhere ? 'planned, have copies' : 'planned' %>)
+                </span>
               <% elsif card.needed? %>
                 <span class="text-xs font-normal opacity-75">(need)</span>
               <% end %>

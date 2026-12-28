@@ -5,6 +5,11 @@
           class: 'px-2 py-1 sm:px-4 sm:py-2 text-xs sm:text-sm bg-accent-50 text-foreground font-medium rounded-lg border border-accent-50 hover:bg-foreground hover:text-accent-50 transition cursor-pointer',
           data: { turbo_frame: 'deck_modal' } %>
     <% end %>
+    <% if !deck.digital_deck? && deck.collection_magic_cards.planned.exists? %>
+      <%= link_to 'Source Cards', source_next_modal_deck_builder_path(deck, **deck_view_state),
+          class: 'px-2 py-1 sm:px-4 sm:py-2 text-xs sm:text-sm border border-highlight rounded-lg text-grey-text hover:bg-foreground hover:text-accent-50 hover:border-accent-50 transition cursor-pointer',
+          data: { turbo_frame: 'deck_modal' } %>
+    <% end %>
     <% if deck.deck? || deck.commander_deck? || deck.digital_deck? %>
       <%= link_to 'Bulk Import', bulk_import_deck_builder_path(deck),
           class: 'px-2 py-1 sm:px-4 sm:py-2 text-xs sm:text-sm border border-highlight rounded-lg text-grey-text hover:bg-foreground hover:text-accent-50 hover:border-accent-50 transition cursor-pointer',
@@ -20,6 +25,9 @@
       <%= link_to 'Own it?', deck_ownership_path(deck),
           class: 'px-2 py-1 sm:px-4 sm:py-2 text-xs sm:text-sm border border-highlight rounded-lg text-grey-text hover:bg-foreground hover:text-accent-50 hover:border-accent-50 transition cursor-pointer',
           data: { turbo_frame: '_top' } %>
+      <%= link_to 'Convert', confirm_convert_modal_deck_builder_path(deck),
+          class: 'px-2 py-1 sm:px-4 sm:py-2 text-xs sm:text-sm border border-highlight rounded-lg text-grey-text hover:bg-foreground hover:text-accent-50 hover:border-accent-50 transition cursor-pointer',
+          data: { turbo_frame: 'deck_modal' } %>
     <% end %>
     <%= link_to 'Edit', edit_deck_modal_deck_builder_path(deck),
         class: 'px-2 py-1 sm:px-4 sm:py-2 text-xs sm:text-sm border border-highlight rounded-lg text-grey-text hover:bg-foreground hover:text-accent-50 hover:border-accent-50 transition cursor-pointer',

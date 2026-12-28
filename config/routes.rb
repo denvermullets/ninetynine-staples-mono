@@ -193,6 +193,9 @@ Rails.application.routes.draw do
       get :choose_printing_modal
       get :swap_source_modal
       post :swap_source
+      get :source_next_modal
+      get :confirm_convert_modal
+      post :convert_to_commander
       get :edit_quantity_modal
       get :find_replacements_modal
       get :tags_modal

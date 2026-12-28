@@ -137,6 +137,9 @@ class CollectionMagicCard < ApplicationRecord
   # from DeckBuilder::SourceShortfall; nil when the source still covers it
   attr_accessor :source_issue
 
+  # Whether the owner has a copy of this planned card outside the deck, also set by DeckBuilder::LoadCards
+  attr_accessor :owned_elsewhere
+
   def planned?
     staged? && source_collection_id.nil?
   end
