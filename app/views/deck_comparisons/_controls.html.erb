@@ -1,4 +1,4 @@
-<%# the selects sit outside the form and join it by id, so a change re-submits both decks along with them %>
+<%# the selects sit outside the form and join it by id, so a change re-submits it along with them %>
 <% button_class = 'px-3 py-1.5 text-sm border rounded-lg border-highlight text-grey-text hover:text-white transition flex items-center gap-1 cursor-pointer'
   active_class = 'bg-accent-50/20 text-accent-50 border-accent-50'
   select_class = 'px-3 py-1.5 text-sm border rounded-lg bg-background border-highlight text-grey-text focus:border-accent-50 focus:outline-none'
@@ -67,7 +67,7 @@
     <span class="text-sm text-grey-text">Group:</span>
 
     <%= select_tag :grouping, options_for_select(grouping_options, grouping),
-          id: nil, form: 'deck_compare_form', 'aria-label': 'Group cards by',
+          id: nil, form: form_id, 'aria-label': 'Group cards by',
           data: { action: 'change->deck-compare#changeOption' }, class: select_class %>
   </div>
 
@@ -76,7 +76,7 @@
     <span class="text-sm text-grey-text">Sort:</span>
 
     <%= select_tag :sort_by, options_for_select(sort_options, sort_by),
-          id: nil, form: 'deck_compare_form', 'aria-label': 'Sort cards by',
+          id: nil, form: form_id, 'aria-label': 'Sort cards by',
           data: { action: 'change->deck-compare#changeOption' }, class: select_class %>
   </div>
 </div>

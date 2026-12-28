@@ -1,4 +1,4 @@
-<%# the deck builder's card stacks without its staged / needed markers; each card is a DeckComparison::Row %>
+<%# the deck builder's card stacks without its staged / needed markers; each card is a DeckComparison::Row or a DeckOwnership::Row %>
 <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
   <% grouped_cards.each do |group_name, cards| %>
     <div class="p-4 border rounded-xl bg-foreground border-highlight">
@@ -41,8 +41,24 @@
                   right-2 bg-background text-white shadow
                 "
               >
-                <%= card.quantity_label.include?('/') ? card.quantity_label : "x#{card.quantity_label}" %>
+                <%= card.quantity_label.match?(/\D/) ? card.quantity_label : "x#{card.quantity_label}" %>
               </span>
+            <% end %>
+
+            <!-- Where the copies are, readable once the card is expanded -->
+            <% if show_locations && card.locations.any? %>
+              <ul
+                class="
+                  absolute inset-x-0 bottom-0 px-3 py-2 space-y-0.5 text-xs
+                  text-white bg-background
+                "
+              >
+                <% card.locations.each do |location| %>
+                  <li class="truncate" title="<%= location.label %>">
+                    <%= location.label %>
+                  </li>
+                <% end %>
+              </ul>
             <% end %>
 
             <% if card.magic_card.game_changer.present? %>

@@ -1,0 +1,91 @@
+<% tab_class = 'px-3 py-1.5 text-sm border rounded-lg border-highlight hover:text-white transition cursor-pointer'
+  active_class = 'bg-accent-50/20 text-accent-50 border-accent-50' %>
+
+<div class="flex flex-col gap-4 md:flex-row">
+  <div class="w-full md:w-80 shrink-0 space-y-4">
+    <%= render partial: 'deck_comparisons/card_preview', locals: {
+      preview_card: grouped[tab.to_sym].values.flatten.first&.magic_card } %>
+
+    <div class="p-4 border rounded-xl bg-foreground border-highlight">
+      <h3 class="mb-3 text-sm font-semibold text-grey-text">Ownership</h3>
+
+      <div class="space-y-2 text-sm">
+        <% ownership[:counts].each do |stat_tab, count| %>
+          <div class="flex justify-between gap-2">
+            <span class="text-grey-text">
+              <%= deck_ownership_tab_label(stat_tab) %>:
+            </span>
+
+            <span class="text-white font-medium">
+              <%= pluralize(count, 'card') %>
+            </span>
+          </div>
+        <% end %>
+
+        <div class="flex justify-between gap-2 pt-2 border-t border-highlight">
+          <span class="text-grey-text">Only in other decks:</span>
+
+          <span class="text-white font-medium">
+            <%= pluralize(ownership[:only_in_decks], 'card') %>
+          </span>
+        </div>
+
+        <div class="flex justify-between gap-2">
+          <span class="text-grey-text">Cost of missing:</span>
+
+          <span class="text-white font-medium">
+            <%= number_to_currency(ownership[:missing_value]) %>
+          </span>
+        </div>
+
+        <% if ownership[:basics].any? %>
+          <div class="pt-2 border-t border-highlight">
+            <div class="flex justify-between gap-2">
+              <span class="text-grey-text">Basic lands (not checked):</span>
+
+              <span class="text-white font-medium">
+                <%= pluralize(ownership[:basics].values.sum, 'card') %>
+              </span>
+            </div>
+
+            <p class="mt-0.5 text-xs text-grey-text/75">
+              <%= ownership[:basics].map { |name, count| "#{count} #{name}" }.join(', ') %>
+            </p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-1 min-w-0">
+    <!-- Tabs: switching is client-side and costs no request -->
+    <div class="flex flex-wrap items-center gap-2 mb-4">
+      <% ownership[:counts].each do |stat_tab, count| %>
+        <button
+          type="button"
+          data-deck-compare-target="tab"
+          data-action="click->deck-compare#switchTab"
+          data-tab="<%= stat_tab %>"
+          class="<%= tab_class %> <%= tab == stat_tab.to_s ? active_class : 'text-grey-text' %>"
+        >
+          <%= deck_ownership_tab_label(stat_tab) %> (<%= count %>)
+        </button>
+      <% end %>
+    </div>
+
+    <%= render partial: 'deck_comparisons/controls', locals: {
+      view_mode: view_mode, grouping: grouping, sort_by: sort_by, form_id: 'deck_ownership_form' } %>
+
+    <% grouped.each do |pane_tab, grouped_cards| %>
+      <div
+        data-deck-compare-target="pane"
+        data-tab="<%= pane_tab %>"
+        class="<%= 'hidden' unless tab == pane_tab.to_s %>"
+      >
+        <%= render partial: 'deck_comparisons/cards', locals: {
+          grouped_cards: grouped_cards, view_mode: view_mode, sort_by: sort_by, show_locations: true,
+          empty_message: deck_ownership_empty_message(pane_tab) } %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,4 +1,4 @@
-<%# read-only copy of the precon deck list; each card is a DeckComparison::Row %>
+<%# read-only copy of the precon deck list; each card is a DeckComparison::Row or a DeckOwnership::Row %>
 <div class="columns-1 lg:columns-2 xl:columns-3 gap-6 space-y-4">
   <% grouped_cards.each do |group_name, cards| %>
     <% group_count = cards.sum(&:quantity)
@@ -32,7 +32,7 @@
             data-card-name="<%= card.magic_card.name %>"
           >
             <!-- Quantity: "12 / 9" when the decks disagree -->
-            <span class="w-14 text-right text-grey-text/75 shrink-0">
+            <span class="w-16 text-right whitespace-nowrap text-grey-text/75 shrink-0">
               <%= card.quantity_label %>
             </span>
 
@@ -67,6 +67,17 @@
               <%= number_to_currency(card.unit_price) %>
             </span>
           </div>
+
+          <!-- Where the copies are, one per line, lined up under the name -->
+          <% if show_locations && card.locations.any? %>
+            <ul class="pb-1.5 pl-18 space-y-0.5 text-xs text-grey-text/75">
+              <% card.locations.each do |location| %>
+                <li class="truncate" title="<%= location.label %>">
+                  <%= location.label %>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
         <% end %>
       </div>
     </details>
