@@ -1,0 +1,38 @@
+<%# the form is the only view state, so it sits outside the frame that every option change reloads %>
+<div class="flex flex-col min-h-screen" data-controller="deck-compare">
+  <div
+    class="
+      flex flex-wrap items-center justify-between gap-2 py-4 border-b
+      page-shell page-shell-full border-highlight bg-foreground
+    "
+  >
+    <div>
+      <h1 class="text-2xl font-semibold text-white">
+        Do I own <%= @deck.name %>?
+      </h1>
+
+      <p class="text-sm text-grey-text">
+        Any printing counts, and so do proxies. A card you have both free and in
+        a deck is on both tabs, and a copy staged for another deck counts as in
+        that deck.
+      </p>
+    </div>
+
+    <%= link_to 'Back to Deck', deck_builder_path(@deck),
+          class: 'px-2 py-1 sm:px-4 sm:py-2 text-xs sm:text-sm border border-highlight rounded-lg text-grey-text hover:bg-foreground hover:text-accent-50 hover:border-accent-50 transition cursor-pointer' %>
+  </div>
+
+  <%= form_with url: deck_ownership_path(@deck), method: :get, id: 'deck_ownership_form',
+        data: { deck_compare_target: 'form', turbo_frame: 'deck_ownership_results' } do |f| %>
+    <%= f.hidden_field :view_mode, value: @view_mode, id: nil, data: { deck_compare_target: 'viewModeInput' } %>
+    <%= f.hidden_field :tab, value: @tab, id: nil, data: { deck_compare_target: 'tabInput' } %>
+  <% end %>
+
+  <div class="py-4 page-shell page-shell-full md:py-8">
+    <%= turbo_frame_tag 'deck_ownership_results' do %>
+      <%= render partial: 'deck_ownerships/results', locals: {
+        ownership: @ownership, grouped: @grouped, view_mode: @view_mode, tab: @tab,
+        grouping: @grouping, sort_by: @sort_by } %>
+    <% end %>
+  </div>
+</div>

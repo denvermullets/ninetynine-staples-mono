@@ -164,6 +164,9 @@ Rails.application.routes.draw do
   get 'deck-compare', to: 'deck_comparisons#show', as: :deck_compare
   post 'deck-compare', to: 'deck_comparisons#create'
 
+  # which cards of a digital deck its owner already has
+  get 'deck-builder/:id/ownership', to: 'deck_ownerships#show', as: :deck_ownership
+
   # Deck builder routes
   resources :deck_builder, path: 'deck-builder', only: [:show] do
     member do
@@ -190,6 +193,9 @@ Rails.application.routes.draw do
       get :choose_printing_modal
       get :swap_source_modal
       post :swap_source
+      get :source_next_modal
+      get :confirm_convert_modal
+      post :convert_to_commander
       get :edit_quantity_modal
       get :find_replacements_modal
       get :tags_modal

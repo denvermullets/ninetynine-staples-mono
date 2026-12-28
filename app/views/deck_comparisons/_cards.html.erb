@@ -1,4 +1,6 @@
-<%# one tab's cards: an empty state, or the list / card view the form asked for %>
+<%# one tab's cards: an empty state, or the list / card view the form asked for. show_locations is for a DeckOwnership::Row, which knows where its copies are %>
+<% show_locations = local_assigns.fetch(:show_locations, false) %>
+
 <% if grouped_cards.empty? %>
   <div
     class="
@@ -10,9 +12,9 @@
     <p class="text-grey-text"><%= empty_message %></p>
   </div>
 <% elsif view_mode == 'card' %>
-  <%= render partial: 'deck_comparisons/cards_visual', locals: { grouped_cards: grouped_cards } %>
+  <%= render partial: 'deck_comparisons/cards_visual', locals: { grouped_cards: grouped_cards, show_locations: show_locations } %>
 <% else %>
   <div class="p-4 border rounded-xl bg-foreground border-highlight">
-    <%= render partial: 'deck_comparisons/cards_list', locals: { grouped_cards: grouped_cards, sort_by: sort_by } %>
+    <%= render partial: 'deck_comparisons/cards_list', locals: { grouped_cards: grouped_cards, sort_by: sort_by, show_locations: show_locations } %>
   </div>
 <% end %>

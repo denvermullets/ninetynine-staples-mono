@@ -5,6 +5,9 @@ module CardAnalysis
   # card has to actually do the thing before being interesting for being unplayed - otherwise the list
   # fills with cards that are unplayed because they are bad.
   #
+  # A digital deck isn't built from a collection, so for one of those ownership is left out: nothing counts as
+  # owned, and combo pieces are offered whether or not you have them.
+  #
   # The only thing standing between this and a list of draft chaff is the CardRole::HIGH_CONFIDENCE gate.
   class CommanderSynergy < Service
     # Cards matching a role the deck needs but the commander does not theme still have to be orderable
@@ -47,8 +50,9 @@ module CardAnalysis
       pieces = combo_pieces
       ranks = gate(rows.map(&:first) | pieces.keys)
       scored = score(rows.select { |oracle_id, _r, _e, _c| ranks.key?(oracle_id) }, themes)
-      ownership = load_ownership(scored.keys | (pieces.keys & ranks.keys))
-      claim_combo_pieces(scored, pieces, ownership)
+      playable = pieces.slice(*ranks.keys)
+      ownership = ignore_ownership? ? {} : load_ownership(scored.keys | playable.keys)
+      claim_combo_pieces(scored, ignore_ownership? ? playable : playable.slice(*ownership.keys))
       [scored, ranks, ownership]
     end
 
@@ -160,16 +164,17 @@ module CardAnalysis
       @deck ? ComboPieces.call(deck: @deck, exclude_oracle_ids: excluded_oracle_ids) : {}
     end
 
-    # Owned pieces only - ownership was only looked up for pieces that passed the gate, so this also
-    # drops anything off-identity, illegal or basic. "This finishes a combo and it is in your binder"
-    # is actionable tonight; a list
-    # of combo pieces to buy is what Commander Spellbook itself is for.
+    def ignore_ownership? = @deck&.digital_deck?
+
+    # Only gated pieces get here, so nothing off-identity, illegal or basic. Outside a digital deck they are
+    # owned ones too: "this finishes a combo and it is in your binder" is actionable tonight; a list of
+    # combo pieces to buy is what Commander Spellbook itself is for.
     #
     # A piece takes the combo bucket over whatever role it matched - finishing a combo is the more
     # specific reason to add it - but keeps its matched roles, so the card still shows what else it does.
     # Combo count stands in for fit, which SuggestionBuckets normalises within the bucket anyway.
-    def claim_combo_pieces(scored, pieces, ownership)
-      pieces.slice(*ownership.keys).each do |oracle_id, combo|
+    def claim_combo_pieces(scored, pieces)
+      pieces.each do |oracle_id, combo|
         data = scored[oracle_id] ||= { score: 0.0, matched_roles: [] }
         data.merge!(score: combo[:combo_count].to_f, primary_role: COMBO_ROLE, **combo)
       end
@@ -206,9 +211,7 @@ module CardAnalysis
     end
 
     def load_ownership(oracle_ids)
-      DeckBuilder::OwnershipOverlay.call(
-        user: @user, oracle_ids: oracle_ids, exclude_collection_id: @deck&.id
-      )
+      DeckBuilder::OwnershipOverlay.call(user: @user, oracle_ids: oracle_ids, exclude_collection_id: @deck&.id)
     end
 
     def bucket(entries, themes)

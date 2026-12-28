@@ -119,4 +119,35 @@ RSpec.describe DeckBuilder::LoadCards, type: :service do
       expect(groups(create(:user))).to eq(['Untagged'])
     end
   end
+
+  describe 'planned cards the owner has copies of' do
+    let(:owned_card) { create(:magic_card, scryfall_oracle_id: SecureRandom.uuid) }
+    let(:other_deck) { create(:collection, user: user, collection_type: 'commander_deck') }
+    let!(:planned) do
+      [owned_card, create(:magic_card, scryfall_oracle_id: SecureRandom.uuid)].map do |card|
+        create(:collection_magic_card, collection: deck, magic_card: card, quantity: 0, staged: true,
+                                       staged_foil_quantity: 1)
+      end
+    end
+
+    before do
+      reprint = create(:magic_card, scryfall_oracle_id: owned_card.scryfall_oracle_id)
+      create(:collection_magic_card, collection: other_deck, magic_card: reprint, quantity: 1)
+    end
+
+    def load_for(viewer) = described_class.call(deck: deck, grouping: 'type', sort_by: 'mana_value', viewer: viewer)
+
+    it 'marks them, whichever printing or finish it is and even when it is in another deck' do
+      result = load_for(user)
+
+      expect(result[:staged_cards].select(&:owned_elsewhere)).to eq([planned.first])
+      expect(result[:stats]).to include(planned: 2, owned_elsewhere: 1)
+    end
+
+    it 'tells no one but the owner' do
+      [nil, create(:user)].each do |viewer|
+        expect(load_for(viewer)[:stats]).to include(planned: 2, owned_elsewhere: 0)
+      end
+    end
+  end
 end

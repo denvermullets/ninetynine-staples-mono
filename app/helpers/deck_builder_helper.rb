@@ -1,4 +1,18 @@
 module DeckBuilderHelper
+  def convert_confirm_message
+    'Every card starts out planned, and no cards move until you pick where they come from and finalize. ' \
+      "Once the deck holds cards you own, it can't go back to being digital."
+  end
+
+  def sourcing_done_message(deck)
+    rows = deck.collection_magic_cards
+    staged = rows.staged.from_collection.sum(CollectionMagicCard::STAGED_QUANTITY_SQL)
+    planned = rows.planned.sum(CollectionMagicCard::STAGED_QUANTITY_SQL)
+
+    "#{pluralize(staged, 'card')} staged, #{planned} still planned. " \
+      'Staged cards stay in their collections until you finalize.'
+  end
+
   def finalize_confirm_message(staged_count)
     moves = case staged_count
             when 0 then 'There are no staged cards to move.'

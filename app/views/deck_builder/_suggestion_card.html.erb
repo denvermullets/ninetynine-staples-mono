@@ -1,14 +1,14 @@
 <%#
   One suggestion. Owned copies add straight from the binder they are sitting in; unowned ones can be
   added outright or put on the needed list. Dimmed when unowned, so the panel still reads as "here is
-  what you already have" at a glance.
+  what you already have" at a glance. A digital deck ignores ownership, so nothing is dimmed there.
 %>
 <% source = card[:sources].first %>
 
 <div
   class="
     p-2 border rounded-lg border-highlight hover:border-accent-50/50
-    transition <%= "opacity-70" unless card[:owned] %>
+    transition <%= "opacity-70" unless card[:owned] || deck.digital_deck? %>
   "
   data-controller="add-card"
   data-add-card-deck-id-value="<%= deck.id %>"
@@ -69,7 +69,7 @@
           </span>
         <% end %>
 
-        <%# Only on owned pieces of a combo the deck is one card short of - see ComboPieces. %>
+        <%# On pieces of a combo the deck is one card short of (owned ones, unless it is digital) - see ComboPieces. %>
         <% if card[:combo_count].to_i.positive? %>
           <span
             class="

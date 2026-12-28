@@ -330,6 +330,38 @@ RSpec.describe CardAnalysis::CommanderSynergy, type: :service do
     end
   end
 
+  describe 'on a digital deck' do
+    let(:deck) { create(:collection, user: user, collection_type: 'digital_deck') }
+
+    def with_deck
+      described_class.call(commander: commander, user: user, deck: deck, owned_only: false)
+    end
+
+    it 'ranks by fit alone, whatever you own' do
+      weak = candidate(role: 'ramp', effect: 'mana_dork', name: 'Owned Weak', confidence: 0.7, rank: 1)
+      candidate(role: 'ramp', effect: 'mana_dork', name: 'Unowned Strong', confidence: 0.95)
+      create(:collection_magic_card, collection: binder, magic_card: weak, quantity: 1)
+
+      result = with_deck
+      expect(suggested_names(result)).to eq(['Unowned Strong', 'Owned Weak'])
+      expect(result[:buckets].flat_map { |bucket| bucket[:cards] }).to all(include(owned: false, sources: []))
+    end
+
+    it 'suggests a legal combo piece you do not own, and never an illegal one' do
+      legal = candidate(role: 'ramp', effect: 'mana_dork', name: 'Legal Piece')
+      illegal = create(:magic_card, scryfall_oracle_id: SecureRandom.uuid, card_side: nil, name: 'Illegal Piece')
+      [legal, illegal].each do |card|
+        combo = Combo.create!(spellbook_id: SecureRandom.hex(4), results: 'Infinite mana')
+        DeckCombo.create!(collection: deck, combo: combo, combo_type: 'almost_included')
+                 .deck_combo_missing_cards.create!(card_name: card.name, oracle_id: card.scryfall_oracle_id)
+      end
+
+      bucket = with_deck[:buckets].first
+      expect(bucket[:role]).to eq(described_class::COMBO_ROLE)
+      expect(bucket[:cards].map { |card| card[:magic_card].name }).to eq(['Legal Piece'])
+    end
+  end
+
   it 'returns no buckets when nothing matches' do
     expect(synergy[:buckets]).to be_empty
   end

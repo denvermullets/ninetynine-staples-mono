@@ -4,20 +4,21 @@
 # authorization rule: whatever the reason no deck came back, the answer is the same error.
 #
 # The rows are the ones the deck builder shows (DeckBuilder::LoadCards): staged, needed and finalized
-# owned - minus the sideboard, which a pasted side drops too. A comparison is by card rather than by
-# printing, so rows on one oracle id - a staged copy beside an owned one, or two printings - merge into
-# one card that keeps the first row's printing. A row with no oracle id is keyed by its own card id; a
-# pasted card always has an oracle id, so that key can never match one and the card just lands in an
-# "only" tab.
+# owned - minus the sideboard, which a pasted side drops too, unless it is asked for. A comparison is by
+# card rather than by printing, so rows on one oracle id - a staged copy beside an owned one, or two
+# printings - merge into one card that keeps the first row's printing. A row with no oracle id is keyed by
+# its own card id; a pasted card always has an oracle id, so that key can never match one and the card
+# just lands in an "only" tab.
 module DeckComparison
   class LoadSide
     class FromDeck < Service
       ERROR = 'Pick one of your decks.'.freeze
       PRELOAD = [:boxset, :sub_types, :colors, { magic_card_color_idents: :color }].freeze
 
-      def initialize(viewer:, deck_id:)
+      def initialize(viewer:, deck_id:, sideboard: false)
         @viewer = viewer
         @deck_id = deck_id
+        @sideboard = sideboard
       end
 
       def call
@@ -35,7 +36,7 @@ module DeckComparison
                         .includes(magic_card: PRELOAD)
 
         (all_cards.staged + all_cards.needed + all_cards.finalized.owned)
-          .uniq.reject { |row| row.board_type == 'sideboard' }
+          .uniq.reject { |row| row.board_type == 'sideboard' && !@sideboard }
       end
 
       def cards(rows)

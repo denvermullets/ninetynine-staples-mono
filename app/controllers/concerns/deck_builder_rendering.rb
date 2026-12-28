@@ -4,6 +4,7 @@ module DeckBuilderRendering
 
   private
 
+  # the block can return a modal to open in place of the one the action came from
   def render_card_action_response(result, success_message:, flash_type: 'success')
     return render_error_toast(result[:error]) unless result[:success]
 
@@ -12,7 +13,10 @@ module DeckBuilderRendering
     invalidate_combos_for(result[:removed_oracle_id]) if result[:removed_oracle_id]
     load_deck_cards
     load_combo_data
-    render turbo_stream: card_action_streams(success_message)
+    next_modal = yield if block_given?
+    streams = card_action_streams(success_message)
+    streams << turbo_stream.replace('deck_modal', **next_modal) if next_modal
+    render turbo_stream: streams
   end
 
   def render_deck_update_response(message, clear_modal: false)

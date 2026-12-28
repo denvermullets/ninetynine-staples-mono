@@ -58,14 +58,37 @@ RSpec.describe DeckBuilder::FindAvailableSources, type: :service do
     end
   end
 
-  context 'when a source has enough copies but of the wrong type' do
+  context 'when the source only has another finish' do
     before do
       staged_card.update!(staged_quantity: 0, staged_foil_quantity: 1)
       source_card.update!(quantity: 3, foil_quantity: 0)
     end
 
-    it 'leaves it out, since the swap would be refused' do
-      expect(subject).to be_empty
+    it 'offers that finish, and not as the current source' do
+      expect(subject.sole).to include(finish: :regular, available: { regular: 3 }, is_current: false)
     end
+  end
+
+  it "lists each finish a source has, the row's own first" do
+    staged_card.update!(staged_quantity: 0, staged_foil_quantity: 1)
+    source_card.update!(foil_quantity: 1, proxy_quantity: 1)
+
+    expect(subject.pluck(:finish)).to eq(%i[foil regular proxy])
+    expect(subject.pluck(:is_current)).to eq([true, false, false])
+  end
+
+  it 'leaves out a finish without enough copies for the whole row' do
+    staged_card.update!(staged_quantity: 0, staged_foil_quantity: 2)
+    source_card.update!(foil_quantity: 1)
+
+    expect(subject.pluck(:finish)).to eq([:regular])
+  end
+
+  it 'offers a mixed row its own mix as well as a single finish' do
+    staged_card.update!(staged_quantity: 1, staged_foil_quantity: 1)
+    source_card.update!(foil_quantity: 1)
+
+    expect(subject.pluck(:finish)).to eq([nil, :regular])
+    expect(subject.first[:available]).to eq(regular: 3, foil: 1)
   end
 end

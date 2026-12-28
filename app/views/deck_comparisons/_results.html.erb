@@ -53,7 +53,7 @@
         </div>
 
         <%= render partial: 'deck_comparisons/controls', locals: {
-          view_mode: view_mode, grouping: grouping, sort_by: sort_by } %>
+          view_mode: view_mode, grouping: grouping, sort_by: sort_by, form_id: 'deck_compare_form' } %>
 
         <% grouped.each do |pane_tab, grouped_cards| %>
           <div

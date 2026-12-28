@@ -4,6 +4,7 @@ class DeckBuilderController < ApplicationController
   include DeckBuilderCardActions
   include DeckBuilderRendering
   include DeckBuilderSearchPanel
+  include DeckBuilderSourcing
   include DeckBuilderViewCard
   include DecksIndexStream
   include OwnCollectionParams
@@ -77,9 +78,12 @@ class DeckBuilderController < ApplicationController
   def swap_source
     result = DeckBuilder::SwapSource.call(
       deck: @deck, collection_magic_card_id: params[:card_id],
-      new_source_collection_id: params[:source_collection_id], new_magic_card_id: params[:magic_card_id]
+      new_source_collection_id: params[:source_collection_id], new_magic_card_id: params[:magic_card_id],
+      new_finish: params[:finish]
     )
-    render_card_action_response(result, success_message: "Changed source to #{result[:source_name]}")
+    render_card_action_response(result, success_message: "Changed source to #{result[:source_name]}") do
+      next_source_modal(after: params[:card_id]) if params[:one_by_one]
+    end
   end
 
   def combos

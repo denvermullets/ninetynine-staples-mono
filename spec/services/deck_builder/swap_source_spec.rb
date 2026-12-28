@@ -167,4 +167,34 @@ RSpec.describe DeckBuilder::SwapSource, type: :service do
       expect(staged_card.reload.source_collection_id).to eq(source_a.id)
     end
   end
+
+  context 'when another finish is picked' do
+    before { staged_card.update!(staged_quantity: 0, staged_foil_quantity: 2, source_collection_id: nil) }
+
+    def swap(finish, source: source_b)
+      described_class.call(deck: deck, collection_magic_card_id: staged_card.id,
+                           new_source_collection_id: source.id, new_finish: finish)
+    end
+
+    it 'turns the row into that finish, and finalizes from it' do
+      expect(swap('regular')[:success]).to be true
+      expect(staged_card.reload).to have_attributes(staged_quantity: 2, staged_foil_quantity: 0)
+
+      expect(DeckBuilder::Finalize.call(deck: deck)[:success]).to be true
+      expect(source_b_card.reload).to have_attributes(quantity: 1, foil_quantity: 1)
+    end
+
+    it 'can change the finish without changing the source' do
+      staged_card.update!(staged_foil_quantity: 1, source_collection_id: source_b.id)
+
+      expect(swap('regular')[:success]).to be true
+      expect(staged_card.reload).to have_attributes(staged_quantity: 1, staged_foil_quantity: 0)
+    end
+
+    it 'refuses a finish the source has too few of, or that does not exist' do
+      expect(swap('proxy')).to eq(success: false, error: 'Only 0 proxy available')
+      expect(swap('etched')).to eq(success: false, error: 'Invalid finish')
+      expect(staged_card.reload.staged_foil_quantity).to eq(2)
+    end
+  end
 end

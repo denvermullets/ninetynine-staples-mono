@@ -1,0 +1,24 @@
+<%# filled in by deck-compare#previewCard. Desktop only - there is no hover on a phone, where card view is the answer %>
+<div class="hidden md:block">
+  <div class="overflow-hidden border rounded-xl bg-foreground border-highlight">
+    <%= image_tag (preview_card&.image_large || preview_card&.image_medium || ''),
+      alt: "Card preview",
+      class: "w-full rounded-3xl #{preview_card ? '' : 'hidden'}",
+      data: { deck_compare_target: "cardPreview" } %>
+
+    <% unless preview_card %>
+      <div class="flex items-center justify-center h-64 text-grey-text">
+        <span>No cards to preview</span>
+      </div>
+    <% end %>
+
+    <div class="px-3 py-2 text-center">
+      <span
+        data-deck-compare-target="cardPreviewName"
+        class="text-sm font-medium text-grey-text"
+      >
+        <%= preview_card&.name || '' %>
+      </span>
+    </div>
+  </div>
+</div>

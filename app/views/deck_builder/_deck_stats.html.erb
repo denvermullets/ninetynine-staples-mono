@@ -44,6 +44,20 @@
     </div>
   <% end %>
 
+  <% if stats[:owned_elsewhere] > 0 %>
+    <div
+      class="flex items-center gap-1.5"
+      title="Planned cards you have a copy of in a collection or another deck"
+    >
+      <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+      <span class="text-cyan-400">Have copies:</span>
+
+      <span class="font-semibold text-cyan-400">
+        <%= stats[:owned_elsewhere] %>
+      </span>
+    </div>
+  <% end %>
+
   <% if stats[:needed] > 0 %>
     <div class="flex items-center gap-1.5">
       <span class="w-2 h-2 rounded-full bg-orange-400"></span>
