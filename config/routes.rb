@@ -238,6 +238,8 @@ Rails.application.routes.draw do
   get 'following', to: 'follows#index', as: :following
   post 'follows', to: 'follows#create', as: :follows
   delete 'follows', to: 'follows#destroy'
+  # finding someone to follow by part of their username
+  get 'players', to: 'players#index', as: :players
 
   # "Who has my wants" - always the signed-in user's own want list, so there is no username to scope by
   get 'wants/matches', to: 'want_matches#show', as: :want_matches

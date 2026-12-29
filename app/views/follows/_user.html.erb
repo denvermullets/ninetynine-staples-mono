@@ -1,0 +1,27 @@
+<%# locals: (user:, following:) %>
+<%# One user in a list of them: their public lists and the follow button. %>
+<div
+  class="
+    flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center
+    sm:justify-between
+  "
+>
+  <%= link_to user.username, collections_overview_path(user.username),
+    class: 'min-w-0 text-sm font-semibold truncate text-grey-text hover:text-accent-50',
+    data: { turbo_frame: '_top' } %>
+
+  <div class="flex flex-wrap items-center gap-3 text-sm shrink-0">
+    <% if user.trades_public? %>
+      <%= link_to 'Trade list', collection_trades_path(user.username),
+        class: 'text-accent-50 hover:underline', data: { turbo_frame: '_top' } %>
+    <% end %>
+
+    <% if user.wants_public? %>
+      <%= link_to 'Want list', collection_wants_path(user.username),
+        class: 'text-accent-50 hover:underline', data: { turbo_frame: '_top' } %>
+    <% end %>
+
+    <%= render partial: 'follows/button',
+      locals: { user: user, following: following } %>
+  </div>
+</div>

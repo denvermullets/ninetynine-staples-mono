@@ -37,7 +37,8 @@ module NavHelper
 
   # anyone's trade or want list counts - browsing them is how a trade starts
   def trades_nav_path?(path)
-    path.start_with?('/trades', '/wants', '/following') || path.match?(%r{\A/collections/[^/]+/(trades|wants)\z})
+    path.start_with?('/trades', '/wants', '/following', '/players') ||
+      path.match?(%r{\A/collections/[^/]+/(trades|wants)\z})
   end
 
   def decks_nav_path?(path)
@@ -102,7 +103,8 @@ module NavHelper
       { label: 'Trade List', path: collection_trades_path(username) },
       { label: 'Want List', path: collection_wants_path(username) },
       { label: 'Want Matches', path: want_matches_path },
-      { label: 'Following', path: following_path }
+      { label: 'Following', path: following_path },
+      { label: 'Find Players', path: players_path }
     ] }
   end
 end
