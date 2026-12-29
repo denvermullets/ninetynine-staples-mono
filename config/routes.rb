@@ -295,6 +295,7 @@ Rails.application.routes.draw do
       post 'sessions', to: 'sessions#create'
       delete 'sessions', to: 'sessions#destroy'
       get 'me', to: 'me#show'
+      get 'following', to: 'following#index'
       resources :decks, only: %i[index show] do
         get :combos, to: 'deck_combos#show'
       end
