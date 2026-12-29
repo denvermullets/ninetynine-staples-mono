@@ -16,11 +16,12 @@ class RelayChannel < ApplicationCable::Channel
   end
 
   # Non-Host senders get a token bucket per subscription: commands, payment edits and settings run at
-  # about one message a second with bursts, so the bucket holds DEFAULT_RATE_BURST messages and refills
+  # about one message a second with bursts, and what a player points at adds up to four a second (the
+  # client's own cap), so the bucket holds DEFAULT_RATE_BURST messages and refills
   # at DEFAULT_RATE_PER_SECOND. The Host is exempt. Override with RELAY_RATE_PER_SECOND and
   # RELAY_RATE_BURST.
-  DEFAULT_RATE_PER_SECOND = 2.0
-  DEFAULT_RATE_BURST = 20
+  DEFAULT_RATE_PER_SECOND = 10.0
+  DEFAULT_RATE_BURST = 40
 
   def self.rate_per_second
     value = Float(ENV.fetch('RELAY_RATE_PER_SECOND', DEFAULT_RATE_PER_SECOND), exception: false)
