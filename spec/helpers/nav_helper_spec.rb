@@ -39,6 +39,13 @@ RSpec.describe NavHelper, type: :helper do
     expect(section_for('/trades/12')).to eq(:trades)
   end
 
+  it 'offers the player search in the trades menu and files its page there' do
+    trades = helper.nav_menus.find { |menu| menu[:key] == :trades }
+
+    expect(trades[:items].pluck(:path)).to include(helper.players_path)
+    expect(section_for('/players')).to eq(:trades)
+  end
+
   it 'files brew under decks' do
     expect(section_for('/collections/staples/brew')).to eq(:decks)
     expect(section_for('/game-tracker/staples')).to eq(:decks)

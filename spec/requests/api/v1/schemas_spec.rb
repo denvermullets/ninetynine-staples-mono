@@ -18,7 +18,7 @@ RSpec.describe 'API v1 schemas', type: :request do
      'POST /api/v1/rooms/:id/game_record', 'GET /api/v1/game_records',
      'GET /api/v1/game_records/:room_id', 'DELETE /api/v1/rooms/:id/members/:user_id',
      'GET /api/v1/decks/:deck_id/combos', 'POST /api/v1/combos',
-     'POST /api/v1/bracket']
+     'POST /api/v1/bracket', 'GET /api/v1/following']
   end
 
   def color(name)
@@ -122,6 +122,14 @@ RSpec.describe 'API v1 schemas', type: :request do
 
       expect(json_body).to match_api_schema(:user)
       expect(json_body).to have_key('preferences')
+    end
+
+    it 'GET /following is a page of followed_player.json' do
+      create(:follow, follower: api_user)
+      get '/api/v1/following', headers: api_headers
+
+      expect(json_body['data']).to be_present
+      expect(json_body).to match_api_page_of(:followed_player)
     end
 
     it 'GET /decks is a page of deck_summary.json' do

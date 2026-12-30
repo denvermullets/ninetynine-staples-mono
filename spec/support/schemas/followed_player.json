@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "FollowedPlayer",
+  "description": "A player the signed-in user follows. public_deck_count is how many decks GET /users/:username/decks lists for them; private and unlisted decks aren't counted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "username", "public_deck_count"],
+  "properties": {
+    "id": { "type": "integer" },
+    "username": { "type": "string" },
+    "public_deck_count": { "type": "integer", "minimum": 0 }
+  }
+}
